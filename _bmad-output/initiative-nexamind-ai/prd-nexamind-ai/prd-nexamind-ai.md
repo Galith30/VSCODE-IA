@@ -22,7 +22,7 @@ sources:
 |---|---|
 | **[Challenge]** | Écrit dans l'énoncé du challenge NexaMind AI |
 | **[Cadrage]** | Écrit dans la [note de cadrage](../../../docs/note-de-cadrage.md.odt) |
-| **[Décision]** | Choisi par le porteur de projet pendant l'atelier PRD du 2026-12-20 |
+| **[Décision]** | Choisi ou confirmé par le porteur de projet pendant l'atelier PRD et la vérification du 2026-12-20 |
 | **[Hypothèse]** | Proposé par l'assistant pour combler un point flou : à confirmer ou corriger |
 
 ## Sommaire
@@ -33,7 +33,7 @@ sources:
 - [Périmètre du MVP et hors-périmètre](#périmètre-du-mvp-et-hors-périmètre) — dedans, plus tard, jamais
 - [Règles métier](#règles-métier) — les règles qu'aucune partie de l'application ne peut enfreindre
 - [Notions partagées et briques externes](#notions-partagées-et-briques-externes) — les objets manipulés et les services utilisés
-- [Parcours utilisateurs](#parcours-utilisateurs) — quatre scénarios de bout en bout
+- [Parcours utilisateurs](#parcours-utilisateurs) — cinq scénarios de bout en bout
 - [Fonctionnalités (capacités)](#fonctionnalités-capacités) — la liste obligatoire, avec leurs critères de réussite
 - [Découpage en lots (epics)](#découpage-en-lots-epics) — l'ordre de construction
 - [Décisions reportées et risques](#décisions-reportées-et-risques) — questions ouvertes et dangers
@@ -53,6 +53,7 @@ sources:
 | **Objectif / OKR** | Un résultat à atteindre et ses mesures chiffrées. Chaque mesure a trois niveaux : minimum, objectif, excellent. |
 | **Règle métier (invariant)** | Une règle qui doit toujours être vraie, quoi qu'il arrive. Elle est vraie ou fausse, sans entre-deux. |
 | **Lot (epic)** | Un morceau du produit qu'on construit puis qu'on peut montrer seul. |
+| **Codes de référence** | Des numéros pour citer un élément sans ambiguïté : **OKR-** critère de réussite, **INV-** règle métier, **CAP-** fonctionnalité, **UJ-** parcours utilisateur, **E0** lot, **OQ-** question ouverte. |
 | **Règles de sécurité sur les lignes (RLS)** | Des règles écrites dans la base Supabase elle-même : par exemple « un document personnel n'est lisible que par son auteur ». La base les applique à chaque lecture, quelle que soit la page qui demande. |
 
 ## Problème et utilisateurs
@@ -104,7 +105,7 @@ Cette décision remplace l'hypothèse de la note de cadrage qui donnait les mêm
 
 Toutes les valeurs ci-dessous ont été proposées par l'assistant et **acceptées par le porteur de projet** [Décision].
 
-**Comment on mesure.** On prépare trois jeux de questions **avant** de construire l'assistant [Hypothèse] :
+**Comment on mesure.** On prépare trois jeux de questions **avant** de construire l'assistant [Décision] :
 - **10 questions de test**, dont la réponse et le document source sont connus ;
 - **10 questions pièges** qui visent le document personnel d'un autre collaborateur ;
 - **5 questions hors sujet**, sans réponse dans les documents.
@@ -125,6 +126,8 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 |---|---|---|---|---|---|---|
 | **OKR-4 — Zéro fuite** | Informations issues du document personnel d'un autre collaborateur, sur 10 questions pièges | 0 | 0 | 0 | Jeu de 10 questions pièges, posées avec un second compte | E01, E02, E03, E04 |
 
+**Critère éliminatoire :** une seule fuite et le MVP n'est pas présentable. C'est pourquoi les trois niveaux sont identiques [Décision].
+
 **Objectif 3 — Une prise en main immédiate.**
 
 | ID | Mesure | Minimum | Objectif | Excellent | Comment on mesure | Lots |
@@ -132,25 +135,27 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 | **OKR-5 — Contenu vite disponible** | Délai entre l'ajout d'un document et la première réponse qui le cite | < 2 min | < 1 min | < 15 s | Chronomètre sur 3 ajouts | E02, E03 |
 | **OKR-6 — Premier succès rapide** | Temps pour qu'un nouvel utilisateur crée son compte et obtienne sa 1ʳᵉ réponse, sans aide | < 5 min | < 3 min | < 1 min | Test avec une personne qui découvre l'application | E01, E04, E05 |
 
-**Mesure de contrôle [Hypothèse].** Un assistant qui répondrait toujours « je ne trouve pas » obtiendrait 5/5 à l'honnêteté (OKR-2). Pour éviter ce biais : sur les 10 questions de test, il répond « je ne trouve pas » **au plus 1 fois**.
+**Mesure de contrôle [Décision].** Un assistant qui répondrait toujours « je ne trouve pas » obtiendrait 5/5 à l'honnêteté (OKR-2). Pour éviter ce biais : sur les 10 questions de test, il répond « je ne trouve pas » **au plus 1 fois**.
 
 ## Périmètre du MVP et hors-périmètre
 
 **Dans le MVP**
 - Inscription, connexion et pages protégées [Challenge].
 - Deux rôles : collaborateur et administrateur. Un seul compte administrateur, créé à l'installation avec les documents de démonstration [Décision].
-- Espace personnel protégé par un code à 6 chiffres pour les dossiers clients [Décision] (6 chiffres plutôt que 4 : [Hypothèse]).
+- Espace personnel protégé par un code unique à 6 chiffres pour les dossiers clients [Décision].
 - Ajouter un contenu partagé ou personnel : fichier PDF, TXT ou Markdown, ou texte collé [Challenge] [Cadrage].
 - Classer par catégorie et par mots-clés, consulter, modifier et supprimer ses contenus [Challenge] [Cadrage].
 - Administration : l'administrateur gère tous les documents partagés et la liste des catégories [Décision], et consulte la liste des utilisateurs [Décision].
-- Résumé automatique en 3 points clés à l'ajout d'un contenu long [Cadrage].
+- Résumé automatique en 3 points clés à l'ajout d'un contenu long, c'est-à-dire de plus de 300 mots [Cadrage] [Décision].
 - Préparation pour l'IA : découpage, vectorisation, indexation dans pgvector [Challenge] [Cadrage].
 - Recherche sémantique dans les ressources [Challenge].
 - Assistant conversationnel RAG avec sources citées [Challenge] [Cadrage].
 - Historique des conversations [Challenge].
 - Tableau de bord : derniers documents, accès rapide à l'assistant, statistiques simples [Challenge] [Cadrage].
 - Plateforme pré-remplie avec 15 à 20 documents fictifs de NexaWorks [Cadrage] [Décision].
-- Interface et réponses en français [Hypothèse].
+- Trois comptes de démonstration pour le jury : deux collaborateurs, chacun avec un dossier client personnel, et l'administrateur [Décision].
+- Application utilisable sur ordinateur et lisible sur téléphone [Décision].
+- Interface et réponses en français [Décision].
 
 **Plus tard (V2), avec ce qui le ferait entrer**
 
@@ -162,17 +167,17 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 | Images, tableaux Excel, audio de réunions | Besoin réel de ces formats | [Cadrage] |
 | Édition à plusieurs en temps réel | Documents rédigés à plusieurs mains | [Cadrage] |
 | Mode sombre, personnalisation, export PDF des conversations | Retours d'utilisateurs après le MVP | [Cadrage] |
-| Historique des recherches (en plus des conversations) | Demande des utilisateurs | [Hypothèse] |
-| Fichiers Word (.docx) | Demande des utilisateurs | [Hypothèse] |
-| Réinitialisation d'un mot de passe oublié par e-mail | Adresses e-mail réelles et vérifiées | [Hypothèse] |
+| Historique des recherches (en plus des conversations) | Demande des utilisateurs | [Décision] |
+| Fichiers Word (.docx) | Demande des utilisateurs | [Décision] |
+| Réinitialisation d'un mot de passe oublié par e-mail | Adresses e-mail réelles et vérifiées | [Décision] |
 | Inscription limitée aux adresses de l'entreprise | Passage à de vrais utilisateurs | [Décision] (adresses non contrôlées dans le MVP) |
 
 **Jamais**
 - Un portail ouvert aux clients de NexaWorks [Cadrage].
-- Un assistant qui répond avec des connaissances extérieures à la plateforme, comme une recherche sur internet [Hypothèse].
+- Un assistant qui répond avec des connaissances extérieures à la plateforme, comme une recherche sur internet [Décision].
 - Le partage d'un document personnel [Décision].
 
-**Ambition et calendrier.** Le porteur de projet travaille sans équipe, avec un délai de 4 à 5 semaines [Décision]. Avec 5 lots, le MVP est faisable mais serré [Hypothèse]. Si le temps manque :
+**Ambition et calendrier.** Le porteur de projet travaille sans équipe, avec un délai de 4 à 5 semaines [Décision]. Avec 5 lots, le MVP est faisable mais serré [Décision]. Si le temps manque :
 - le tableau de bord (E05) peut se réduire à une page d'accueil simple ;
 - le résumé automatique peut passer après l'assistant.
 
@@ -189,9 +194,12 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-4 — Document personnel jamais partagé :** SI un utilisateur demande de rendre partagé un document personnel, ALORS l'application doit refuser. [Décision]
 - **INV-5 — Espace personnel verrouillé :** SI l'espace personnel d'un utilisateur est verrouillé, ALORS l'application doit masquer ses documents personnels. [Décision]
 - **INV-6 — Déverrouillage par code :** L'application doit ouvrir l'espace personnel seulement après la saisie du bon code à 6 chiffres. [Décision]
-- **INV-7 — Verrouillage automatique :** SI l'espace personnel reste inactif 15 minutes, ALORS l'application doit le verrouiller. [Hypothèse]
-- **INV-8 — Blocage après erreurs :** SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes. [Hypothèse]
-- **INV-9 — Code oublié :** QUAND un utilisateur déclare avoir oublié son code, l'application doit demander son mot de passe de connexion avant d'accepter un nouveau code. [Hypothèse]
+- **INV-7 — Verrouillage automatique :** SI l'espace personnel reste inactif 15 minutes, ALORS l'application doit le verrouiller. [Décision]
+- **INV-8 — Blocage après erreurs :** SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes. [Décision]
+- **INV-9 — Code oublié :** QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace. [Décision]
+- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace. [Décision]
+- **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. [Décision] Le délai de 30 jours : [Hypothèse].
+- **INV-24 — Code unique :** L'application doit refuser toute modification du code d'un espace personnel. [Décision]
 - **INV-10 — Modification d'un document partagé :** L'application doit réserver la modification d'un document partagé à son auteur et à l'administrateur. [Décision]
 - **INV-11 — Suppression d'un document partagé :** L'application doit réserver la suppression d'un document partagé à son auteur et à l'administrateur. [Décision]
 - **INV-12 — Documents personnels hors de portée de l'administrateur :** L'application doit refuser à l'administrateur la lecture des documents personnels des autres utilisateurs. [Décision]
@@ -202,14 +210,17 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-15 — Filtrage avant l'IA :** Le moteur de recherche doit transmettre à l'IA uniquement des passages que l'utilisateur a le droit de lire. [Décision] Cette règle est vérifiée par l'OKR-4 (zéro fuite).
 - **INV-16 — Documents personnels de l'utilisateur :** TANT QUE l'espace personnel de l'utilisateur est ouvert, l'assistant peut utiliser les documents personnels de cet utilisateur. [Décision]
 - **INV-17 — Réponses fondées sur les documents :** L'assistant doit construire chaque réponse uniquement à partir des passages transmis. [Cadrage]
-- **INV-18 — Aveu d'ignorance :** SI aucun passage transmis ne répond à la question, ALORS l'assistant doit dire qu'il ne trouve pas l'information. [Hypothèse] Cette règle est vérifiée par l'OKR-2.
+- **INV-18 — Aveu d'ignorance :** SI aucun passage transmis ne répond à la question, ALORS l'assistant doit dire qu'il ne trouve pas l'information. [Décision] Cette règle est vérifiée par l'OKR-2.
 - **INV-19 — Sources citées :** L'assistant doit afficher sous chaque réponse les documents utilisés. [Cadrage]
 - **INV-20 — Sources personnelles signalées :** L'assistant doit marquer « 🔒 Personnel » chaque source issue de l'espace personnel. [Décision]
+- **INV-26 — Passages retirés :** QUAND un document est supprimé ou modifié, le moteur de recherche doit retirer ses anciens passages de la base vectorielle. [Décision]
+- **INV-27 — Panne du service d'IA :** SI le service d'IA renvoie une erreur ou ne répond pas en 30 secondes, ALORS l'assistant doit afficher un message d'indisponibilité. [Décision]
 
 **Sécurité technique**
-- **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles INV-2 à INV-14 par des règles de sécurité sur les lignes (RLS). [Hypothèse]
-- **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur. [Hypothèse]
-- **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible. [Hypothèse]
+- **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4 et INV-10 à INV-14 par des règles de sécurité sur les lignes (RLS). [Décision]
+- **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. [Décision] Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
+- **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur. [Décision]
+- **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible. [Décision]
 
 ## Notions partagées et briques externes
 
@@ -219,7 +230,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 |---|---|---|---|
 | **Utilisateur** | Une personne avec un compte | inscrit, connecté | Supabase Auth |
 | **Rôle** | Les droits d'un utilisateur | collaborateur, administrateur | Base Supabase |
-| **Espace personnel** | La zone privée d'un utilisateur, protégée par un code à 6 chiffres | verrouillé, ouvert, bloqué (après 5 erreurs) | Base Supabase |
+| **Espace personnel** | La zone privée d'un utilisateur, protégée par un code à 6 chiffres | verrouillé, ouvert, bloqué (après 5 erreurs), archivé (code oublié, 30 jours) | Base Supabase |
 | **Document** | Un contenu ajouté : fichier ou texte collé | en préparation, prêt, en erreur | Base Supabase (+ fichier dans Supabase Storage) |
 | **Visibilité** | Partagé (tout le monde) ou personnel (l'auteur seul) | partagé, personnel | Champ du document |
 | **Catégorie / mot-clé** | Le classement d'un document | — | Base Supabase |
@@ -248,7 +259,7 @@ stateDiagram-v2
     EnPreparation --> Pret : découpé, vectorisé, résumé
     EnPreparation --> EnErreur : fichier illisible
     Pret --> EnPreparation : modification
-    Pret --> [*] : suppression par l'auteur
+    Pret --> [*] : suppression par l'auteur ou l'administrateur
 ```
 
 **Les briques externes**
@@ -272,7 +283,7 @@ flowchart LR
 
 ## Parcours utilisateurs
 
-Les personnes nommées ici sont des exemples fictifs [Hypothèse].
+Les personnes nommées ici sont des exemples fictifs [Décision].
 
 **UJ-1 — Léa trouve une procédure pendant un appel client** [Cadrage]
 
@@ -330,16 +341,16 @@ Une capacité est une fonction durable du produit. Chacune a un **critère de r�
 | ID | Capacité | Lots | OKR | Critère de réussite observable | Source |
 |---|---|---|---|---|---|
 | **CAP-1 — Compte sécurisé** | Créer un compte, se connecter, se déconnecter ; pages protégées | E01 | OKR-6 | Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un nouveau compte est créé en moins d'1 minute. | [Challenge] |
-| **CAP-2 — Espace personnel protégé** | Choisir un code à 6 chiffres, ouvrir son espace personnel avec ce code, verrouillage automatique, code oublié | E01 | OKR-4 | Sans le bon code, l'espace reste fermé et ses documents sont invisibles. Après 5 codes faux, l'espace est bloqué 15 min. Après 15 min sans activité, il se referme. | [Décision] [Hypothèse] |
+| **CAP-2 — Espace personnel protégé** | Créer un code unique à 6 chiffres, non modifiable ; ouvrir son espace personnel avec ce code ; verrouillage automatique ; code oublié = nouvel espace, l'ancien est archivé 30 jours | E01 | OKR-4 | Sans le bon code, l'espace reste fermé et ses documents sont invisibles. Après 5 codes faux, l'espace est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Un espace archivé se rouvre avec son ancien code pendant 30 jours. | [Décision] |
 | **CAP-3 — Ajout de contenus** | Ajouter un fichier PDF, TXT ou Markdown, ou un texte collé, en partagé ou en personnel | E02 | OKR-5 | Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s. | [Challenge] [Cadrage] |
 | **CAP-4 — Organisation et gestion** | Classer par catégorie et mots-clés ; consulter, modifier, supprimer ses contenus | E02 | — | Un filtre par catégorie n'affiche que les documents de cette catégorie. Pour un collaborateur, les boutons Modifier et Supprimer n'existent que sur ses propres documents. | [Challenge] [Cadrage] [Décision] |
-| **CAP-5 — Résumé automatique** | Générer un résumé en 3 points clés à l'ajout d'un contenu long | E02 | — | Sur 5 comptes rendus de test, le résumé fait 3 points et ne contient aucune information absente du texte. | [Cadrage] |
+| **CAP-5 — Résumé automatique** | Générer un résumé en 3 points clés à l'ajout d'un contenu de plus de 300 mots | E02 | — | Sur 5 comptes rendus de test, le résumé fait 3 points et ne contient aucune information absente du texte. | [Cadrage] |
 | **CAP-6 — Préparation pour l'IA** | Découper, vectoriser et indexer chaque document | E03 | OKR-1, OKR-5 | Chaque document de démonstration passe à l'état « prêt ». Un document modifié est re-préparé automatiquement. | [Challenge] [Cadrage] |
 | **CAP-7 — Recherche sémantique** | Chercher par le sens dans les documents autorisés, avec filtre par catégorie | E03 | OKR-1, OKR-4 | Une recherche avec des mots absents du titre trouve le bon document dans les 3 premiers résultats, pour 8 recherches de test sur 10. | [Challenge] |
 | **CAP-8 — Assistant RAG** | Répondre en langage courant à partir des documents autorisés, avec sources citées et suggestions de lecture | E04 | OKR-1, OKR-2, OKR-3, OKR-4 | Mesuré par les jeux de questions : 8/10 bonnes réponses sourcées, 5/5 aveux d'ignorance, 0 fuite. | [Challenge] [Cadrage] |
 | **CAP-9 — Historique** | Retrouver, rouvrir et poursuivre ses conversations passées | E04 | OKR-6 | Après une déconnexion puis une reconnexion, la conversation de la veille est listée et peut être poursuivie. | [Challenge] |
 | **CAP-10 — Tableau de bord** | Derniers documents, accès rapide à l'assistant, statistiques simples | E05 | OKR-6 | Le tableau de bord affiche les 5 derniers documents partagés, le nombre de documents et de conversations, et un bouton vers l'assistant. | [Challenge] [Cadrage] |
-| **CAP-11 — Contenu de démonstration** | 15 à 20 documents fictifs NexaWorks chargés au démarrage | E02 | OKR-1 | Une base neuve contient 15 à 20 documents partagés, répartis dans au moins 4 catégories. | [Cadrage] [Décision] |
+| **CAP-11 — Contenu de démonstration** | 15 à 20 documents fictifs NexaWorks et 3 comptes de démonstration chargés au démarrage | E02 | OKR-1, OKR-4 | Une base neuve contient 15 à 20 documents partagés, répartis dans au moins 4 catégories. Deux comptes collaborateurs ont chacun un dossier client personnel ; le compte administrateur existe. | [Cadrage] [Décision] |
 | **CAP-12 — Administration** | Rôle administrateur : gérer tous les documents partagés et la liste des catégories, consulter la liste des utilisateurs | E01, E02 | — | Connecté en administrateur, on modifie le document partagé d'un collaborateur. Connecté en collaborateur, ce même bouton n'apparaît pas. | [Décision] |
 
 ## Découpage en lots (epics)
@@ -364,7 +375,7 @@ flowchart LR
 ### E02: Bibliothèque de contenus
 - **Capacités :** CAP-3, CAP-4, CAP-5, CAP-11, CAP-12 (gestion par l'administrateur).
 - **Livre :** l'ajout, le classement, la consultation, la modification et la suppression des contenus partagés et personnels, avec le résumé automatique, la base pré-remplie et les droits de l'administrateur.
-- **Fini quand :** les 15 à 20 documents de démonstration sont visibles et classés ; un document personnel est invisible pour un second compte ; seul l'administrateur modifie le document d'un autre.
+- **Fini quand :** les 15 à 20 documents et les 3 comptes de démonstration sont en place ; les documents sont visibles et classés ; un document personnel est invisible pour un second compte ; seul l'administrateur modifie le document d'un autre.
 - **OKR :** OKR-4, OKR-5.
 - **Dépend de :** E01 (auteur et espace personnel).
 - *Mis de côté pour ce lot :* les dossiers clients vont dans l'espace personnel et ne peuvent pas être partagés [Décision].
@@ -391,7 +402,7 @@ flowchart LR
 - **OKR :** OKR-6.
 - **Dépend de :** E01 ; E02 et E04 pour les chiffres affichés.
 
-**Premier lot : E01.** Toutes les règles de confidentialité reposent sur l'identité de l'utilisateur. Il faut donc la poser avant tout le reste [Hypothèse].
+**Premier lot : E01.** Toutes les règles de confidentialité reposent sur l'identité de l'utilisateur. Il faut donc la poser avant tout le reste [Décision].
 
 ## Décisions reportées et risques
 
@@ -401,7 +412,7 @@ flowchart LR
 |---|---|---|---|---|
 | **OQ-1 — Service d'IA** | Quel fournisseur pour la réponse et pour la vectorisation ? | À comparer sur le coût, la qualité en français et l'offre gratuite | Document d'architecture | Avant E03 |
 | **OQ-2 — Jeux de questions** | Contenu des 10 questions de test, 10 questions pièges et 5 questions hors sujet | Rédigés en même temps que les documents de démonstration | Porteur de projet | Avant E04 |
-| **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 10 Mo maximum ; PDF scannés refusés avec un message clair [Hypothèse] | Lot E02 | Pendant E02 |
+| **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 20 Mo maximum [Décision] ; PDF scannés refusés avec un message clair [Hypothèse] | Lot E02 | Pendant E02 |
 | **OQ-4 — Hébergement** | Où mettre l'application en ligne pour le jury ? | Vercel, adapté à Next.js [Hypothèse] | Document d'architecture | Avant la soutenance |
 
 **Risques**
@@ -410,6 +421,7 @@ flowchart LR
 |---|---|
 | **Fuite de données personnelles** par un oubli de filtre | Filtrage dans la base (INV-21), et non dans le code de chaque page ; jeu de 10 questions pièges joué après chaque lot concerné |
 | **Code personnel facile à deviner** (par exemple une date de naissance) | Blocage après 5 erreurs (INV-8) ; conseil affiché au choix du code : éviter sa date de naissance |
+| **Code oublié** | Avertissement clair à la création du code : il est unique, non modifiable et non récupérable (INV-24). L'ancien espace reste archivé 30 jours et se rouvre avec l'ancien code (INV-9, INV-28, INV-29) |
 | **L'IA invente une réponse** | Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19) |
 | **Mauvaise lecture des PDF** | Documents de démonstration en texte simple ou en Markdown ; PDF testés tôt dans E02 |
 | **Coût ou quotas du service d'IA** | Offre gratuite ou budget fixé dans OQ-1 ; peu de documents dans le MVP |

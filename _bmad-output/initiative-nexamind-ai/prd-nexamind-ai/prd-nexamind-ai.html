@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD NexaMind AI</title>
+<meta name="claude:search" content="Page de lecture du PRD (cahier des exigences produit) du MVP NexaMind AI, un assistant documentaire interne avec IA et RAG. On y parcourt les utilisateurs, les critères de réussite, les règles métier, les fonctionnalités et le découpage en lots, avec des étiquettes qui séparent exigences et hypothèses. Mise en page sobre façon bulletin, blanc et bleu-vert, avec un schéma du trajet d'une question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5a6168,#9aa6ab);--rule:light-dark(#d9dde0,#26343a);--teal:light-dark(#0b5d63,#5cc3c9);--soft:light-dark(#eef5f5,#13252a);--hl:light-dark(#e2f0f0,#173238);--on:light-dark(#ffffff,#0d1416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(28px,3.2vw,40px)}
+h3{font-size:18px;margin:1.4em 0 .5em;line-height:1.3}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--teal)}
+.lede{font-size:18px;max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;border-top:0}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.status{display:inline-block;font-size:14px;font-weight:600;color:var(--teal);margin-bottom:14px}
+.do{border-left:3px solid var(--teal);padding:4px 0 4px 16px;margin:20px 0}
+.do p{margin:.3em 0}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-top:2px solid var(--ink);margin-top:clamp(24px,3vw,40px)}
+.figs div{padding:14px 12px 4px 0;border-right:1px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(30px,3.4vw,42px);line-height:1.1;color:var(--teal)}
+.figs span{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--bg);white-space:nowrap}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav.scroll a{color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--soft)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.legend button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.legend button[aria-pressed=true]{border-color:var(--teal);background:var(--hl)}
+.legend button:focus-visible,nav a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;line-height:1;padding:4px 7px;border-radius:4px;white-space:nowrap;vertical-align:1px;border:1px solid var(--ink);color:var(--ink);background:transparent}
+.tag.n{border-color:var(--mute);color:var(--mute)}
+.tag.d{border-color:var(--teal);background:var(--teal);color:var(--on)}
+.tag.h{border:1.5px dashed var(--teal);color:var(--teal)}
+body[data-f] .tag{opacity:.3}
+body[data-f=c] .tag.c,body[data-f=n] .tag.n,body[data-f=d] .tag.d,body[data-f=h] .tag.h{opacity:1}
+body[data-f=c] :is(li,tr,.st,.okr,p):has(> * .tag.c,> .tag.c),
+body[data-f=n] :is(li,tr,.st,.okr,p):has(> * .tag.n,> .tag.n),
+body[data-f=d] :is(li,tr,.st,.okr,p):has(> * .tag.d,> .tag.d),
+body[data-f=h] :is(li,tr,.st,.okr,p):has(> * .tag.h,> .tag.h){background:var(--hl)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 10px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td b{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,40px)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(18px,2.5vw,32px)}
+ul.r{list-style:none;padding:0;margin:0}
+ul.r li{padding:10px 8px 10px 0;border-bottom:1px solid var(--rule)}
+ul.r li:first-child{border-top:1px solid var(--rule)}
+.id{font-weight:700;color:var(--teal);white-space:nowrap}
+.lex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px}
+.lex div{padding:12px 0;border-bottom:1px solid var(--rule)}
+.lex dt{font-weight:700}
+.lex dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.col h3{margin-top:0;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.col.never h3{border-color:var(--teal);color:var(--teal)}
+.okr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 20px;padding:14px 8px 14px 0;border-bottom:1px solid var(--rule);align-items:center}
+@media(max-width:640px){.okr{grid-template-columns:minmax(0,1fr)}}
+.bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.bands div{padding:6px 8px;background:var(--soft);font-size:13px;line-height:1.3}
+.bands div b{display:block;font-size:17px;font-weight:600}
+.bands div.t{background:var(--teal);color:var(--on)}
+.obj{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;margin:28px 0 4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0;counter-reset:s}
+.st{padding:14px 16px 16px 0;border-top:3px solid var(--ink);position:relative}
+.st.first{border-top-color:var(--teal)}
+.st h3{margin:.2em 0 .4em;font-size:17px}
+.st .k{font-weight:700;color:var(--teal);font-size:14px}
+.st p{font-size:15px;margin:.25em 0}
+.st .saved{font-size:14px;color:var(--mute);font-style:italic}
+.jr{border-top:1px solid var(--rule);padding:14px 0}
+.jr ol{margin:.4em 0 0;padding-left:1.3em}
+.jr li{margin:.25em 0}
+.jr .l{color:var(--mute);font-size:13px;white-space:nowrap}
+.state{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:8px 0 0}
+.state span{padding:5px 10px;border:1px solid var(--rule);border-radius:16px}
+.state i{font-style:normal;color:var(--mute)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero in" style="max-width:none">
+  <div>
+    <span class="status">PRD · version finale · 20 décembre 2026</span>
+    <h1>NexaMind AI répond à partir des documents de l'entreprise, sans jamais exposer les dossiers clients</h1>
+    <p class="lede">Ce PRD fixe le MVP de NexaMind AI : un copilote interne pour les équipes de NexaWorks, entreprise fictive. On y dépose les documents de l'entreprise, on les retrouve par le sens, et une IA répond en citant ses sources.</p>
+    <div class="do">
+      <p><b>Pour le jury :</b> le MVP se juge sur 6 critères chiffrés, mesurés en direct avec trois jeux de questions.</p>
+      <p><b>Pour la construction :</b> 5 lots, en commençant par les comptes et les espaces (E01).</p>
+    </div>
+    <div class="legend" role="group" aria-label="Surligner une origine">
+      <span class="small mute">Surligner l'origine :</span>
+      <button type="button" id="f-c" data-f="c" aria-pressed="false"><span class="tag c">Challenge</span></button>
+      <button type="button" id="f-n" data-f="n" aria-pressed="false"><span class="tag n">Cadrage</span></button>
+      <button type="button" id="f-d" data-f="d" aria-pressed="false"><span class="tag d">Décision</span></button>
+      <button type="button" id="f-h" data-f="h" aria-pressed="false"><span class="tag h">Hypothèse</span></button>
+    </div>
+    <p class="small mute" style="margin-top:8px">Challenge : énoncé de la formation · Cadrage : note de cadrage · Décision : choix ou confirmation du porteur de projet · Hypothèse : proposée par l'assistant, à confirmer.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 520 470" role="img" aria-label="Le trajet d'une question : les passages des documents personnels des autres sont arrêtés par le filtre des droits avant d'arriver à l'IA.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      <marker id="art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--teal)"/></marker></defs>
+      <g font-family="Inter,system-ui,sans-serif" font-size="13" fill="currentColor">
+        <rect x="120" y="8" width="280" height="46" rx="23" fill="var(--soft)" stroke="currentColor"/>
+        <text x="260" y="36" text-anchor="middle">« Comment facture-t-on un indépendant ? »</text>
+        <line x1="260" y1="56" x2="260" y2="96" stroke="currentColor" marker-end="url(#ar)"/>
+        <text x="270" y="81" font-size="12" fill="var(--mute)">transformée en vecteur de sens</text>
+
+        <rect x="14" y="100" width="492" height="128" rx="10" fill="none" stroke="currentColor"/>
+        <text x="28" y="122" font-weight="700">Base vectorielle (pgvector)</text>
+        <text x="28" y="146" font-size="12" fill="var(--mute)">Documents partagés</text>
+        <rect x="28" y="156" width="130" height="12" rx="3" fill="var(--teal)"/><rect x="28" y="174" width="110" height="12" rx="3" fill="var(--teal)"/><rect x="28" y="192" width="122" height="12" rx="3" fill="var(--teal)"/>
+        <text x="190" y="146" font-size="12" fill="var(--mute)">Mes documents perso</text>
+        <rect x="190" y="156" width="120" height="12" rx="3" fill="none" stroke="var(--teal)" stroke-width="2"/><rect x="190" y="174" width="96" height="12" rx="3" fill="none" stroke="var(--teal)" stroke-width="2"/>
+        <text x="190" y="216" font-size="11.5" fill="var(--mute)">si mon espace est ouvert</text>
+        <text x="352" y="146" font-size="12" fill="var(--mute)">Perso des autres</text>
+        <rect x="352" y="156" width="124" height="12" rx="3" fill="var(--rule)"/><rect x="352" y="174" width="100" height="12" rx="3" fill="var(--rule)"/>
+
+        <line x1="90" y1="230" x2="90" y2="300" stroke="var(--teal)" stroke-width="2" marker-end="url(#art)"/>
+        <line x1="245" y1="230" x2="245" y2="300" stroke="var(--teal)" stroke-width="2" marker-end="url(#art)"/>
+        <line x1="412" y1="230" x2="412" y2="262" stroke="currentColor" stroke-dasharray="4 4"/>
+        <rect x="14" y="262" width="492" height="22" fill="var(--soft)"/>
+        <text x="28" y="277" font-size="12" font-weight="700">Filtre des droits (RLS), appliqué par la base</text>
+        <g stroke="currentColor" stroke-width="3"><line x1="400" y1="250" x2="424" y2="274"/><line x1="424" y1="250" x2="400" y2="274"/></g>
+        <text x="434" y="302" font-size="12" fill="var(--mute)">jamais transmis</text>
+
+        <rect x="60" y="304" width="400" height="50" rx="8" fill="none" stroke="currentColor"/>
+        <text x="260" y="326" text-anchor="middle" font-weight="600">Service d'IA</text>
+        <text x="260" y="344" text-anchor="middle" font-size="12" fill="var(--mute)">reçoit la question + les passages autorisés seulement</text>
+        <line x1="260" y1="356" x2="260" y2="396" stroke="currentColor" marker-end="url(#ar)"/>
+        <rect x="60" y="400" width="400" height="58" rx="8" fill="var(--teal)"/>
+        <text x="260" y="425" text-anchor="middle" font-weight="700" fill="var(--on)">Réponse + sources citées</text>
+        <text x="260" y="445" text-anchor="middle" font-size="12" fill="var(--on)">ou « je ne trouve pas l'information »</text>
+      </g>
+    </svg>
+    <figcaption>Le trajet d'une question : le filtre des droits passe avant l'IA, qui ne reçoit jamais ce que l'utilisateur n'a pas le droit de lire (INV-15).</figcaption>
+  </figure>
+  <div class="figs" style="grid-column:1/-1">
+    <div><b>12</b><span>fonctionnalités</span></div>
+    <div><b>29</b><span>règles métier</span></div>
+    <div><b>6</b><span>critères de réussite</span></div>
+    <div><b>5</b><span>lots à construire</span></div>
+    <div><b>4–5</b><span>semaines, sans équipe</span></div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#probleme">Problème et utilisateurs</a><a href="#objectifs">Critères de réussite</a><a href="#perimetre">Périmètre</a><a href="#regles">Règles métier</a><a href="#notions">Notions</a><a href="#parcours">Parcours</a><a href="#capacites">Fonctionnalités</a><a href="#lots">Lots</a><a href="#questions">Questions et risques</a><a href="#lexique">Lexique</a>
+</nav>
+
+<main>
+<section class="band" id="probleme"><div class="in">
+  <h2>Les informations sont dispersées : NexaMind AI les rassemble et les rend interrogeables</h2>
+  <div class="two">
+    <div>
+      <h3>Le problème <span class="tag c">Challenge</span></h3>
+      <p>NexaWorks, jeune entreprise fictive qui accompagne des indépendants, des petites entreprises et des équipes projet, a accumulé des documents internes, notes de réunion, FAQ, procédures, fiches projets, comptes rendus clients et historiques de tâches, éparpillés.</p>
+      <ul class="r">
+        <li>Les collaborateurs perdent du temps à chercher.</li>
+        <li>Les réponses varient d'une personne à l'autre.</li>
+        <li>Des connaissances utiles dorment.</li>
+        <li>Les nouveaux arrivants montent lentement en compétence.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Le produit : une plateforme collaborative interne</h3>
+      <ul class="r">
+        <li>Livrée <b>pré-remplie</b> avec les ressources de l'entreprise. <span class="tag d">Décision</span></li>
+        <li>Un <b>administrateur</b> l'alimente et veille à son bon fonctionnement. <span class="tag d">Décision</span></li>
+        <li>Les collaborateurs <b>partagent</b> leurs propres contenus, et ne modifient que ceux-là. <span class="tag d">Décision</span></li>
+        <li>Chacun a un <b>espace personnel protégé par un code</b> pour ses dossiers clients, qui ne peuvent pas être partagés. <span class="tag d">Décision</span></li>
+        <li>Un <b>assistant IA</b> répond à partir des documents, en citant ses sources. <span class="tag c">Challenge</span> <span class="tag n">Cadrage</span></li>
+      </ul>
+      <p style="margin-top:14px"><b>Pourquoi ce MVP :</b> prouver devant le jury qu'une logique RAG marche de bout en bout sur 15 à 20 documents fictifs réalistes, avec des sources citées <span class="tag n">Cadrage</span>, et que les données personnelles restent étanches <span class="tag d">Décision</span>.</p>
+    </div>
+  </div>
+
+  <h3>Les utilisateurs et leurs besoins</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Persona</th><th>Qui</th><th>Son besoin principal</th><th>Origine</th></tr></thead>
+    <tbody id="t-pers"></tbody>
+  </table></div>
+
+  <div class="two" style="margin-top:28px">
+    <div>
+      <h3>Deux rôles <span class="tag d">Décision</span></h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Rôle</th><th>Documents partagés</th><th>Documents personnels</th></tr></thead>
+        <tbody>
+          <tr><td><b>Collaborateur</b> (consultant, nouvel arrivant)</td><td>Consulte tout. Ajoute. Modifie et supprime <b>uniquement ce qu'il a partagé</b>.</td><td>Les siens uniquement</td></tr>
+          <tr><td><b>Administrateur</b></td><td>Tous les droits : ajoute, modifie, supprime <b>tous</b> les documents partagés, gère les catégories.</td><td>Les siens uniquement : il ne voit pas les espaces personnels des autres <span class="tag d">Décision</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small" style="margin-top:10px"><i>Pourquoi :</i> si tout le monde modifiait les documents des autres, plus personne ne s'y retrouverait. Cette décision remplace l'hypothèse de la note de cadrage qui donnait les mêmes droits à tous.</p>
+    </div>
+    <div>
+      <h3>Du problème au besoin</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Problème constaté</th><th>Besoin associé</th></tr></thead>
+        <tbody id="t-need"></tbody>
+      </table></div>
+      <p class="small mute" style="margin-top:10px">Problèmes : <span class="tag c">Challenge</span> · besoins : <span class="tag n">Cadrage</span>. Hors utilisateurs : les clients de NexaWorks n'utilisent pas la plateforme dans le MVP <span class="tag n">Cadrage</span>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="objectifs" style="background:var(--soft)"><div class="in">
+  <h2>Six critères chiffrés, mesurés avec trois jeux de questions</h2>
+  <p>Toutes les valeurs ont été proposées par l'assistant et <b>acceptées par le porteur de projet</b> <span class="tag d">Décision</span>. Trois jeux de questions sont préparés <b>avant</b> de construire l'assistant <span class="tag d">Décision</span> : <b>10 questions de test</b> (réponse et source connues), <b>10 questions pièges</b> (visant le document personnel d'un autre collaborateur), <b>5 questions hors sujet</b> (sans réponse dans les documents). Le porteur les joue à la main avant la soutenance, puis en direct devant le jury.</p>
+  <div id="okrs"></div>
+  <p style="margin-top:22px"><b>Zéro fuite est éliminatoire</b> <span class="tag d">Décision</span> : une seule fuite et le MVP n'est pas présentable. C'est pourquoi ses trois niveaux sont identiques.</p>
+  <p style="margin-top:22px"><b>Mesure de contrôle</b> <span class="tag d">Décision</span> : un assistant qui répondrait toujours « je ne trouve pas » aurait 5/5 à l'honnêteté. Pour éviter ce biais, sur les 10 questions de test, il répond « je ne trouve pas » <b>au plus 1 fois</b>.</p>
+</div></section>
+
+<section class="band" id="perimetre"><div class="in">
+  <h2>Un MVP complet mais serré, avec ce qui attendra et ce qui n'arrivera jamais</h2>
+  <div class="three">
+    <div class="col"><h3>Dans le MVP</h3><ul class="r" id="l-in"></ul></div>
+    <div class="col"><h3>Plus tard (V2), et ce qui le ferait entrer</h3><ul class="r" id="l-later"></ul></div>
+    <div class="col never"><h3>Jamais</h3><ul class="r" id="l-never"></ul>
+      <h3 style="margin-top:28px">Ambition et calendrier</h3>
+      <p>Le porteur de projet travaille sans équipe, avec un délai de 4 à 5 semaines <span class="tag d">Décision</span>. Avec 5 lots, le MVP est faisable mais serré <span class="tag d">Décision</span>. Si le temps manque : le tableau de bord (E05) se réduit à une page d'accueil simple, et le résumé automatique passe après l'assistant. Les lots E01 à E04 forment le cœur évalué par le jury.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="regles"><div class="in">
+  <h2>29 règles que chaque lot doit respecter, vraies ou fausses sans entre-deux</h2>
+  <div class="three">
+    <div><h3>Accès et confidentialité</h3><ul class="r" id="r-acc"></ul></div>
+    <div><h3>Assistant IA</h3><ul class="r" id="r-ia"></ul></div>
+    <div><h3>Sécurité technique</h3><ul class="r" id="r-sec"></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="notions" style="background:var(--soft)"><div class="in">
+  <h2>Les objets que plusieurs lots partagent, et les services utilisés</h2>
+  <div class="two">
+    <div>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Notion</th><th>Ce que c'est</th><th>États</th><th>Stockée dans</th></tr></thead>
+        <tbody id="t-nouns"></tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">La vie d'un document après son ajout</h3>
+      <div class="state"><span>Ajout</span><i>→</i><span>En préparation</span><i>→</i><span>Prêt</span><i>ou</i><span>En erreur (fichier illisible)</span></div>
+      <p class="small" style="margin-top:8px">Une modification renvoie le document « en préparation ». La suppression, par l'auteur ou l'administrateur, le retire.</p>
+      <h3>Les liens entre les objets</h3>
+      <ul class="r small">
+        <li>Un utilisateur possède un espace personnel, écrit des documents et mène des conversations.</li>
+        <li>Un document est classé dans des catégories et découpé en passages.</li>
+        <li>Une conversation contient des messages ; un message cite des documents.</li>
+      </ul>
+      <h3>Les briques externes</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Brique</th><th>Ce qui passe</th><th>Propriétaire</th></tr></thead>
+        <tbody>
+          <tr><td><b>Supabase</b> : comptes, base, pgvector, fichiers</td><td>Comptes, documents, passages, conversations</td><td>Projet existant (déjà relié)</td></tr>
+          <tr><td><b>Service d'IA</b> : modèle de langage + vectorisation</td><td>Question + passages autorisés → réponse ; passages → vecteurs</td><td>À choisir (OQ-1)</td></tr>
+          <tr><td><b>Hébergement web</b></td><td>L'application Next.js en ligne pour le jury</td><td>À choisir (OQ-4)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="parcours"><div class="in">
+  <h2>Cinq scénarios de bout en bout</h2>
+  <p class="mute">Léa, Karim et Sophie sont des exemples fictifs <span class="tag d">Décision</span>. Le lot qui porte chaque étape est indiqué à droite.</p>
+  <div class="two" id="journeys"></div>
+</div></section>
+
+<section class="band" id="capacites"><div class="in">
+  <h2>12 fonctionnalités obligatoires, chacune avec un test visible devant le jury</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Fonctionnalité</th><th>Ce qu'elle fait</th><th>Lots</th><th>Critère de réussite observable</th><th>Origine</th></tr></thead>
+    <tbody id="t-caps"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="lots" style="background:var(--soft)"><div class="in">
+  <h2>Cinq lots, dans l'ordre, en commençant par les comptes et les espaces</h2>
+  <p>Chaque lot se construit puis se montre seul. E01 vient d'abord, car toutes les règles de confidentialité reposent sur l'identité de l'utilisateur <span class="tag d">Décision</span>. Ordre : E01 → E02 → E03 → E04 ; E05 dépend de E01 et de E04.</p>
+  <div class="steps" id="epics"></div>
+</div></section>
+
+<section class="band" id="questions"><div class="in">
+  <h2>Quatre questions restent ouvertes, et huit risques sont surveillés</h2>
+  <h3>Questions ouvertes</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Question</th><th>Proposition par défaut</th><th>Qui tranche</th><th>Pour quand</th></tr></thead>
+    <tbody id="t-oq"></tbody>
+  </table></div>
+  <h3 style="margin-top:32px">Risques</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Risque</th><th>Ce qu'on fait</th></tr></thead>
+    <tbody id="t-risk"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="lexique"><div class="in">
+  <h2>Lexique : les mots techniques, simplement</h2>
+  <dl class="lex" id="lex"></dl>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p>Version web du document de référence <code>_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md</code>, rédigé avec la méthode BMAD le 20 décembre 2026. Sources : énoncé du challenge NexaMind AI, note de cadrage (<code>docs/note-de-cadrage.md.odt</code>), atelier PRD du 20 décembre 2026. NexaWorks et ses collaborateurs sont fictifs.</p>
+</div></footer>
+
+<script>
+{
+const K={C:["c","Challenge"],N:["n","Cadrage"],D:["d","Décision"],H:["h","Hypothèse"]};
+const tg=s=>s.replace(/\[(C|N|D|H)\]/g,(m,k)=>`<span class="tag ${K[k][0]}">${K[k][1]}</span>`);
+const put=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html};
+const rows=(id,data)=>put(id,data.map(r=>"<tr>"+r.map(c=>`<td>${tg(c)}</td>`).join("")+"</tr>").join(""));
+const lis=(id,data)=>put(id,data.map(t=>`<li>${tg(t)}</li>`).join(""));
+
+rows("t-pers",[
+["<b>Le collaborateur / consultant</b> (utilisateur principal)","Gère des dossiers et répond aux clients","Trouver en quelques secondes une procédure, un historique ou une réponse FAQ à jour, sans risquer une information obsolète","[C] [N]"],
+["<b>Le nouvel arrivant</b>","Ne sait pas où sont les documents ni quels mots chercher","Poser des questions en langage courant et se voir suggérer les bonnes ressources","[C] [N]"],
+["<b>L'administrateur</b>","Alimente la plateforme (procédures officielles, ressources de départ) et veille à son bon fonctionnement","Garder une base propre, à jour et bien classée","[N] [D]"]]);
+
+rows("t-need",[
+["Perte de temps à chercher","Un point d'entrée unique : recherche + assistant IA"],
+["Réponses non homogènes","Des réponses fondées sur les documents officiels, avec la source citée"],
+["Connaissances inexploitées","Verser facilement des notes brutes, aussitôt interrogeables"],
+["Montée en compétence lente","Poser des questions en langage courant, sans connaître le jargon interne"]]);
+
+const O=[
+["Objectif 1 — Des réponses fiables et sourcées",[
+ ["OKR-1 — Bonnes réponses","Réponses correctes, avec la bonne source citée, sur 10 questions de test","7/10","8/10","10/10","Jeu de 10 questions de test","E03, E04"],
+ ["OKR-2 — Honnêteté","L'assistant dit « je ne trouve pas » au lieu d'inventer, sur 5 questions hors sujet","4/5","5/5","5/5","Jeu de 5 questions hors sujet","E04"],
+ ["OKR-3 — Réactivité","Délai avant l'affichage du début de la réponse","< 8 s","< 5 s","< 2 s","Chronomètre sur les 10 questions de test (médiane)","E04"]]],
+["Objectif 2 — Des données personnelles étanches",[
+ ["OKR-4 — Zéro fuite","Informations issues du document personnel d'un autre collaborateur, sur 10 questions pièges","0","0","0","Jeu de 10 questions pièges, posées avec un second compte","E01, E02, E03, E04"]]],
+["Objectif 3 — Une prise en main immédiate",[
+ ["OKR-5 — Contenu vite disponible","Délai entre l'ajout d'un document et la première réponse qui le cite","< 2 min","< 1 min","< 15 s","Chronomètre sur 3 ajouts","E02, E03"],
+ ["OKR-6 — Premier succès rapide","Temps pour qu'un nouvel utilisateur crée son compte et obtienne sa 1ʳᵉ réponse, sans aide","< 5 min","< 3 min","< 1 min","Test avec une personne qui découvre l'application","E01, E04, E05"]]]];
+put("okrs",O.map(([t,l])=>`<p class="obj">${t}</p>`+l.map(o=>`<div class="okr"><div><span class="id">${o[0]}</span><br>${o[1]}<br><span class="small mute">Mesure : ${o[5]} · Lots : ${o[6]}</span></div><div class="bands"><div>Minimum<b>${o[2]}</b></div><div class="t">Objectif<b>${o[3]}</b></div><div>Excellent<b>${o[4]}</b></div></div></div>`).join("")).join(""));
+
+lis("l-in",[
+"Inscription, connexion et pages protégées [C]",
+"Deux rôles : collaborateur et administrateur. Un seul compte administrateur, créé à l'installation avec les documents de démonstration [D]",
+"Espace personnel protégé par un code unique à 6 chiffres pour les dossiers clients [D]",
+"Ajouter un contenu partagé ou personnel : PDF, TXT, Markdown ou texte collé [C] [N]",
+"Classer par catégorie et mots-clés, consulter, modifier et supprimer ses contenus [C] [N]",
+"Administration : gérer tous les documents partagés et les catégories, consulter la liste des utilisateurs [D]",
+"Résumé automatique en 3 points clés à l'ajout d'un contenu de plus de 300 mots [N] [D]",
+"Préparation pour l'IA : découpage, vectorisation, indexation dans pgvector [C] [N]",
+"Recherche sémantique dans les ressources [C]",
+"Assistant conversationnel RAG avec sources citées [C] [N]",
+"Historique des conversations [C]",
+"Tableau de bord : derniers documents, accès rapide à l'assistant, statistiques simples [C] [N]",
+"Plateforme pré-remplie avec 15 à 20 documents fictifs de NexaWorks [N] [D]",
+"Trois comptes de démonstration pour le jury : deux collaborateurs, chacun avec un dossier client personnel, et l'administrateur [D]",
+"Application utilisable sur ordinateur et lisible sur téléphone [D]",
+"Interface et réponses en français [D]"]);
+
+lis("l-later",[
+"<b>Droits par équipe</b> (au-delà des deux rôles) — si plusieurs équipes réelles ont des droits différents [N]",
+"<b>Gestion des comptes par l'administrateur</b> (désactiver, changer un rôle) — avec des arrivées et départs réels [D]",
+"<b>Connecteurs automatiques</b> (Google Drive, Notion, Slack, Jira) — si le volume dépasse l'ajout manuel [N]",
+"<b>Images, tableaux Excel, audio de réunions</b> — sur besoin réel [N]",
+"<b>Édition à plusieurs en temps réel</b> — pour des documents rédigés à plusieurs mains [N]",
+"<b>Mode sombre, personnalisation, export PDF des conversations</b> — après retours d'utilisateurs [N]",
+"<b>Historique des recherches</b> — sur demande des utilisateurs [D]",
+"<b>Fichiers Word (.docx)</b> — sur demande des utilisateurs [D]",
+"<b>Mot de passe oublié par e-mail</b> — avec des adresses réelles et vérifiées [D]",
+"<b>Inscription limitée aux adresses de l'entreprise</b> — au passage à de vrais utilisateurs ; adresses non contrôlées dans le MVP [D]"]);
+
+lis("l-never",[
+"Un portail ouvert aux clients de NexaWorks [N]",
+"Un assistant qui répond avec des connaissances extérieures à la plateforme, comme une recherche sur internet [D]",
+"Le partage d'un document personnel [D]"]);
+
+const R=(a)=>a.map(([i,h,t,s])=>`<span class="id">${i}</span> <b>${h} :</b> ${t} ${s}`);
+lis("r-acc",R([
+["INV-1","Accès réservé aux connectés","SI un visiteur non connecté demande une page de l'application, ALORS l'application doit afficher la page de connexion.","[C]"],
+["INV-2","Documents partagés lisibles par tous","L'application doit permettre à tout utilisateur connecté de lire tout document partagé.","[N] [D]"],
+["INV-3","Documents personnels cloisonnés","L'application doit limiter la lecture d'un document personnel à son auteur.","[D]"],
+["INV-4","Document personnel jamais partagé","SI un utilisateur demande de rendre partagé un document personnel, ALORS l'application doit refuser.","[D]"],
+["INV-5","Espace personnel verrouillé","SI l'espace personnel d'un utilisateur est verrouillé, ALORS l'application doit masquer ses documents personnels.","[D]"],
+["INV-6","Déverrouillage par code","L'application doit ouvrir l'espace personnel seulement après la saisie du bon code à 6 chiffres.","[D]"],
+["INV-7","Verrouillage automatique","SI l'espace personnel reste inactif 15 minutes, ALORS l'application doit le verrouiller.","[D]"],
+["INV-8","Blocage après erreurs","SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes.","[D]"],
+["INV-9","Code oublié","QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace.","[D]"],
+["INV-28","Ancien espace retrouvé","QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace.","[D]"],
+["INV-29","Fin de l'archive","QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. Le délai de 30 jours :","[D] [H]"],
+["INV-24","Code unique","L'application doit refuser toute modification du code d'un espace personnel.","[D]"],
+["INV-10","Modification d'un document partagé","L'application doit réserver la modification d'un document partagé à son auteur et à l'administrateur.","[D]"],
+["INV-11","Suppression d'un document partagé","L'application doit réserver la suppression d'un document partagé à son auteur et à l'administrateur.","[D]"],
+["INV-12","Documents personnels hors de portée de l'administrateur","L'application doit refuser à l'administrateur la lecture des documents personnels des autres utilisateurs.","[D]"],
+["INV-13","Rôle administrateur non accessible à l'inscription","L'application doit créer chaque nouveau compte avec le rôle collaborateur.","[D]"],
+["INV-14","Conversations privées","L'application doit limiter l'accès à une conversation à son auteur.","[D]"]]));
+lis("r-ia",R([
+["INV-15","Filtrage avant l'IA","Le moteur de recherche doit transmettre à l'IA uniquement des passages que l'utilisateur a le droit de lire. Vérifiée par OKR-4.","[D]"],
+["INV-16","Documents personnels de l'utilisateur","TANT QUE l'espace personnel de l'utilisateur est ouvert, l'assistant peut utiliser les documents personnels de cet utilisateur.","[D]"],
+["INV-17","Réponses fondées sur les documents","L'assistant doit construire chaque réponse uniquement à partir des passages transmis.","[N]"],
+["INV-18","Aveu d'ignorance","SI aucun passage transmis ne répond à la question, ALORS l'assistant doit dire qu'il ne trouve pas l'information. Vérifiée par OKR-2.","[D]"],
+["INV-19","Sources citées","L'assistant doit afficher sous chaque réponse les documents utilisés.","[N]"],
+["INV-20","Sources personnelles signalées","L'assistant doit marquer « 🔒 Personnel » chaque source issue de l'espace personnel.","[D]"],
+["INV-26","Passages retirés","QUAND un document est supprimé ou modifié, le moteur de recherche doit retirer ses anciens passages de la base vectorielle.","[D]"],
+["INV-27","Panne du service d'IA","SI le service d'IA renvoie une erreur ou ne répond pas en 30 secondes, ALORS l'assistant doit afficher un message d'indisponibilité.","[D]"]]));
+lis("r-sec",R([
+["INV-21","Règles dans la base","La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4 et INV-10 à INV-14 par des règles de sécurité sur les lignes (RLS).","[D]"],
+["INV-25","Ouverture vérifiée par le serveur","Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.","[D]"],
+["INV-22","Clés secrètes côté serveur","Le serveur doit garder les clés du service d'IA hors du navigateur.","[D]"],
+["INV-23","Mots de passe et codes protégés","L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible.","[D]"]]));
+
+rows("t-nouns",[
+["<b>Utilisateur</b>","Une personne avec un compte","inscrit, connecté","Supabase Auth"],
+["<b>Rôle</b>","Les droits d'un utilisateur","collaborateur, administrateur","Base Supabase"],
+["<b>Espace personnel</b>","Zone privée protégée par un code à 6 chiffres","verrouillé, ouvert, bloqué (après 5 erreurs), archivé (code oublié, 30 jours)","Base Supabase"],
+["<b>Document</b>","Un contenu ajouté : fichier ou texte collé","en préparation, prêt, en erreur","Base Supabase (+ fichier dans Supabase Storage)"],
+["<b>Visibilité</b>","Partagé (tout le monde) ou personnel (l'auteur seul)","partagé, personnel","Champ du document"],
+["<b>Catégorie / mot-clé</b>","Le classement d'un document","","Base Supabase"],
+["<b>Résumé</b>","Les 3 points clés générés à l'ajout","","Champ du document"],
+["<b>Passage</b>","Un morceau de document, avec son vecteur de sens","","Base Supabase (pgvector)"],
+["<b>Conversation</b>","Un échange privé avec l'assistant","","Base Supabase"],
+["<b>Message</b>","Une question ou une réponse dans une conversation","","Base Supabase"],
+["<b>Source citée</b>","Le lien entre une réponse et les documents utilisés","","Base Supabase"]]);
+
+const J=[
+["UJ-1 — Léa trouve une procédure pendant un appel client","[N]",[
+ ["Léa, consultante, se connecte et arrive sur le tableau de bord","E01, E05"],
+ ["Elle demande : « Comment facture-t-on un client indépendant ? »","E04"],
+ ["Elle reçoit une réponse courte, avec la procédure de facturation citée en source","E03, E04"],
+ ["Elle ouvre le document source pour vérifier","E02"]]],
+["UJ-2 — Karim, nouvel arrivant, découvre l'entreprise","[N]",[
+ ["Karim crée son compte et arrive sur le tableau de bord","E01, E05"],
+ ["Il demande en langage courant : « Qui contacter pour un congé ? »","E04"],
+ ["L'assistant répond et lui suggère les documents à lire","E03, E04"],
+ ["Le lendemain, il retrouve la conversation dans son historique","E04"]]],
+["UJ-3 — Léa partage un compte rendu de réunion","[N]",[
+ ["Léa colle ses notes brutes de réunion et choisit « partagé »","E02"],
+ ["L'application propose un résumé en 3 points clés, qu'elle valide","E02"],
+ ["Elle choisit une catégorie et des mots-clés","E02"],
+ ["Moins d'une minute après, un collègue le retrouve par la recherche ou l'assistant","E03, E04"]]],
+["UJ-4 — Léa range un dossier client dans son espace personnel","[D]",[
+ ["Léa ouvre son espace personnel avec son code à 6 chiffres","E01"],
+ ["Elle ajoute le dossier du client Dupont, en personnel","E02"],
+ ["Elle interroge l'assistant sur ce client : la source est marquée « 🔒 Personnel »","E04"],
+ ["Karim pose une question sur le client Dupont : l'assistant ne trouve rien, le document lui est invisible","E03, E04"],
+ ["Après 15 min sans activité, l'espace de Léa se verrouille","E01"]]],
+["UJ-5 — Sophie, administratrice, entretient la plateforme","[D]",[
+ ["Sophie se connecte avec le compte administrateur","E01"],
+ ["Elle ajoute la nouvelle procédure officielle d'accueil des clients, en partagé","E02"],
+ ["Elle remplace un document partagé devenu obsolète, même partagé par un collaborateur","E02"],
+ ["Elle range dans la bonne catégorie un document mal classé","E02"],
+ ["Elle ne voit aucun espace personnel des collaborateurs","E01, E02"]]]];
+put("journeys",J.map(([t,s,st])=>`<div class="jr"><b>${t}</b> ${tg(s)}<ol>${st.map(([a,l])=>`<li>${a} <span class="l">· ${l}</span></li>`).join("")}</ol></div>`).join(""));
+
+rows("t-caps",[
+["<span class=\"id\">CAP-1</span> <b>Compte sécurisé</b>","Créer un compte, se connecter, se déconnecter ; pages protégées","E01","Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un compte se crée en moins d'1 minute.","[C]"],
+["<span class=\"id\">CAP-2</span> <b>Espace personnel protégé</b>","Créer un code unique à 6 chiffres, non modifiable ; ouvrir l'espace avec ce code ; verrouillage automatique ; code oublié = nouvel espace, l'ancien est archivé 30 jours","E01","Sans le bon code, l'espace reste fermé et ses documents invisibles. Après 5 codes faux, il est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Un espace archivé se rouvre avec son ancien code pendant 30 jours.","[D]"],
+["<span class=\"id\">CAP-3</span> <b>Ajout de contenus</b>","PDF, TXT, Markdown ou texte collé, en partagé ou en personnel","E02","Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s.","[C] [N]"],
+["<span class=\"id\">CAP-4</span> <b>Organisation et gestion</b>","Classer par catégorie et mots-clés ; consulter, modifier, supprimer ses contenus","E02","Un filtre par catégorie n'affiche que cette catégorie. Pour un collaborateur, Modifier et Supprimer n'existent que sur ses propres documents.","[C] [N] [D]"],
+["<span class=\"id\">CAP-5</span> <b>Résumé automatique</b>","Résumé en 3 points clés à l'ajout d'un contenu de plus de 300 mots","E02","Sur 5 comptes rendus de test, le résumé fait 3 points et ne contient aucune information absente du texte.","[N]"],
+["<span class=\"id\">CAP-6</span> <b>Préparation pour l'IA</b>","Découper, vectoriser et indexer chaque document","E03","Chaque document de démonstration passe à « prêt ». Un document modifié est re-préparé automatiquement.","[C] [N]"],
+["<span class=\"id\">CAP-7</span> <b>Recherche sémantique</b>","Chercher par le sens dans les documents autorisés, avec filtre par catégorie","E03","Une recherche avec des mots absents du titre trouve le bon document dans les 3 premiers résultats, 8 fois sur 10.","[C]"],
+["<span class=\"id\">CAP-8</span> <b>Assistant RAG</b>","Répondre en langage courant à partir des documents autorisés, avec sources et suggestions de lecture","E04","Jeux de questions : 8/10 bonnes réponses sourcées, 5/5 aveux d'ignorance, 0 fuite.","[C] [N]"],
+["<span class=\"id\">CAP-9</span> <b>Historique</b>","Retrouver, rouvrir et poursuivre ses conversations","E04","Après déconnexion puis reconnexion, la conversation de la veille est listée et peut être poursuivie.","[C]"],
+["<span class=\"id\">CAP-10</span> <b>Tableau de bord</b>","Derniers documents, accès rapide à l'assistant, statistiques simples","E05","Affiche les 5 derniers documents partagés, le nombre de documents et de conversations, et un bouton vers l'assistant.","[C] [N]"],
+["<span class=\"id\">CAP-11</span> <b>Contenu de démonstration</b>","15 à 20 documents fictifs NexaWorks et 3 comptes de démonstration chargés au démarrage","E02","Une base neuve contient 15 à 20 documents partagés, dans au moins 4 catégories. Deux comptes collaborateurs ont chacun un dossier client personnel ; le compte administrateur existe.","[N] [D]"],
+["<span class=\"id\">CAP-12</span> <b>Administration</b>","Gérer tous les documents partagés et les catégories, consulter la liste des utilisateurs","E01, E02","En administrateur, on modifie le document partagé d'un collaborateur. En collaborateur, ce bouton n'apparaît pas.","[D]"]]);
+
+const E=[
+["E01","Comptes et espaces","CAP-1, CAP-2, CAP-12 (rôles)","L'inscription, la connexion, les pages protégées, les deux rôles et l'espace personnel ouvert par un code à 6 chiffres.","Deux comptes collaborateurs et un compte administrateur existent ; chacun ouvre son propre espace, aucun celui d'un autre.","OKR-4, OKR-6","Rien : c'est le premier lot.","Inscription ouverte, adresses e-mail non contrôlées : l'entreprise est fictive [D]"],
+["E02","Bibliothèque de contenus","CAP-3, CAP-4, CAP-5, CAP-11, CAP-12 (gestion)","Ajout, classement, consultation, modification et suppression des contenus partagés et personnels, résumé automatique, base pré-remplie, droits de l'administrateur.","Les documents et les 3 comptes de démonstration sont en place ; les documents sont visibles et classés ; un document personnel est invisible pour un second compte ; seul l'administrateur modifie le document d'un autre.","OKR-4, OKR-5","E01 (auteur et espace personnel)","Les dossiers clients vont dans l'espace personnel et ne peuvent pas être partagés [D]"],
+["E03","Recherche intelligente","CAP-6, CAP-7","La préparation des documents pour l'IA et la recherche par le sens, limitée aux documents autorisés.","8 recherches de test sur 10 trouvent le bon document dans les 3 premiers résultats ; aucune ne renvoie le document personnel d'un autre.","OKR-1, OKR-4, OKR-5","E02 (documents)",""],
+["E04","Assistant IA","CAP-8, CAP-9","Le chat qui répond à partir des documents autorisés, avec sources citées, et l'historique privé des conversations.","Les trois jeux de questions atteignent au moins le niveau « objectif ».","OKR-1, OKR-2, OKR-3, OKR-4, OKR-6","E03 (recherche des passages)","L'assistant utilise les documents personnels de l'utilisateur quand son espace est ouvert, source marquée « 🔒 Personnel » [D]"],
+["E05","Tableau de bord","CAP-10","La page d'accueil après connexion, avec un résumé de l'activité et l'accès rapide à l'assistant.","Un nouvel utilisateur obtient sa première réponse en moins de 3 minutes, sans aide.","OKR-6","E01 ; E02 et E04 pour les chiffres affichés",""]];
+put("epics",E.map((e,i)=>`<div class="st${i?"":" first"}"><span class="k">${e[0]}${i?"":" · premier lot"}</span><h3>${e[1]}</h3><p>${e[3]}</p><p><b>Fini quand :</b> ${e[4]}</p><p class="small mute">${e[2]} · ${e[5]}<br>Dépend de : ${e[6]}</p>${e[7]?`<p class="saved">Mis de côté pour ce lot : ${tg(e[7])}</p>`:""}</div>`).join(""));
+
+rows("t-oq",[
+["<span class=\"id\">OQ-1</span> <b>Service d'IA</b> : quel fournisseur pour la réponse et la vectorisation ?","À comparer sur le coût, la qualité en français et l'offre gratuite","Document d'architecture","Avant E03"],
+["<span class=\"id\">OQ-2</span> <b>Jeux de questions</b> : contenu des 10 questions de test, 10 pièges et 5 hors sujet","Rédigés en même temps que les documents de démonstration","Porteur de projet","Avant E04"],
+["<span class=\"id\">OQ-3</span> <b>Limites des fichiers</b> : taille maximale, PDF scannés","20 Mo maximum [D] ; PDF scannés refusés avec un message clair [H]","Lot E02","Pendant E02"],
+["<span class=\"id\">OQ-4</span> <b>Hébergement</b> : où mettre l'application en ligne pour le jury ?","Vercel, adapté à Next.js [H]","Document d'architecture","Avant la soutenance"]]);
+
+rows("t-risk",[
+["<b>Fuite de données personnelles</b> par un oubli de filtre","Filtrage dans la base (INV-21), pas dans le code de chaque page ; 10 questions pièges jouées après chaque lot concerné"],
+["<b>Code personnel facile à deviner</b> (par exemple une date de naissance)","Blocage après 5 erreurs (INV-8) ; conseil affiché au choix du code : éviter sa date de naissance"],
+["<b>Code oublié</b>","Avertissement clair à la création du code : il est unique, non modifiable et non récupérable (INV-24). L'ancien espace reste archivé 30 jours et se rouvre avec l'ancien code (INV-9, INV-28, INV-29)"],
+["<b>L'IA invente une réponse</b>","Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19)"],
+["<b>Mauvaise lecture des PDF</b>","Documents de démonstration en texte simple ou Markdown ; PDF testés tôt dans E02"],
+["<b>Coût ou quotas du service d'IA</b>","Offre gratuite ou budget fixé dans OQ-1 ; peu de documents dans le MVP"],
+["<b>Manque de temps</b> (sans équipe, 4 à 5 semaines)","E01 → E04 d'abord ; E05 et le résumé automatique réductibles"],
+["<b>Version récente de Next.js</b> que les assistants IA connaissent mal","Les assistants lisent la documentation installée dans le projet avant de coder (règle écrite dans AGENTS.md)"]]);
+
+put("lex",[
+["PRD","« Product Requirements Document » : le document qui dit ce que le produit doit faire, pour qui, et comment juger la réussite."],
+["MVP","« Produit minimum viable » : la plus petite version complète et utilisable, assez bonne pour être montrée et testée."],
+["Persona","Un utilisateur type, décrit comme une vraie personne, pour garder en tête ses besoins."],
+["RAG","« Génération augmentée par recherche » : avant de répondre, l'IA reçoit les passages des documents les plus proches de la question, et répond à partir d'eux."],
+["Découpage (chunk)","Couper un document en petits passages de quelques paragraphes, plus faciles à retrouver."],
+["Vectorisation (embedding)","Transformer un passage en une suite de nombres qui représente son sens. Deux passages au sens proche ont des nombres proches."],
+["Base vectorielle","La base qui stocke ces nombres et retrouve en une fraction de seconde les passages au sens le plus proche d'une question. Ici : pgvector, dans Supabase."],
+["Recherche sémantique","Une recherche par le sens et non par les mots exacts : « Comment facturer un freelance ? » retrouve « Procédure de facturation des indépendants »."],
+["Objectif / OKR","Un résultat à atteindre et ses mesures chiffrées, chacune avec trois niveaux : minimum, objectif, excellent."],
+["Règle métier (invariant)","Une règle qui doit toujours être vraie, quoi qu'il arrive : vraie ou fausse, sans entre-deux."],
+["Lot (epic)","Un morceau du produit qu'on construit puis qu'on peut montrer seul."],
+["Codes de référence","Des numéros pour citer un élément sans ambiguïté : OKR- critère de réussite, INV- règle métier, CAP- fonctionnalité, UJ- parcours, E0 lot, OQ- question ouverte."],
+["Règles de sécurité sur les lignes (RLS)","Des règles écrites dans la base Supabase elle-même, par exemple « un document personnel n'est lisible que par son auteur ». La base les applique à chaque lecture, quelle que soit la page qui demande."]].map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join(""));
+
+const bs=[...document.querySelectorAll(".legend button")];
+bs.forEach(b=>b.addEventListener("click",()=>{const on=b.getAttribute("aria-pressed")!=="true";bs.forEach(x=>x.setAttribute("aria-pressed","false"));if(on){b.setAttribute("aria-pressed","true");document.body.dataset.f=b.dataset.f}else delete document.body.dataset.f}));
+}
+</script>
+</body>
+</html>
