@@ -1,14 +1,15 @@
 ---
 title: "NexaMind AI — PRD du MVP"
 template: prd
-version: 1.5.0
+version: 1.6.0
 status: final
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - docs/note-de-cadrage.md.odt
   - "Challenge NexaMind AI (énoncé de la formation, fourni en conversation le 2026-12-20)"
   - "Atelier PRD avec le porteur de projet, 2026-12-20 (décisions notées [Décision])"
+  - "Atelier UX et vérification BMAD, 2026-12-21 : mot de passe oublié à double vérification"
 ---
 
 # NexaMind AI — PRD du MVP
@@ -141,6 +142,7 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 
 **Dans le MVP**
 - Inscription, connexion et pages protégées [Challenge].
+- Mot de passe oublié : réinitialisation à double vérification, par un lien reçu par e-mail puis un code reçu par SMS ; le numéro de mobile est demandé à l'inscription [Décision, 2026-12-21].
 - Deux rôles : collaborateur et administrateur. Un seul compte administrateur, créé à l'installation avec les documents de démonstration [Décision].
 - Espace personnel protégé par un code unique à 6 chiffres pour les dossiers clients [Décision].
 - Ajouter un contenu partagé ou personnel : fichier PDF, TXT ou Markdown, ou texte collé [Challenge] [Cadrage].
@@ -169,7 +171,6 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 | Mode sombre, personnalisation, export PDF des conversations | Retours d'utilisateurs après le MVP | [Cadrage] |
 | Historique des recherches (en plus des conversations) | Demande des utilisateurs | [Décision] |
 | Fichiers Word (.docx) | Demande des utilisateurs | [Décision] |
-| Réinitialisation d'un mot de passe oublié par e-mail | Adresses e-mail réelles et vérifiées | [Décision] |
 | Inscription limitée aux adresses de l'entreprise | Passage à de vrais utilisateurs | [Décision] (adresses non contrôlées dans le MVP) |
 
 **Jamais**
@@ -198,7 +199,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-8 — Blocage après erreurs :** SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes. [Décision]
 - **INV-9 — Code oublié :** QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace. [Décision]
 - **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace. [Décision]
-- **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. [Décision] Le délai de 30 jours : [Hypothèse].
+- **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. [Décision] Le délai de 30 jours a été confirmé le 2026-12-20 [Décision].
 - **INV-24 — Code unique :** L'application doit refuser toute modification du code d'un espace personnel. [Décision]
 - **INV-10 — Modification d'un document partagé :** L'application doit réserver la modification d'un document partagé à son auteur et à l'administrateur. [Décision]
 - **INV-11 — Suppression d'un document partagé :** L'application doit réserver la suppression d'un document partagé à son auteur et à l'administrateur. [Décision]
@@ -220,6 +221,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4 et INV-10 à INV-14 par des règles de sécurité sur les lignes (RLS). [Décision]
 - **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. [Décision] Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
 - **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur. [Décision]
+- **INV-30 — Mot de passe oublié à double vérification :** L'application doit permettre le choix d'un nouveau mot de passe seulement après la validation du lien reçu par e-mail et du code reçu par SMS. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24). [Décision]
 - **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible. [Décision]
 
 ## Notions partagées et briques externes
@@ -228,7 +230,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 
 | Notion | Ce que c'est | États principaux | Où elle est stockée |
 |---|---|---|---|
-| **Utilisateur** | Une personne avec un compte | inscrit, connecté | Supabase Auth |
+| **Utilisateur** | Une personne avec un compte : e-mail, mot de passe, numéro de mobile | inscrit, connecté | Supabase Auth |
 | **Rôle** | Les droits d'un utilisateur | collaborateur, administrateur | Base Supabase |
 | **Espace personnel** | La zone privée d'un utilisateur, protégée par un code à 6 chiffres | verrouillé, ouvert, bloqué (après 5 erreurs), archivé (code oublié, 30 jours) | Base Supabase |
 | **Document** | Un contenu ajouté : fichier ou texte collé | en préparation, prêt, en erreur | Base Supabase (+ fichier dans Supabase Storage) |
@@ -269,6 +271,7 @@ stateDiagram-v2
 | **Supabase** : comptes, base de données, pgvector, stockage des fichiers | Comptes, documents, passages, conversations | Projet existant (déjà relié) |
 | **Service d'IA** : modèle de langage + modèle de vectorisation | Passages autorisés et question → réponse ; passages → vecteurs | À choisir (OQ-1) |
 | **Hébergement web** | L'application Next.js en ligne pour le jury | À choisir (OQ-4) |
+| **Envoi d'e-mails et de SMS** | Lien de réinitialisation (e-mail) et code à usage unique (SMS) | À choisir (OQ-5) |
 
 *Le trajet d'une question, avec le filtrage avant l'IA (INV-15) :*
 
@@ -340,7 +343,7 @@ Une capacité est une fonction durable du produit. Chacune a un **critère de r�
 
 | ID | Capacité | Lots | OKR | Critère de réussite observable | Source |
 |---|---|---|---|---|---|
-| **CAP-1 — Compte sécurisé** | Créer un compte, se connecter, se déconnecter ; pages protégées | E01 | OKR-6 | Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un nouveau compte est créé en moins d'1 minute. | [Challenge] |
+| **CAP-1 — Compte sécurisé** | Créer un compte, se connecter, se déconnecter, réinitialiser un mot de passe oublié (lien par e-mail + code par SMS) ; pages protégées | E01 | OKR-6 | Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un nouveau compte est créé en moins d'1 minute. Un mot de passe oublié se réinitialise seulement avec le lien e-mail **et** le code SMS. | [Challenge] [Décision] |
 | **CAP-2 — Espace personnel protégé** | Créer un code unique à 6 chiffres, non modifiable ; ouvrir son espace personnel avec ce code ; verrouillage automatique ; code oublié = nouvel espace, l'ancien est archivé 30 jours | E01 | OKR-4 | Sans le bon code, l'espace reste fermé et ses documents sont invisibles. Après 5 codes faux, l'espace est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Un espace archivé se rouvre avec son ancien code pendant 30 jours. | [Décision] |
 | **CAP-3 — Ajout de contenus** | Ajouter un fichier PDF, TXT ou Markdown, ou un texte collé, en partagé ou en personnel | E02 | OKR-5 | Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s. | [Challenge] [Cadrage] |
 | **CAP-4 — Organisation et gestion** | Classer par catégorie et mots-clés ; consulter, modifier, supprimer ses contenus | E02 | — | Un filtre par catégorie n'affiche que les documents de cette catégorie. Pour un collaborateur, les boutons Modifier et Supprimer n'existent que sur ses propres documents. | [Challenge] [Cadrage] [Décision] |
@@ -366,11 +369,11 @@ flowchart LR
 
 ### E01: Comptes et espaces
 - **Capacités :** CAP-1, CAP-2, CAP-12 (rôles).
-- **Livre :** l'inscription, la connexion, les pages protégées, les deux rôles et l'ouverture de l'espace personnel par un code à 6 chiffres.
+- **Livre :** l'inscription, la connexion, la réinitialisation du mot de passe oublié, les pages protégées, les deux rôles et l'ouverture de l'espace personnel par un code à 6 chiffres.
 - **Fini quand :** deux comptes collaborateurs et un compte administrateur existent ; chacun ouvre son propre espace personnel, et aucun celui d'un autre.
 - **OKR :** OKR-4, OKR-6.
 - **Dépend de :** rien. C'est le premier lot.
-- *Mis de côté pour ce lot :* l'inscription est ouverte et les adresses e-mail ne sont pas contrôlées, car l'entreprise est fictive [Décision].
+- *Mis de côté pour ce lot :* l'inscription est ouverte, car l'entreprise est fictive [Décision]. L'e-mail et le numéro de mobile ne sont pas vérifiés à l'inscription, mais la réinitialisation du mot de passe n'aboutit que s'ils sont réels [Hypothèse, voir EXPERIENCE.md].
 
 ### E02: Bibliothèque de contenus
 - **Capacités :** CAP-3, CAP-4, CAP-5, CAP-11, CAP-12 (gestion par l'administrateur).
@@ -412,8 +415,9 @@ flowchart LR
 |---|---|---|---|---|
 | **OQ-1 — Service d'IA** | Quel fournisseur pour la réponse et pour la vectorisation ? | À comparer sur le coût, la qualité en français et l'offre gratuite | Document d'architecture | Avant E03 |
 | **OQ-2 — Jeux de questions** | Contenu des 10 questions de test, 10 questions pièges et 5 questions hors sujet | Rédigés en même temps que les documents de démonstration | Porteur de projet | Avant E04 |
-| **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 20 Mo maximum [Décision] ; PDF scannés refusés avec un message clair [Hypothèse] | Lot E02 | Pendant E02 |
-| **OQ-4 — Hébergement** | Où mettre l'application en ligne pour le jury ? | Vercel, adapté à Next.js [Hypothèse] | Document d'architecture | Avant la soutenance |
+| **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 20 Mo maximum [Décision] ; PDF scannés refusés avec un message clair [Décision] | Lot E02 | Pendant E02 |
+| **OQ-5 — Service d'e-mails et de SMS** | Quel service pour envoyer le lien de réinitialisation et le code SMS, et à quel coût ? | Envoi d'e-mails de Supabase Auth + un service SMS compatible avec une offre d'essai | Document d'architecture | Avant E01 |
+| **OQ-4 — Hébergement** | Où mettre l'application en ligne pour le jury ? | Vercel, adapté à Next.js [Décision], à confirmer techniquement dans le document d'architecture | Document d'architecture | Avant la soutenance |
 
 **Risques**
 
@@ -424,6 +428,7 @@ flowchart LR
 | **Code oublié** | Avertissement clair à la création du code : il est unique, non modifiable et non récupérable (INV-24). L'ancien espace reste archivé 30 jours et se rouvre avec l'ancien code (INV-9, INV-28, INV-29) |
 | **L'IA invente une réponse** | Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19) |
 | **Mauvaise lecture des PDF** | Documents de démonstration en texte simple ou en Markdown ; PDF testés tôt dans E02 |
+| **Coût, délai ou panne des SMS** (mot de passe oublié) | Service choisi dans OQ-5 ; 3 SMS maximum par heure et par compte ; en cas de panne, l'administrateur aide l'utilisateur depuis la console Supabase |
 | **Coût ou quotas du service d'IA** | Offre gratuite ou budget fixé dans OQ-1 ; peu de documents dans le MVP |
 | **Manque de temps** (sans équipe, 4 à 5 semaines) | Ordre des lots E01 → E04 d'abord ; E05 et le résumé automatique réductibles |
 | **Version récente de Next.js** que les assistants IA connaissent mal | Les assistants lisent la documentation installée dans le projet avant de coder (règle déjà écrite dans AGENTS.md) |

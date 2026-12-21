@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord — NexaMind AI (maquette)</title>
+<meta name="claude:search" content="Maquette haute fidélité du tableau de bord de NexaMind AI, une plateforme interne de connaissances avec assistant IA. On y voit l'accueil après connexion : grande barre de question, chiffres simples, derniers documents partagés, conversations récentes et état de l'espace personnel. Un outil en haut permet de basculer entre les états complet, vide, chargement et erreur, le rôle et la taille d'écran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Gouverné par EXPERIENCE.md#écran-3--tableau-de-bord et DESIGN.md#components */
+.hello{margin-bottom:20px;display:grid;gap:4px}
+.demande{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;box-shadow:var(--sh1);display:grid;gap:14px}
+.demande label{font-size:20px;font-weight:600}
+.boite{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border-strong);border-radius:var(--r-lg);padding:6px 6px 6px 14px;background:var(--surface)}
+.boite:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.boite textarea{border:0;padding:10px 0;min-height:44px;resize:none;background:transparent;overflow:hidden}
+.boite textarea{flex:1;width:auto}
+.boite .btn{flex:none}
+.boite textarea:focus-visible{outline:none}
+.portee{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 8px;align-items:start;font-size:14px;color:var(--muted)}
+.portee [data-ico]{margin-top:2px}
+.portee .ico{width:16px;height:16px}
+.portee.perso{color:var(--personal)}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.chiffre{display:grid;gap:2px}
+.chiffre .n{font-size:28px;font-weight:700;line-height:1.2}
+.chiffre .n.perso{color:var(--personal)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.pile{display:grid;gap:16px}
+.conv{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px;margin:0 -8px;border-radius:var(--r-md);color:var(--text);text-decoration:none}
+.conv:hover{background:var(--bg)}
+.conv .ico{color:var(--accent-strong)}
+.conv .tt{flex:1;font-weight:500}
+.conv small{color:var(--muted);font-size:14px;white-space:nowrap}
+.espace{display:grid;gap:12px}
+.espace .tete{display:flex;gap:12px;align-items:center}
+.espace .rond{width:44px;height:44px;border-radius:9999px;background:var(--personal-soft);color:var(--personal);display:grid;place-items:center}
+.lignes-sq{display:grid;gap:18px;padding:8px 0}
+.lignes-sq div{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center}
+.skip{position:absolute;left:8px;top:-60px;z-index:60;background:var(--surface);padding:10px 14px;border-radius:var(--r-md)}
+.skip:focus{top:8px}
+@container app (max-width:1023px){.cols{grid-template-columns:minmax(0,1fr)}}
+@container app (max-width:767px){
+  .demande{padding:16px}
+  .boite .btn{width:44px;padding:0}
+  .boite .btn .t{display:none}
+  .demande label{font-size:17px}
+  .chiffres{grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0}
+  .chiffre{display:flex;align-items:baseline;gap:12px;padding:12px 16px}
+  .chiffre .n{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="outil"></div>
+<div class="scene">
+<div class="ecran">
+<div class="app">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header id="barre"></header>
+  <main class="page" id="contenu">
+
+    <section class="hello" aria-labelledby="bonjour">
+      <p class="petit discret">Lundi 21 décembre</p>
+      <h1 class="display" id="bonjour">
+        <span data-si="role:collab;etat:complet,chargement,erreur">Bonjour Léa</span>
+        <span data-si="role:collab;etat:vide">Bonjour Karim</span>
+        <span data-si="role:admin">Bonjour Sophie</span>
+      </h1>
+    </section>
+
+    <div class="alerte a-info" data-si="etat:vide" style="margin-bottom:20px">
+      <span data-ico="info"></span>
+      <div class="corps">
+        <strong>Bienvenue Karim !</strong>
+        <p>Posez votre première question : l'assistant répond à partir des documents de NexaWorks et cite toujours ses sources.</p>
+      </div>
+    </div>
+
+    <form class="demande" action="assistant.html" id="form-question">
+      <label for="question">Posez votre question à l'assistant</label>
+      <div class="boite">
+        <textarea id="question" rows="1" placeholder="Votre question…"></textarea>
+        <button class="btn btn-p" type="submit" aria-label="Envoyer"><span data-ico="send"></span><span class="t">Envoyer</span></button>
+      </div>
+      <div class="puces" aria-label="Suggestions de questions">
+        <a class="puce" href="assistant.html">Comment facture-t-on un client indépendant ?</a>
+        <a class="puce" href="assistant.html">Qui contacter pour un congé ?</a>
+        <a class="puce" href="assistant.html">Quelles sont les étapes d'accueil d'un nouveau client ?</a>
+      </div>
+      <p class="portee" data-si="espace:verrouille,a-creer"><span data-ico="info"></span>Réponses fondées uniquement sur les documents partagés de NexaWorks.</p>
+      <p class="portee perso" data-si="espace:ouvert"><span data-ico="unlock"></span>Réponses fondées sur les documents partagés et sur votre espace personnel.</p>
+    </form>
+
+    <section class="chiffres" aria-label="Chiffres clés">
+      <div class="carte chiffre">
+        <span class="n" data-si="etat:complet,vide,erreur">18</span>
+        <span class="sq gros" style="width:60px" data-si="etat:chargement"></span>
+        <span class="discret">documents partagés</span>
+      </div>
+      <div class="carte chiffre">
+        <span class="n" data-si="etat:complet,erreur">7</span>
+        <span class="n" data-si="etat:vide">0</span>
+        <span class="sq gros" style="width:60px" data-si="etat:chargement"></span>
+        <span class="discret">conversations</span>
+      </div>
+      <div class="carte chiffre">
+        <span class="n perso" data-si="espace:ouvert;etat:complet,erreur">3</span>
+        <span class="n perso" data-si="espace:ouvert;etat:vide">0</span>
+        <span class="n" data-si="espace:verrouille,a-creer;etat:complet,vide,erreur" aria-label="Non affiché">—</span>
+        <span class="sq gros" style="width:60px" data-si="etat:chargement"></span>
+        <span class="discret" data-si="espace:ouvert">documents personnels</span>
+        <span class="discret" data-si="espace:verrouille">documents personnels · espace verrouillé</span>
+        <span class="discret" data-si="espace:a-creer">documents personnels · espace à créer</span>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="carte" aria-labelledby="t-docs">
+        <div class="carte-tete">
+          <h2 id="t-docs">Derniers documents partagés</h2>
+          <a class="btn btn-g" href="bibliotheque.html">Voir toute la bibliothèque</a>
+        </div>
+        <ul class="liste" id="docs" data-si="etat:complet,vide"></ul>
+        <div class="lignes-sq" data-si="etat:chargement" aria-label="Chargement…">
+          <div><span class="sq gros"></span><span class="sq h" style="width:70%"></span></div>
+          <div><span class="sq gros"></span><span class="sq h" style="width:55%"></span></div>
+          <div><span class="sq gros"></span><span class="sq h" style="width:80%"></span></div>
+          <div><span class="sq gros"></span><span class="sq h" style="width:60%"></span></div>
+          <div><span class="sq gros"></span><span class="sq h" style="width:65%"></span></div>
+        </div>
+        <div class="alerte a-err" data-si="etat:erreur" role="alert">
+          <span data-ico="alert"></span>
+          <div class="corps">
+            <strong>Impossible de charger les derniers documents.</strong>
+            <p>Vérifiez votre connexion puis réessayez.</p>
+            <div class="actions"><button class="btn btn-s" type="button" data-set="etat=complet"><span data-ico="refresh"></span>Réessayer</button></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="pile">
+        <section class="carte" aria-labelledby="t-conv">
+          <div class="carte-tete">
+            <h2 id="t-conv">Reprendre une conversation</h2>
+          </div>
+          <div data-si="etat:complet">
+            <a class="conv" href="assistant.html"><span data-ico="chat"></span><span class="tt">Comment facture-t-on un client indépendant ?</span><small>14 h 05</small></a>
+            <a class="conv" href="assistant.html"><span data-ico="chat"></span><span class="tt">Délai de paiement d'un devis signé</span><small>hier</small></a>
+            <a class="conv" href="assistant.html"><span data-ico="chat"></span><span class="tt">Étapes d'accueil d'un nouveau client</span><small>17 déc.</small></a>
+            <a class="btn btn-g" href="assistant.html" style="margin:8px -8px 0">Voir l'historique</a>
+          </div>
+          <div class="vide" data-si="etat:vide" style="padding:12px 0">
+            <p>Pas encore de conversation. Votre historique apparaîtra ici.</p>
+          </div>
+          <div class="lignes-sq" data-si="etat:chargement">
+            <span class="sq h"></span><span class="sq h" style="width:80%"></span><span class="sq h" style="width:65%"></span>
+          </div>
+          <div class="alerte a-err" data-si="etat:erreur">
+            <span data-ico="alert"></span>
+            <div class="corps"><strong>Impossible de charger vos conversations.</strong>
+              <div class="actions"><button class="btn btn-s" type="button" data-set="etat=complet">Réessayer</button></div></div>
+          </div>
+        </section>
+
+        <section class="carte espace" aria-labelledby="t-esp">
+          <div class="tete">
+            <span class="rond" data-si="espace:ouvert"><span data-ico="unlock"></span></span>
+            <span class="rond" data-si="espace:verrouille,a-creer"><span data-ico="lock"></span></span>
+            <div>
+              <h2 id="t-esp">Mon espace personnel</h2>
+              <p class="petit discret" data-si="espace:verrouille">Verrouillé · vos dossiers clients sont masqués</p>
+              <p class="petit" style="color:var(--personal)" data-si="espace:ouvert">Ouvert · se verrouille après 15 min sans activité</p>
+              <p class="petit discret" data-si="espace:a-creer">Pas encore créé</p>
+            </div>
+          </div>
+          <p class="petit discret" data-si="espace:a-creer">Rangez vos dossiers clients à l'abri : vous seul y avez accès, grâce à un code à 6 chiffres.</p>
+          <div class="puces">
+            <a class="btn btn-s" href="bibliotheque.html" data-si="espace:verrouille">Ouvrir mon espace</a>
+            <a class="btn btn-s" href="bibliotheque.html" data-si="espace:a-creer">Créer mon espace</a>
+            <a class="btn btn-s" href="bibliotheque.html" data-si="espace:ouvert">Aller à mon espace</a>
+            <button class="btn btn-g" type="button" data-si="espace:ouvert" data-set="espace=verrouille"><span data-ico="lock"></span>Verrouiller</button>
+          </div>
+        </section>
+
+        <section class="carte" aria-labelledby="t-admin" data-si="role:admin">
+          <div class="carte-tete"><h2 id="t-admin">Administration</h2></div>
+          <p class="discret">12 utilisateurs · 6 catégories</p>
+          <div class="alerte a-err" style="margin:12px 0"><span data-ico="alert"></span><div class="corps"><p>1 document partagé en erreur de préparation.</p></div></div>
+          <a class="btn btn-s" href="ecrans-secondaires.html#admin">Ouvrir l'administration</a>
+        </section>
+      </div>
+    </div>
+    <p class="fictif">Maquette — personnes, documents et chiffres fictifs.</p>
+  </main>
+</div>
+</div>
+</div>
+
+<script>
+{
+  const docs = [
+    ['PDF', 'Procédure de facturation des indépendants', 'Facturation', 'Sophie Martin', "aujourd'hui", 'ok'],
+    ['TXT', 'Réunion client Martin — 21 déc.', 'Comptes rendus', 'Léa Moreau', "aujourd'hui", 'prep'],
+    ['MD', 'Guide RH — Congés et absences', 'Ressources humaines', 'Sophie Martin', 'hier', 'ok'],
+    ['MD', 'FAQ — Outils internes et accès', 'FAQ', 'Thomas Petit', '18 déc.', 'ok'],
+    ['PDF', "Procédure d'accueil d'un nouveau client", 'Procédures', 'Sophie Martin', '16 déc.', 'ok']
+  ];
+  const statut = { ok: '<span class="badge b-ok">✓ Prêt</span>', prep: '<span class="badge b-prep">⏳ En préparation</span>' };
+  document.getElementById('docs').innerHTML = docs.map(d => `
+    <li class="ligne">
+      <span class="fmt" aria-hidden="true"><span><span data-ico="doc"></span><span>${d[0]}</span></span></span>
+      <div>
+        <a class="titre" href="ecrans-secondaires.html#document">${d[1]}</a>
+        <div class="badges"><span class="badge b-cat">${d[2]}</span>${statut[d[5]]}</div>
+        <p class="meta">${d[3]} · ${d[4]}</p>
+      </div>
+      <span></span>
+    </li>`).join('');
+  document.getElementById('form-question').addEventListener('submit', () => { location.href = 'assistant.html'; });
+  window.MAQUETTE = {
+    page: 'dashboard',
+    titre: 'Tableau de bord',
+    etat: { etat: 'complet', role: 'collab', espace: 'verrouille' },
+    controles: [
+      { cle: 'etat', libelle: 'État', options: [['complet', 'Complet'], ['vide', 'Vide (nouvel utilisateur)'], ['chargement', 'Chargement'], ['erreur', 'Erreur']] },
+      { cle: 'role', libelle: 'Rôle', options: [['collab', 'Collaborateur'], ['admin', 'Administrateur']] },
+      { cle: 'espace', libelle: 'Espace personnel', options: [['verrouille', 'Verrouillé'], ['ouvert', 'Ouvert'], ['a-creer', 'À créer']] }
+    ]
+  };
+}
+</script>
+<script src="commun.js"></script>
+</body>
+</html>

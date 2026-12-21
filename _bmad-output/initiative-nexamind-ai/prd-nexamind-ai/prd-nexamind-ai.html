@@ -104,7 +104,7 @@ footer{font-size:14px;color:var(--mute)}
 
 <header class="band hero in" style="max-width:none">
   <div>
-    <span class="status">PRD · version finale · 20 décembre 2026</span>
+    <span class="status">PRD · version 1.6 · 21 décembre 2026</span>
     <h1>NexaMind AI répond à partir des documents de l'entreprise, sans jamais exposer les dossiers clients</h1>
     <p class="lede">Ce PRD fixe le MVP de NexaMind AI : un copilote interne pour les équipes de NexaWorks, entreprise fictive. On y dépose les documents de l'entreprise, on les retrouve par le sens, et une IA répond en citant ses sources.</p>
     <div class="do">
@@ -283,6 +283,7 @@ footer{font-size:14px;color:var(--mute)}
           <tr><td><b>Supabase</b> : comptes, base, pgvector, fichiers</td><td>Comptes, documents, passages, conversations</td><td>Projet existant (déjà relié)</td></tr>
           <tr><td><b>Service d'IA</b> : modèle de langage + vectorisation</td><td>Question + passages autorisés → réponse ; passages → vecteurs</td><td>À choisir (OQ-1)</td></tr>
           <tr><td><b>Hébergement web</b></td><td>L'application Next.js en ligne pour le jury</td><td>À choisir (OQ-4)</td></tr>
+          <tr><td><b>Envoi d'e-mails et de SMS</b></td><td>Lien de réinitialisation (e-mail) et code à usage unique (SMS)</td><td>À choisir (OQ-5)</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -366,6 +367,7 @@ put("okrs",O.map(([t,l])=>`<p class="obj">${t}</p>`+l.map(o=>`<div class="okr"><
 
 lis("l-in",[
 "Inscription, connexion et pages protégées [C]",
+"Mot de passe oublié : réinitialisation à double vérification, lien reçu par e-mail puis code reçu par SMS ; numéro de mobile demandé à l'inscription [D]",
 "Deux rôles : collaborateur et administrateur. Un seul compte administrateur, créé à l'installation avec les documents de démonstration [D]",
 "Espace personnel protégé par un code unique à 6 chiffres pour les dossiers clients [D]",
 "Ajouter un contenu partagé ou personnel : PDF, TXT, Markdown ou texte collé [C] [N]",
@@ -391,7 +393,6 @@ lis("l-later",[
 "<b>Mode sombre, personnalisation, export PDF des conversations</b> — après retours d'utilisateurs [N]",
 "<b>Historique des recherches</b> — sur demande des utilisateurs [D]",
 "<b>Fichiers Word (.docx)</b> — sur demande des utilisateurs [D]",
-"<b>Mot de passe oublié par e-mail</b> — avec des adresses réelles et vérifiées [D]",
 "<b>Inscription limitée aux adresses de l'entreprise</b> — au passage à de vrais utilisateurs ; adresses non contrôlées dans le MVP [D]"]);
 
 lis("l-never",[
@@ -411,7 +412,7 @@ lis("r-acc",R([
 ["INV-8","Blocage après erreurs","SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes.","[D]"],
 ["INV-9","Code oublié","QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace.","[D]"],
 ["INV-28","Ancien espace retrouvé","QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace.","[D]"],
-["INV-29","Fin de l'archive","QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. Le délai de 30 jours :","[D] [H]"],
+["INV-29","Fin de l'archive","QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. Le délai de 30 jours a été confirmé le 2026-12-20.","[D]"],
 ["INV-24","Code unique","L'application doit refuser toute modification du code d'un espace personnel.","[D]"],
 ["INV-10","Modification d'un document partagé","L'application doit réserver la modification d'un document partagé à son auteur et à l'administrateur.","[D]"],
 ["INV-11","Suppression d'un document partagé","L'application doit réserver la suppression d'un document partagé à son auteur et à l'administrateur.","[D]"],
@@ -431,10 +432,11 @@ lis("r-sec",R([
 ["INV-21","Règles dans la base","La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4 et INV-10 à INV-14 par des règles de sécurité sur les lignes (RLS).","[D]"],
 ["INV-25","Ouverture vérifiée par le serveur","Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.","[D]"],
 ["INV-22","Clés secrètes côté serveur","Le serveur doit garder les clés du service d'IA hors du navigateur.","[D]"],
+["INV-30","Mot de passe oublié à double vérification","L'application doit permettre le choix d'un nouveau mot de passe seulement après la validation du lien reçu par e-mail et du code reçu par SMS. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24).","[D]"],
 ["INV-23","Mots de passe et codes protégés","L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible.","[D]"]]));
 
 rows("t-nouns",[
-["<b>Utilisateur</b>","Une personne avec un compte","inscrit, connecté","Supabase Auth"],
+["<b>Utilisateur</b>","Une personne avec un compte : e-mail, mot de passe, numéro de mobile","inscrit, connecté","Supabase Auth"],
 ["<b>Rôle</b>","Les droits d'un utilisateur","collaborateur, administrateur","Base Supabase"],
 ["<b>Espace personnel</b>","Zone privée protégée par un code à 6 chiffres","verrouillé, ouvert, bloqué (après 5 erreurs), archivé (code oublié, 30 jours)","Base Supabase"],
 ["<b>Document</b>","Un contenu ajouté : fichier ou texte collé","en préparation, prêt, en erreur","Base Supabase (+ fichier dans Supabase Storage)"],
@@ -477,7 +479,7 @@ const J=[
 put("journeys",J.map(([t,s,st])=>`<div class="jr"><b>${t}</b> ${tg(s)}<ol>${st.map(([a,l])=>`<li>${a} <span class="l">· ${l}</span></li>`).join("")}</ol></div>`).join(""));
 
 rows("t-caps",[
-["<span class=\"id\">CAP-1</span> <b>Compte sécurisé</b>","Créer un compte, se connecter, se déconnecter ; pages protégées","E01","Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un compte se crée en moins d'1 minute.","[C]"],
+["<span class=\"id\">CAP-1</span> <b>Compte sécurisé</b>","Créer un compte, se connecter, se déconnecter, réinitialiser un mot de passe oublié (lien par e-mail + code par SMS) ; pages protégées","E01","Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un compte se crée en moins d'1 minute. Un mot de passe oublié se réinitialise seulement avec le lien e-mail et le code SMS.","[C] [D]"],
 ["<span class=\"id\">CAP-2</span> <b>Espace personnel protégé</b>","Créer un code unique à 6 chiffres, non modifiable ; ouvrir l'espace avec ce code ; verrouillage automatique ; code oublié = nouvel espace, l'ancien est archivé 30 jours","E01","Sans le bon code, l'espace reste fermé et ses documents invisibles. Après 5 codes faux, il est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Un espace archivé se rouvre avec son ancien code pendant 30 jours.","[D]"],
 ["<span class=\"id\">CAP-3</span> <b>Ajout de contenus</b>","PDF, TXT, Markdown ou texte collé, en partagé ou en personnel","E02","Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s.","[C] [N]"],
 ["<span class=\"id\">CAP-4</span> <b>Organisation et gestion</b>","Classer par catégorie et mots-clés ; consulter, modifier, supprimer ses contenus","E02","Un filtre par catégorie n'affiche que cette catégorie. Pour un collaborateur, Modifier et Supprimer n'existent que sur ses propres documents.","[C] [N] [D]"],
@@ -491,7 +493,7 @@ rows("t-caps",[
 ["<span class=\"id\">CAP-12</span> <b>Administration</b>","Gérer tous les documents partagés et les catégories, consulter la liste des utilisateurs","E01, E02","En administrateur, on modifie le document partagé d'un collaborateur. En collaborateur, ce bouton n'apparaît pas.","[D]"]]);
 
 const E=[
-["E01","Comptes et espaces","CAP-1, CAP-2, CAP-12 (rôles)","L'inscription, la connexion, les pages protégées, les deux rôles et l'espace personnel ouvert par un code à 6 chiffres.","Deux comptes collaborateurs et un compte administrateur existent ; chacun ouvre son propre espace, aucun celui d'un autre.","OKR-4, OKR-6","Rien : c'est le premier lot.","Inscription ouverte, adresses e-mail non contrôlées : l'entreprise est fictive [D]"],
+["E01","Comptes et espaces","CAP-1, CAP-2, CAP-12 (rôles)","L'inscription, la connexion, la réinitialisation du mot de passe oublié, les pages protégées, les deux rôles et l'espace personnel ouvert par un code à 6 chiffres.","Deux comptes collaborateurs et un compte administrateur existent ; chacun ouvre son propre espace, aucun celui d'un autre.","OKR-4, OKR-6","Rien : c'est le premier lot.","Inscription ouverte : l'entreprise est fictive [D]. E-mail et numéro de mobile non vérifiés à l'inscription ; la réinitialisation du mot de passe suppose qu'ils soient réels [H]"],
 ["E02","Bibliothèque de contenus","CAP-3, CAP-4, CAP-5, CAP-11, CAP-12 (gestion)","Ajout, classement, consultation, modification et suppression des contenus partagés et personnels, résumé automatique, base pré-remplie, droits de l'administrateur.","Les documents et les 3 comptes de démonstration sont en place ; les documents sont visibles et classés ; un document personnel est invisible pour un second compte ; seul l'administrateur modifie le document d'un autre.","OKR-4, OKR-5","E01 (auteur et espace personnel)","Les dossiers clients vont dans l'espace personnel et ne peuvent pas être partagés [D]"],
 ["E03","Recherche intelligente","CAP-6, CAP-7","La préparation des documents pour l'IA et la recherche par le sens, limitée aux documents autorisés.","8 recherches de test sur 10 trouvent le bon document dans les 3 premiers résultats ; aucune ne renvoie le document personnel d'un autre.","OKR-1, OKR-4, OKR-5","E02 (documents)",""],
 ["E04","Assistant IA","CAP-8, CAP-9","Le chat qui répond à partir des documents autorisés, avec sources citées, et l'historique privé des conversations.","Les trois jeux de questions atteignent au moins le niveau « objectif ».","OKR-1, OKR-2, OKR-3, OKR-4, OKR-6","E03 (recherche des passages)","L'assistant utilise les documents personnels de l'utilisateur quand son espace est ouvert, source marquée « 🔒 Personnel » [D]"],
@@ -501,8 +503,9 @@ put("epics",E.map((e,i)=>`<div class="st${i?"":" first"}"><span class="k">${e[0]
 rows("t-oq",[
 ["<span class=\"id\">OQ-1</span> <b>Service d'IA</b> : quel fournisseur pour la réponse et la vectorisation ?","À comparer sur le coût, la qualité en français et l'offre gratuite","Document d'architecture","Avant E03"],
 ["<span class=\"id\">OQ-2</span> <b>Jeux de questions</b> : contenu des 10 questions de test, 10 pièges et 5 hors sujet","Rédigés en même temps que les documents de démonstration","Porteur de projet","Avant E04"],
-["<span class=\"id\">OQ-3</span> <b>Limites des fichiers</b> : taille maximale, PDF scannés","20 Mo maximum [D] ; PDF scannés refusés avec un message clair [H]","Lot E02","Pendant E02"],
-["<span class=\"id\">OQ-4</span> <b>Hébergement</b> : où mettre l'application en ligne pour le jury ?","Vercel, adapté à Next.js [H]","Document d'architecture","Avant la soutenance"]]);
+["<span class=\"id\">OQ-3</span> <b>Limites des fichiers</b> : taille maximale, PDF scannés","20 Mo maximum [D] ; PDF scannés refusés avec un message clair [D]","Lot E02","Pendant E02"],
+["<span class=\"id\">OQ-5</span> <b>Service d'e-mails et de SMS</b> : quel service pour le lien de réinitialisation et le code SMS, à quel coût ?","Envoi d'e-mails de Supabase Auth + un service SMS compatible avec une offre d'essai","Document d'architecture","Avant E01"],
+["<span class=\"id\">OQ-4</span> <b>Hébergement</b> : où mettre l'application en ligne pour le jury ?","Vercel, adapté à Next.js [D], à confirmer techniquement dans le document d'architecture","Document d'architecture","Avant la soutenance"]]);
 
 rows("t-risk",[
 ["<b>Fuite de données personnelles</b> par un oubli de filtre","Filtrage dans la base (INV-21), pas dans le code de chaque page ; 10 questions pièges jouées après chaque lot concerné"],
@@ -510,6 +513,7 @@ rows("t-risk",[
 ["<b>Code oublié</b>","Avertissement clair à la création du code : il est unique, non modifiable et non récupérable (INV-24). L'ancien espace reste archivé 30 jours et se rouvre avec l'ancien code (INV-9, INV-28, INV-29)"],
 ["<b>L'IA invente une réponse</b>","Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19)"],
 ["<b>Mauvaise lecture des PDF</b>","Documents de démonstration en texte simple ou Markdown ; PDF testés tôt dans E02"],
+["<b>Coût, délai ou panne des SMS</b> (mot de passe oublié)","Service choisi dans OQ-5 ; 3 SMS maximum par heure et par compte ; en cas de panne, l'administrateur aide l'utilisateur depuis la console Supabase"],
 ["<b>Coût ou quotas du service d'IA</b>","Offre gratuite ou budget fixé dans OQ-1 ; peu de documents dans le MVP"],
 ["<b>Manque de temps</b> (sans équipe, 4 à 5 semaines)","E01 → E04 d'abord ; E05 et le résumé automatique réductibles"],
 ["<b>Version récente de Next.js</b> que les assistants IA connaissent mal","Les assistants lisent la documentation installée dans le projet avant de coder (règle écrite dans AGENTS.md)"]]);

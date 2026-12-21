@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant — NexaMind AI (maquette)</title>
+<meta name="claude:search" content="Maquette haute fidélité de l'assistant conversationnel de NexaMind AI, qui répond aux questions à partir des documents internes en citant ses sources. On y voit l'historique des conversations, le fil de questions et réponses, les sources citées dont une source marquée Personnel, et la barre de question. Un outil permet de basculer entre réponse complète, nouvelle conversation, chargement, réponse introuvable et erreur, espace personnel ouvert ou verrouillé, ordinateur ou téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Gouverné par EXPERIENCE.md#écran-4--assistant et DESIGN.md#components (bulles, sources) */
+.chat{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:696px;position:relative}
+.histo{background:var(--surface);border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:12px}
+.histo h2{font-size:14px;font-weight:600;color:var(--muted);margin:8px 8px 0}
+.histo .groupe{display:grid;gap:2px}
+.histo a{display:block;padding:10px 12px;min-height:44px;border-radius:var(--r-md);color:var(--text);text-decoration:none;font-size:15px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.histo a:hover{background:var(--bg)}
+.histo a[aria-current=true]{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.histo .fermer{display:none}
+.histo a.nouv{color:#fff;font-weight:600;white-space:nowrap;display:inline-flex}
+.histo a.nouv:hover{background:var(--primary-hover)}
+.zone{display:flex;flex-direction:column;min-height:696px}
+.zone-tete{display:flex;align-items:center;gap:8px;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg)}
+.zone-tete h1{font-size:17px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zone-tete .mobile{display:none}
+.fil{flex:1;width:100%;max-width:808px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:24px}
+.q{align-self:flex-end;max-width:75%;background:var(--primary);color:#fff;padding:12px 16px;border-radius:16px 16px 4px 16px}
+.r{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.r .sym{width:32px;height:32px;border-radius:8px;background:var(--primary);display:grid;place-items:center}
+.r .sym .ico{stroke:var(--accent);width:18px;height:18px}
+.bulle{background:var(--surface);border:1px solid var(--border);border-radius:4px 16px 16px 16px;padding:16px 20px;display:grid;gap:12px}
+.bulle ol{margin:0;padding-left:22px;display:grid;gap:4px}
+.bloc-l{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:var(--r-md);background:var(--accent-soft);color:var(--text);text-decoration:none;border:1px solid transparent;max-width:100%}
+.chip:hover{border-color:var(--accent-strong)}
+.chip .f{font-size:11px;font-weight:700;color:var(--accent-strong);background:var(--surface);border-radius:4px;padding:2px 5px}
+.chip strong{display:block;font-size:15px;line-height:1.3}
+.chip small{color:var(--muted);font-size:13px}
+.chip.perso{background:var(--personal-soft)}
+.chip.perso .f{color:var(--personal)}
+.chip.perso small{color:var(--personal);font-weight:600}
+.lire{display:flex;flex-wrap:wrap;gap:4px 16px}
+.lire a{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.outils-r{display:flex;gap:4px;margin-top:-4px}
+.attente{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.points{display:inline-flex;gap:4px}
+.points i{width:7px;height:7px;border-radius:9999px;background:var(--accent-strong);animation:pulse 1s infinite}
+.points i:nth-child(2){animation-delay:.2s}.points i:nth-child(3){animation-delay:.4s}
+.accueil{margin:auto;text-align:center;display:grid;justify-items:center;gap:12px;max-width:560px;padding:24px 0}
+.accueil .sym{width:56px;height:56px;border-radius:14px;background:var(--primary);display:grid;place-items:center}
+.accueil .sym .ico{stroke:var(--accent);width:30px;height:30px}
+.accueil .puces{justify-content:center;margin-top:8px}
+.compose{position:sticky;bottom:0;padding:12px 24px 20px;background:linear-gradient(to top,var(--bg) 75%,rgba(247,246,242,0))}
+.compose-in{max-width:760px;margin:0 auto;display:grid;gap:8px}
+.boite{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border-strong);border-radius:var(--r-xl);padding:6px 6px 6px 16px;background:var(--surface);box-shadow:var(--sh1)}
+.boite:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.boite textarea{border:0;padding:10px 0;min-height:44px;resize:none;background:transparent;overflow:hidden}
+.boite textarea{flex:1;width:auto}
+.boite .btn{flex:none}
+.boite textarea:focus-visible{outline:none}
+.portee{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 8px;align-items:start;font-size:14px;color:var(--muted)}
+.portee [data-ico]{margin-top:2px}
+.portee .ico{width:16px;height:16px}
+.portee.perso{color:var(--personal)}
+.portee button{grid-column:2;justify-self:start;border:0;background:none;color:var(--accent-strong);text-decoration:underline;cursor:pointer;padding:0;min-height:24px;font-size:14px}
+@container app (max-width:1023px){
+  .chat{grid-template-columns:minmax(0,1fr)}
+  .histo{display:none;position:absolute;top:0;left:0;bottom:0;z-index:40;width:min(320px,88%);box-shadow:var(--sh2);border-right:0}
+  .chat.histo-ouvert .histo{display:flex}
+  .chat.histo-ouvert::after{content:"";position:absolute;inset:0;background:rgba(20,33,61,.45);z-index:39}
+  .histo .fermer{display:inline-flex;align-self:flex-end}
+  .zone-tete .mobile{display:inline-flex}
+}
+@container app (max-width:767px){
+  .zone-tete{padding:8px 12px}
+  .fil{padding:16px 12px;gap:20px}
+  .q{max-width:88%}
+  .r{grid-template-columns:minmax(0,1fr)}
+  .r>.sym{display:none}
+  .bulle{padding:14px 16px}
+  .compose{padding:8px 12px 12px}
+  .zone-tete .txt{display:none}
+  .boite .btn{width:44px;padding:0}
+  .boite .btn .t{display:none}
+}
+</style>
+</head>
+<body>
+<div id="outil"></div>
+<div class="scene">
+<div class="ecran">
+<div class="app">
+  <header id="barre"></header>
+  <main class="chat" id="contenu">
+    <aside class="histo" aria-labelledby="t-histo" id="histo">
+      <button class="btn btn-g btn-icone fermer" type="button" data-histo aria-label="Fermer l'historique"><span data-ico="x"></span></button>
+      <a class="btn btn-p nouv" href="#" data-set="etat=vide"><span data-ico="plus"></span> Nouvelle conversation</a>
+      <h2 id="t-histo" class="sr">Historique des conversations</h2>
+      <div class="groupe"><h2>Aujourd'hui</h2>
+        <a href="#" data-set="etat=complet" aria-current="true">Comment facture-t-on un client indépendant ?</a>
+      </div>
+      <div class="groupe"><h2>Hier</h2>
+        <a href="#" data-set="etat=complet">Délai de paiement d'un devis signé</a>
+      </div>
+      <div class="groupe"><h2>Cette semaine</h2>
+        <a href="#" data-set="etat=complet">Étapes d'accueil d'un nouveau client</a>
+        <a href="#" data-set="etat=complet">Qui contacter pour un congé ?</a>
+      </div>
+      <div class="groupe"><h2>Plus ancien</h2>
+        <a href="#" data-set="etat=complet">Modèle de compte rendu de réunion</a>
+      </div>
+    </aside>
+
+    <section class="zone" aria-labelledby="t-conv">
+      <div class="zone-tete">
+        <button class="btn btn-s mobile" type="button" data-histo aria-controls="histo" aria-expanded="false"><span data-ico="history"></span><span class="txt">Historique</span></button>
+        <h1 id="t-conv">
+          <span data-si="etat:complet,chargement,interrompu">Comment facture-t-on un client indépendant ?</span>
+          <span data-si="etat:vide">Nouvelle conversation</span>
+          <span data-si="etat:introuvable,erreur">Menu de la cantine</span>
+        </h1>
+        <a class="btn btn-s mobile btn-icone" href="#" data-set="etat=vide" aria-label="Nouvelle conversation"><span data-ico="plus"></span></a>
+      </div>
+
+      <div class="fil" aria-live="polite">
+        <!-- Nouvelle conversation (vide) -->
+        <div class="accueil" data-si="etat:vide">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <h2>Que voulez-vous savoir ?</h2>
+          <p class="discret">Je réponds à partir des documents de NexaWorks, et je cite toujours mes sources.</p>
+          <div class="puces">
+            <button class="puce" type="button" data-set="etat=chargement">Comment facture-t-on un client indépendant ?</button>
+            <button class="puce" type="button" data-set="etat=chargement">Qui contacter pour un congé ?</button>
+            <button class="puce" type="button" data-set="etat=chargement">Quelles sont les étapes d'accueil d'un nouveau client ?</button>
+            <button class="puce" type="button" data-set="etat=chargement">Où trouver le modèle de devis ?</button>
+          </div>
+        </div>
+
+        <!-- Première question -->
+        <p class="q" data-si="etat:complet,chargement,interrompu">Comment facture-t-on un client indépendant ?</p>
+
+        <div class="r" data-si="etat:chargement">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="bulle"><p class="attente"><span class="points" aria-hidden="true"><i></i><i></i><i></i></span>Je cherche dans les documents…</p></div>
+        </div>
+
+        <div class="r" data-si="etat:complet">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="bulle">
+            <p>Pour facturer un client indépendant, la procédure prévoit <strong>4 étapes</strong> :</p>
+            <ol>
+              <li>Vérifiez que le devis signé est enregistré dans le dossier du client.</li>
+              <li>Créez la facture à partir du modèle « Facture indépendant », avec le numéro SIRET du client.</li>
+              <li>Indiquez un délai de paiement de 30 jours et la mention des pénalités de retard.</li>
+              <li>Envoyez la facture en PDF et notez la date d'envoi dans le suivi client.</li>
+            </ol>
+            <p>Pour un premier client, faites relire la facture par le responsable facturation.</p>
+            <div>
+              <p class="bloc-l">Sources</p>
+              <div class="chips">
+                <a class="chip" href="ecrans-secondaires.html#document"><span class="f">PDF</span><span><strong>Procédure de facturation des indépendants</strong><small>Facturation</small></span></a>
+                <a class="chip" href="ecrans-secondaires.html#document"><span class="f">MD</span><span><strong>Modèle de devis pour petites entreprises</strong><small>Facturation</small></span></a>
+              </div>
+            </div>
+            <div>
+              <p class="bloc-l">À lire aussi</p>
+              <div class="lire"><a href="ecrans-secondaires.html#document"><span data-ico="doc"></span>FAQ — Délais de paiement et relances</a></div>
+            </div>
+            <div class="outils-r"><button class="btn btn-g" type="button"><span data-ico="copy"></span>Copier</button></div>
+          </div>
+        </div>
+
+        <div class="r" data-si="etat:interrompu">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="bulle">
+            <p>Pour facturer un client indépendant, la procédure prévoit <strong>4 étapes</strong> :</p>
+            <ol><li>Vérifiez que le devis signé est enregistré dans le dossier du client.</li><li>Créez la facture à partir du modèle…</li></ol>
+            <p class="discret petit"><span data-ico="stop"></span> Réponse interrompue</p>
+            <div class="outils-r"><button class="btn btn-s" type="button" data-set="etat=complet"><span data-ico="refresh"></span>Réessayer</button></div>
+          </div>
+        </div>
+
+        <!-- Deuxième question : utilise l'espace personnel -->
+        <p class="q" data-si="etat:complet">Et pour le client Dupont, quel taux horaire avons-nous convenu ?</p>
+        <div class="r" data-si="etat:complet;espace:ouvert">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="bulle">
+            <p>D'après le dossier du client Dupont, le taux convenu est de <strong>65 € HT de l'heure</strong>, facturé à la fin de chaque mois, avec un plafond de 20 heures par mois sans accord écrit.</p>
+            <div>
+              <p class="bloc-l">Sources</p>
+              <div class="chips">
+                <a class="chip perso" href="bibliotheque.html"><span class="f">PDF</span><span><strong>Dossier client Dupont</strong><small>🔒 Personnel</small></span></a>
+              </div>
+            </div>
+            <div class="outils-r"><button class="btn btn-g" type="button"><span data-ico="copy"></span>Copier</button></div>
+          </div>
+        </div>
+        <div class="r" data-si="etat:complet;espace:verrouille">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="alerte a-perso">
+            <span data-ico="lock"></span>
+            <div class="corps">
+              <strong>Réponse masquée</strong>
+              <p>Cette réponse utilise des documents de votre espace personnel. Ouvrez votre espace pour l'afficher.</p>
+              <div class="actions"><a class="btn btn-s" href="bibliotheque.html">Ouvrir mon espace</a></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rien trouvé -->
+        <p class="q" data-si="etat:introuvable,erreur">Quel est le menu de la cantine vendredi ?</p>
+        <div class="r" data-si="etat:introuvable">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="bulle">
+            <p>Je n'ai pas trouvé cette information dans les documents de NexaWorks.</p>
+            <p class="discret">Essayez de reformuler votre question, ou consultez la <a href="bibliotheque.html">bibliothèque</a>.</p>
+          </div>
+        </div>
+
+        <!-- Erreur du service d'IA -->
+        <div class="r" data-si="etat:erreur">
+          <span class="sym"><span data-ico="logo"></span></span>
+          <div class="alerte a-err" role="alert">
+            <span data-ico="alert"></span>
+            <div class="corps">
+              <strong>L'assistant est indisponible pour le moment.</strong>
+              <p>Votre question est conservée. Réessayez dans quelques instants.</p>
+              <div class="actions"><button class="btn btn-s" type="button" data-set="etat=introuvable"><span data-ico="refresh"></span>Réessayer</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="compose" aria-label="Poser une question">
+        <div class="compose-in">
+          <div class="boite">
+            <label for="q" class="sr">Votre question</label>
+            <textarea id="q" rows="1" placeholder="Posez votre question…"></textarea>
+            <button class="btn btn-p" type="submit" aria-label="Envoyer" data-si="etat:complet,vide,introuvable,erreur,interrompu" data-set="etat=chargement"><span data-ico="send"></span><span class="t">Envoyer</span></button>
+            <button class="btn btn-s" type="button" aria-label="Arrêter la réponse" data-si="etat:chargement" data-set="etat=interrompu"><span data-ico="stop"></span><span class="t">Arrêter</span></button>
+          </div>
+          <p class="portee" data-si="espace:verrouille"><span data-ico="lock"></span>Votre espace personnel est verrouillé : vos dossiers clients ne sont pas utilisés. <button type="button" data-set="espace=ouvert">Ouvrir mon espace</button></p>
+          <p class="portee perso" data-si="espace:ouvert"><span data-ico="unlock"></span>Réponses fondées sur les documents partagés et sur votre espace personnel.</p>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</div>
+</div>
+
+<script>
+{
+  window.MAQUETTE = {
+    page: 'assistant',
+    titre: 'Assistant',
+    etat: { etat: 'complet', espace: 'ouvert', role: 'collab' },
+    controles: [
+      { cle: 'etat', libelle: 'État', options: [['complet', 'Complet'], ['vide', 'Vide (nouvelle conversation)'], ['chargement', 'Chargement'], ['interrompu', 'Réponse interrompue'], ['introuvable', 'Rien trouvé'], ['erreur', 'Erreur']] },
+      { cle: 'espace', libelle: 'Espace personnel', options: [['ouvert', 'Ouvert'], ['verrouille', 'Verrouillé']] }
+    ]
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-histo]');
+    if (!b) return;
+    const chat = document.querySelector('.chat');
+    const ouvre = !chat.classList.contains('histo-ouvert');
+    chat.classList.toggle('histo-ouvert', ouvre);
+    document.querySelectorAll('.zone-tete [data-histo]').forEach(x => x.setAttribute('aria-expanded', String(ouvre)));
+    if (ouvre) document.querySelector('#histo .fermer').focus();
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('.histo a') || e.target.classList.contains('chat')) document.querySelector('.chat').classList.remove('histo-ouvert');
+  });
+  document.getElementById('q').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.majMaquette('etat', 'chargement'); }
+  });
+}
+</script>
+<script src="commun.js"></script>
+</body>
+</html>

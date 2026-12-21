@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écrans secondaires — NexaMind AI (maquettes basse fidélité)</title>
+<meta name="claude:search" content="Maquettes basse fidélité, en blocs gris, des écrans secondaires de NexaMind AI : connexion, inscription, page d'un document, ajout d'un document avec résumé automatique, et administration. Chaque écran est montré en version ordinateur et téléphone, avec des notes numérotées qui renvoient au document d'expérience. Aussi appelées fils de fer ou wireframes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Basse fidélité : seul l'emplacement des éléments compte. Couleurs et formes définitives : DESIGN.md.
+   Contenu et états : EXPERIENCE.md (écrans 1, 2, 7, 8 et 9). */
+:root{color-scheme:light;--ink:#2B2F36;--gris:#6B717B;--trait:#9AA0A8;--fond:#F4F5F6;--l:#D5D8DC;--note:#0E7471}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:#E9EBEE;color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--note)}
+:focus-visible{outline:2px solid var(--note);outline-offset:2px}
+.haut{background:#2B2F36;color:#F2F3F5}
+.haut-in{max-width:1240px;margin:0 auto;padding:20px 16px;display:grid;gap:8px}
+.haut h1{margin:0;font-size:28px;line-height:1.15}
+.haut p{margin:0;color:#C9CDD3;max-width:75ch}
+.haut a{color:#9EE7DF}
+.sommaire{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #D5D8DC}
+.sommaire-in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.sommaire a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.sommaire a:hover{color:var(--note)}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:48px}
+section h2{margin:0 0 4px;font-size:24px}
+.ref{margin:0 0 16px;color:var(--gris);font-size:15px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
+.legende{font-size:13px;color:var(--gris);margin:0 0 6px;font-weight:600}
+.notes{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.notes li{display:flex;gap:10px}
+.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--note);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+/* Vocabulaire fil de fer */
+.wf{background:#fff;border:2px solid var(--trait);border-radius:10px;overflow:hidden;font-size:14px;position:relative}
+.wf.tel{border-radius:24px;border-width:6px;border-color:#2B2F36}
+.wb{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;background:#C8CCD2}
+.wb .x{background:#fff;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600}
+.wb .d{margin-left:auto;display:flex;gap:8px}
+.wc{padding:16px;display:grid;gap:12px}
+.b{border:1.5px dashed var(--trait);border-radius:6px;background:var(--fond);padding:10px;display:grid;gap:8px;position:relative}
+.l{display:block;height:8px;border-radius:4px;background:var(--l)}
+.l.c{width:40%}.l.m{width:65%}.l.g{width:90%}
+.t{font-weight:700;font-size:15px}
+.f{display:grid;gap:4px}
+.f span{font-size:12px;font-weight:600}
+.f i{display:block;height:32px;border:1.5px solid var(--trait);border-radius:6px;background:#fff;font-style:normal;font-size:12px;color:var(--gris);padding:6px 8px}
+.bp,.bs{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:600}
+.bp{background:#555B64;color:#fff}
+.bs{border:1.5px solid #555B64;background:#fff}
+.lien{font-size:13px;text-decoration:underline;color:var(--ink)}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pil{display:inline-block;border:1.5px solid var(--trait);border-radius:999px;padding:1px 8px;font-size:12px}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.zone-depot{border:2px dashed var(--trait);border-radius:8px;padding:18px;text-align:center;color:var(--gris)}
+.tab{display:flex;gap:16px;border-bottom:1.5px solid var(--l);font-size:13px;font-weight:600}
+.tab span{padding:6px 0}
+.tab .on{border-bottom:3px solid #555B64}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{border-bottom:1px solid var(--l);text-align:left;padding:6px 4px}
+.tbl th{font-size:12px;color:var(--gris)}
+.mk{position:absolute;top:-9px;right:-9px}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.etape{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.etape>b{width:22px;height:22px;border-radius:50%;border:1.5px solid #555B64;display:grid;place-items:center;font-size:12px}
+@media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.duo .tel{max-width:300px}}
+@media (max-width:560px){.trois{grid-template-columns:minmax(0,1fr)}.col2{grid-template-columns:minmax(0,1fr)}.haut h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="haut">
+  <div class="haut-in">
+    <p><a href="index.html">← Toutes les maquettes</a></p>
+    <h1>Écrans secondaires — maquettes basse fidélité</h1>
+    <p>Des blocs gris qui montrent seulement <strong>où</strong> se trouvent les éléments. Les couleurs, la police et les formes définitives sont dans DESIGN.md ; le contenu exact et les états (vide, chargement, erreur, complet) sont dans EXPERIENCE.md. Les numéros renvoient aux notes sous chaque écran.</p>
+  </div>
+</header>
+<nav class="sommaire" aria-label="Écrans">
+  <div class="sommaire-in">
+    <a href="#connexion">1. Connexion</a><a href="#inscription">2. Inscription</a><a href="#mot-de-passe">10. Mot de passe oublié</a><a href="#document">7. Document</a><a href="#ajout">8. Ajouter un document</a><a href="#admin">9. Administration</a>
+  </div>
+</nav>
+<main>
+
+<!-- ============ 1. Connexion ============ -->
+<section id="connexion" aria-labelledby="h-connexion">
+  <h2 id="h-connexion">1. Connexion</h2>
+  <p class="ref">EXPERIENCE.md › Écran 1 — Connexion</p>
+  <div class="duo">
+    <div>
+      <p class="legende">Ordinateur</p>
+      <div class="wf">
+        <div class="col2" style="gap:0">
+          <div class="wc" style="padding:32px">
+            <div class="rang"><span class="pil">Symbole</span><span class="t">NexaMind AI</span></div>
+            <div class="t">La mémoire de NexaWorks, à portée de question.</div>
+            <div class="f"><span>Adresse e-mail</span><i></i></div>
+            <div class="f"><span>Mot de passe</span><i>●●●●●●●● &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Afficher]</i></div>
+            <div class="b" style="background:#fff"><span class="n mk">1</span><span class="l m"></span></div>
+            <span class="bp">Se connecter</span>
+            <span class="lien">Pas encore de compte ? Créer un compte</span>
+            <span class="lien">Mot de passe oublié ? <span class="n">2</span></span>
+          </div>
+          <div class="b" style="border-radius:0;border-width:0 0 0 1.5px;padding:32px;align-content:center">
+            <span class="t">Illustration</span>
+            <span class="l g"></span><span class="l m"></span>
+            <span>✓ Des réponses sourcées</span><span>✓ Vos dossiers protégés</span><span>✓ Toute la documentation au même endroit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="legende">Téléphone</p>
+      <div class="wf tel">
+        <div class="wc">
+          <div class="rang"><span class="pil">Symbole</span><span class="t">NexaMind AI</span></div>
+          <span class="l m"></span>
+          <div class="f"><span>Adresse e-mail</span><i></i></div>
+          <div class="f"><span>Mot de passe</span><i>●●●●●●●●</i></div>
+          <span class="bp">Se connecter</span>
+          <span class="lien">Créer un compte</span>
+          <span class="lien">Mot de passe oublié ?</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>Emplacement des messages : erreur « Adresse e-mail ou mot de passe incorrect. » (sans dire lequel des deux), ou information « Vous êtes déconnecté. » après une déconnexion.</li>
+    <li><span class="n">2</span>Mène à l'écran 10 « Mot de passe oublié » : double vérification par e-mail puis par SMS. Après un changement réussi, la Connexion affiche « Mot de passe modifié ».</li>
+  </ul>
+</section>
+
+<!-- ============ 2. Inscription ============ -->
+<section id="inscription" aria-labelledby="h-inscription">
+  <h2 id="h-inscription">2. Inscription</h2>
+  <p class="ref">EXPERIENCE.md › Écran 2 — Inscription</p>
+  <div class="duo">
+    <div>
+      <p class="legende">Ordinateur (formulaire centré, 420 px de large)</p>
+      <div class="wf">
+        <div class="wc" style="max-width:420px;margin:0 auto;padding:32px 16px">
+          <div class="rang"><span class="pil">Symbole</span><span class="t">NexaMind AI</span></div>
+          <div class="t">Créer votre compte</div>
+          <div class="f"><span>Prénom et nom</span><i></i></div>
+          <div class="f"><span>Adresse e-mail</span><i></i></div>
+          <div class="f"><span>Numéro de mobile <span class="n">2</span></span><i>06 12 34 56 78</i></div>
+          <div class="f"><span>Mot de passe</span><i>●●●●●●●●</i></div>
+          <span style="font-size:12px">✓ 8 caractères minimum <span class="n">1</span></span>
+          <span class="bp">Créer mon compte</span>
+          <span class="lien">Déjà un compte ? Se connecter</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="legende">Téléphone</p>
+      <div class="wf tel">
+        <div class="wc">
+          <span class="t">Créer votre compte</span>
+          <div class="f"><span>Prénom et nom</span><i></i></div>
+          <div class="f"><span>Adresse e-mail</span><i></i></div>
+          <div class="f"><span>Numéro de mobile</span><i></i></div>
+          <div class="f"><span>Mot de passe</span><i></i></div>
+          <span class="bp">Créer mon compte</span>
+          <span class="lien">Se connecter</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>Indication en direct pendant la saisie. Aucun choix de rôle : tout nouveau compte est collaborateur (INV-13). Pas de code personnel ici : il est créé à la première ouverture de l'espace.</li>
+    <li><span class="n">2</span>Aide sous le champ : « Sert uniquement à vérifier votre identité si vous oubliez votre mot de passe. » Le numéro n'est pas vérifié par SMS à l'inscription (hypothèse H1).</li>
+  </ul>
+</section>
+
+<!-- ============ 10. Mot de passe oublié ============ -->
+<section id="mot-de-passe" aria-labelledby="h-mdp">
+  <h2 id="h-mdp">10. Mot de passe oublié</h2>
+  <p class="ref">EXPERIENCE.md › Écran 10 — Mot de passe oublié (double vérification : e-mail puis SMS, PRD INV-30)</p>
+  <div class="duo">
+    <div>
+      <p class="legende">Ordinateur — trois étapes, une par page (formulaire centré)</p>
+      <div class="trois">
+        <div class="wf"><div class="wc">
+          <span class="pil">Étape 1 / 3</span>
+          <span class="t">Mot de passe oublié</span>
+          <span style="font-size:12px">Saisissez l'adresse e-mail de votre compte.</span>
+          <div class="f"><span>Adresse e-mail</span><i></i></div>
+          <span class="bp">Recevoir le lien</span>
+          <div class="b"><span class="n mk">1</span><span style="font-size:12px">Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes.</span></div>
+          <span class="lien">Retour à la connexion</span>
+        </div></div>
+        <div class="wf"><div class="wc">
+          <span class="pil">Étape 2 / 3</span>
+          <span class="t">Vérifiez votre identité</span>
+          <span style="font-size:12px">Nous avons envoyé un code à 6 chiffres au 06 •• •• •• 42.</span>
+          <div class="rang"><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="n">2</span></div>
+          <span class="bp">Vérifier</span>
+          <span class="lien">Renvoyer le code (dans 45 s)</span>
+          <span style="font-size:12px;color:var(--gris)">Numéro changé ? Contactez l'administrateur.</span>
+        </div></div>
+        <div class="wf"><div class="wc">
+          <span class="pil">Étape 3 / 3</span>
+          <span class="t">Nouveau mot de passe</span>
+          <div class="f"><span>Nouveau mot de passe</span><i>●●●●●●●●</i></div>
+          <div class="f"><span>Confirmez le mot de passe</span><i>●●●●●●●●</i></div>
+          <span style="font-size:12px">✓ 8 caractères minimum</span>
+          <div class="b"><span class="n mk">3</span><span style="font-size:12px">Votre code d'espace personnel ne change pas.</span></div>
+          <span class="bp">Enregistrer</span>
+        </div></div>
+      </div>
+    </div>
+    <div>
+      <p class="legende">Téléphone — étape 2</p>
+      <div class="wf tel">
+        <div class="wc">
+          <span class="pil">Étape 2 / 3</span>
+          <span class="t">Vérifiez votre identité</span>
+          <span style="font-size:12px">Code envoyé au 06 •• •• •• 42.</span>
+          <div class="rang"><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span></div>
+          <span class="b" style="font-size:12px">Clavier : « Code de Messages : 482 913 » <span class="n mk">4</span></span>
+          <span class="bp">Vérifier</span>
+          <span class="lien">Renvoyer le code</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>Toujours le même message, que le compte existe ou non : on ne révèle pas qui a un compte.</li>
+    <li><span class="n">2</span>Mêmes cases que le code personnel. Erreurs : « Code incorrect. Il vous reste {n} essais. », « Trop d'essais. Recommencez depuis l'e-mail. », « Vous avez demandé trop de codes. Réessayez dans {n} minutes. », « Le code n'a pas pu être envoyé. »</li>
+    <li><span class="n">3</span>Changer de mot de passe ne rouvre pas l'espace personnel (INV-24, INV-30). Après « Enregistrer » : retour à la Connexion avec « Mot de passe modifié ».</li>
+    <li><span class="n">4</span>Le téléphone propose le code reçu par SMS ; le copier-coller marche aussi (règle WCAG d'authentification accessible). Lien expiré ou déjà utilisé : « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau. »</li>
+  </ul>
+</section>
+
+<!-- ============ 7. Document ============ -->
+<section id="document" aria-labelledby="h-document">
+  <h2 id="h-document">7. Document</h2>
+  <p class="ref">EXPERIENCE.md › Écran 7 — Document</p>
+  <div class="duo">
+    <div>
+      <p class="legende">Ordinateur</p>
+      <div class="wf">
+        <div class="wb"><span class="x">Logo</span><span class="x">Tableau de bord · Assistant · Bibliothèque</span><span class="d"><span class="x">🔒</span><span class="x">Avatar</span></span></div>
+        <div class="wc" style="max-width:760px;margin:0 auto;padding:24px 16px">
+          <span style="font-size:12px">Bibliothèque › Facturation</span>
+          <div class="rang" style="justify-content:space-between">
+            <span class="t" style="font-size:20px">Procédure de facturation des indépendants</span>
+            <span class="rang"><span class="bs">Demander à l'assistant <span class="n">3</span></span><span class="bs">Modifier</span><span class="bs">Supprimer</span><span class="n">4</span></span>
+          </div>
+          <div class="rang"><span class="pil">Facturation</span><span class="pil">✓ Prêt</span><span style="font-size:12px;color:var(--gris)">Sophie Martin · ajouté le 21 déc. · modifié par Sophie Martin le 21 déc. · PDF</span></div>
+          <div class="rang"><span style="font-size:12px">Mots-clés :</span><span class="pil">facture</span><span class="pil">indépendant</span><span class="pil">SIRET</span></div>
+          <div class="b"><span class="n mk">1</span><span class="t">Résumé en 3 points</span><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
+          <div class="b" style="background:#fff"><span class="n mk">2</span><span class="l g"></span><span class="l g"></span><span class="l m"></span><span class="l g"></span><span class="l c"></span><span class="l g"></span><span class="l m"></span><span class="lien">Télécharger le PDF</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="legende">Téléphone</p>
+      <div class="wf tel">
+        <div class="wb"><span class="x">Logo</span><span class="d"><span class="x">🔒</span><span class="x">☰</span></span></div>
+        <div class="wc">
+          <span style="font-size:12px">‹ Bibliothèque</span>
+          <span class="t">Procédure de facturation des indépendants</span>
+          <div class="rang"><span class="pil">Facturation</span><span class="pil">✓ Prêt</span></div>
+          <span style="font-size:12px;color:var(--gris)">Sophie Martin · 21 déc.</span>
+          <div class="b"><span class="t">Résumé en 3 points</span><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
+          <div class="b" style="background:#fff"><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
+          <span class="bs">Demander à l'assistant</span>
+          <span class="rang"><span class="bs">Modifier</span><span class="bs">Supprimer</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>Affiché seulement si le document dépasse 300 mots (CAP-5).</li>
+    <li><span class="n">2</span>Texte complet. En préparation : bandeau ambre « Préparation en cours… » au-dessus ; en erreur : bandeau rouge avec « Réessayer ».</li>
+    <li><span class="n">3</span>Ouvre l'assistant avec la question « À propos de « {titre} » : » déjà écrite.</li>
+    <li><span class="n">4</span>Modifier et Supprimer n'existent que pour l'auteur et l'administrateur.</li>
+  </ul>
+</section>
+
+<!-- ============ 8. Ajout ============ -->
+<section id="ajout" aria-labelledby="h-ajout">
+  <h2 id="h-ajout">8. Ajouter un document</h2>
+  <p class="ref">EXPERIENCE.md › Écran 8 — Ajouter ou modifier un document (parcours UJ-3)</p>
+  <div class="duo">
+    <div>
+      <p class="legende">Ordinateur (une seule page, étapes les unes sous les autres)</p>
+      <div class="wf">
+        <div class="wb"><span class="x">Logo</span><span class="x">Tableau de bord · Assistant · Bibliothèque</span><span class="d"><span class="x">🔒</span><span class="x">Avatar</span></span></div>
+        <div class="wc" style="max-width:760px;margin:0 auto;padding:24px 16px;gap:18px">
+          <span class="t" style="font-size:20px">Ajouter un document</span>
+          <div class="etape"><b>1</b><div class="f" style="gap:8px">
+            <span>Contenu</span>
+            <div class="tab"><span class="on">Importer un fichier</span><span>Coller un texte</span></div>
+            <div class="zone-depot">Glissez un fichier ici ou <u>choisissez un fichier</u><br><small>PDF, TXT ou Markdown · 20 Mo maximum</small><span class="n" style="margin-left:6px">1</span></div>
+            <div class="f"><span>Titre</span><i>Pré-rempli avec le nom du fichier</i></div>
+          </div></div>
+          <div class="etape"><b>2</b><div class="f" style="gap:8px">
+            <span>Visibilité</span>
+            <div class="rang"><span class="pil">◉ Partagé avec toute l'équipe</span><span class="pil">○ 🔒 Personnel (dossier client)</span><span class="n">2</span></div>
+          </div></div>
+          <div class="etape"><b>3</b><div class="f" style="gap:8px">
+            <span>Résumé (texte de plus de 300 mots)</span>
+            <span class="bs" style="justify-self:start">Générer le résumé</span>
+            <div class="b"><span class="n mk">3</span><span class="t">Résumé proposé en 3 points (modifiable)</span><span class="l g"></span><span class="l m"></span><span class="l g"></span>
+              <div class="rang"><span class="bs">Valider le résumé</span><span class="lien">Régénérer</span></div></div>
+          </div></div>
+          <div class="etape"><b>4</b><div class="f" style="gap:8px">
+            <span>Classement</span>
+            <div class="col2"><div class="f"><span>Catégorie *</span><i>Choisir… ▾</i></div>
+              <div class="f"><span>Mots-clés (5 max.)</span><i>Martin ✕ &nbsp; relance ✕</i></div></div>
+          </div></div>
+          <div class="rang"><span class="bp">Ajouter le document</span><span class="bs">Annuler</span><span class="n">4</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="legende">Téléphone</p>
+      <div class="wf tel">
+        <div class="wb"><span class="x">Logo</span><span class="d"><span class="x">🔒</span><span class="x">☰</span></span></div>
+        <div class="wc">
+          <span class="t">Ajouter un document</span>
+          <div class="tab"><span class="on">Fichier</span><span>Texte</span></div>
+          <div class="zone-depot">Choisir un fichier</div>
+          <div class="f"><span>Titre</span><i></i></div>
+          <span style="font-size:12px;font-weight:600">Visibilité</span>
+          <span class="pil">◉ Partagé</span><span class="pil">○ 🔒 Personnel</span>
+          <div class="b"><span class="t">Résumé proposé</span><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
+          <div class="f"><span>Catégorie *</span><i>Choisir… ▾</i></div>
+          <div class="f"><span>Mots-clés</span><i></i></div>
+          <span class="bp">Ajouter le document</span>
+          <span class="bs">Annuler</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>Erreurs affichées sous la zone : format refusé, fichier de plus de 20 Mo, PDF scanné sans texte lisible. Pendant l'envoi : barre de progression « Envoi… 45 % ».</li>
+    <li><span class="n">2</span>« Personnel » demande le code si l'espace est verrouillé. Pour un document personnel, la catégorie « Dossiers clients » est déjà choisie. Si l'espace est bloqué, « Personnel » est inactif. En modification, la visibilité est figée (« Un document personnel ne peut jamais être partagé. ») et le contenu se change par « Remplacer le fichier » ou dans la zone de texte.</li>
+    <li><span class="n">3</span>Pendant la rédaction : « Rédaction du résumé… ». En cas d'échec, on peut ajouter le document sans résumé.</li>
+    <li><span class="n">4</span>Après l'ajout : page du document en « ⏳ En préparation », message flottant « Document ajouté ». Texte collé vide : « Le texte est vide. » Quitter avec des changements : fenêtre « Quitter sans enregistrer ? ».</li>
+  </ul>
+</section>
+
+<!-- ============ 9. Administration ============ -->
+<section id="admin" aria-labelledby="h-admin">
+  <h2 id="h-admin">9. Administration</h2>
+  <p class="ref">EXPERIENCE.md › Écran 9 — Administration (réservé à l'administrateur, parcours UJ-5)</p>
+  <div class="duo">
+    <div>
+      <p class="legende">Ordinateur — onglet « Documents partagés »</p>
+      <div class="wf">
+        <div class="wb"><span class="x">Logo</span><span class="x">Tableau de bord · Assistant · Bibliothèque · <u>Administration</u></span><span class="d"><span class="x">🔒</span><span class="x">Avatar</span></span></div>
+        <div class="wc" style="padding:24px">
+          <span class="t" style="font-size:20px">Administration</span>
+          <div class="tab"><span class="on">Documents partagés</span><span>Catégories <span class="n">2</span></span><span>Utilisateurs <span class="n">3</span></span></div>
+          <div class="rang"><div class="f" style="flex:1"><i>Rechercher un document…</i></div><span class="pil">Catégorie ▾</span><span class="pil">Statut ▾</span></div>
+          <table class="tbl">
+            <thead><tr><th>Titre</th><th>Catégorie</th><th>Auteur</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>Procédure de facturation des indépendants</td><td>Facturation</td><td>Sophie Martin</td><td>21 déc.</td><td>✓ Prêt</td><td>⋯</td></tr>
+              <tr><td>Fiche projet — Refonte du site Atelier Bois</td><td>Projets</td><td>Léa Moreau</td><td>12 déc.</td><td>⚠ Erreur</td><td>⋯ <span class="n">1</span></td></tr>
+              <tr><td>Ancienne procédure d'accueil (2025)</td><td>Procédures</td><td>Thomas Petit</td><td>3 mars</td><td>✓ Prêt</td><td>⋯</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col2" style="margin-top:16px">
+        <div>
+          <p class="legende">Onglet « Catégories »</p>
+          <div class="wf"><div class="wc">
+            <div class="rang" style="justify-content:space-between"><span class="t">Catégories</span><span class="bp">+ Nouvelle catégorie</span></div>
+            <table class="tbl"><tbody>
+              <tr><td>Facturation</td><td>4 documents</td><td>Renommer · Supprimer</td></tr>
+              <tr><td>Procédures</td><td>5 documents</td><td>Renommer · Supprimer</td></tr>
+              <tr><td>FAQ</td><td>3 documents</td><td>Renommer · Supprimer</td></tr>
+            </tbody></table>
+          </div></div>
+        </div>
+        <div>
+          <p class="legende">Onglet « Utilisateurs » (lecture seule)</p>
+          <div class="wf"><div class="wc">
+            <span class="t">Utilisateurs</span>
+            <table class="tbl"><thead><tr><th>Nom</th><th>Rôle</th><th>Inscrit le</th></tr></thead><tbody>
+              <tr><td>Sophie Martin</td><td>Administratrice</td><td>1 déc.</td></tr>
+              <tr><td>Léa Moreau</td><td>Collaboratrice</td><td>2 déc.</td></tr>
+              <tr><td>Thomas Petit</td><td>Collaborateur</td><td>2 déc.</td></tr>
+            </tbody></table>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="legende">Téléphone — chaque ligne devient une carte</p>
+      <div class="wf tel">
+        <div class="wb"><span class="x">Logo</span><span class="d"><span class="x">🔒</span><span class="x">☰</span></span></div>
+        <div class="wc">
+          <span class="t">Administration</span>
+          <div class="tab"><span class="on">Documents</span><span>Catégories</span><span>Utilisateurs</span></div>
+          <div class="f"><i>Rechercher…</i></div>
+          <span class="bs">Filtres</span>
+          <div class="b"><span class="t">Procédure de facturation…</span><span style="font-size:12px">Facturation · Sophie Martin · ✓ Prêt</span><span style="justify-self:end">⋯</span></div>
+          <div class="b"><span class="t">Fiche projet — Refonte…</span><span style="font-size:12px">Projets · Léa Moreau · ⚠ Erreur</span><span style="justify-self:end">⋯</span></div>
+          <div class="b"><span class="t">Ancienne procédure…</span><span style="font-size:12px">Procédures · Thomas Petit · ✓ Prêt</span><span style="justify-self:end">⋯</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>Menu ⋯ : Modifier, Changer de catégorie (petite fenêtre avec la liste et « Enregistrer »), Supprimer, pour tous les documents partagés, quel que soit l'auteur. Le filtre « Statut » aide à repérer les documents en erreur.</li>
+    <li><span class="n">2</span>Une catégorie qui contient des documents ne peut pas être supprimée : « Déplacez d'abord les 4 documents de cette catégorie. » Les nombres ne comptent que les documents partagés. « Dossiers clients » (documents personnels) existe d'office et ne peut être ni renommée ni supprimée ; elle n'apparaît pas ici avec un nombre.</li>
+    <li><span class="n">3</span>Aucune information sur les espaces personnels, même pas leur nombre (INV-12).</li>
+  </ul>
+</section>
+<p style="text-align:center;color:var(--gris);font-size:13px">Maquettes basse fidélité — personnes et documents fictifs.</p>
+</main>
+</body>
+</html>
