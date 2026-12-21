@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace personnel — NexaMind AI (maquette, version B)</title>
+<meta name="claude:search" content="Maquette haute fidélité, version B, de l'espace personnel de NexaMind AI : fenêtre de saisie du code à 6 chiffres avec rappel que le code est unique et non récupérable, code faux avec essais restants, blocage de 15 minutes avec compte à rebours, espace ouvert avec dossiers clients en ambre et bouton verrouiller, espace vide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun-b.css">
+<link rel="stylesheet" href="bibliotheque-b.css">
+</head>
+<body>
+<div id="outil"></div>
+<p class="note-demo">Le lien « Code oublié ? » n'a pas d'écran décrit dans la version B : voir l'écart E8 de EXPERIENCE1.md.</p>
+<div class="scene"><div class="ecran"><div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="haut-tel"></header>
+    <main class="page">
+      <h1>Bibliothèque</h1>
+      <nav class="onglets" aria-label="Onglets de la bibliothèque">
+        <a href="bibliotheque.html"><span data-ico="globe"></span><span class="long">Documents partagés</span><span class="court">Partagés</span></a>
+        <a class="perso" href="espace-personnel.html" aria-current="page"><span data-ico="lock"></span><span class="long">Mon espace personnel</span><span class="court">Mon espace</span></a>
+      </nav>
+
+      <!-- Espace fermé : le contenu reste masqué derrière la fenêtre du code -->
+      <div class="cache" data-si="espace:verrouille,code-faux,bloque" aria-hidden="true">
+        <div class="ombre"></div><div class="ombre"></div><div class="ombre"></div>
+      </div>
+
+      <!-- Espace ouvert -->
+      <div data-si="espace:ouvert,ouvert-vide">
+        <div class="bandeau-ouvert" role="status"><span data-ico="unlock"></span>Espace ouvert · il se verrouille après 15 minutes sans activité.
+          <button class="btn btn-s btn-sm" type="button" data-set="espace=verrouille"><span data-ico="lock"></span>Verrouiller</button></div>
+        <form class="filtres" role="search">
+          <div class="recherche"><span data-ico="search"></span><label class="sr" for="r">Rechercher dans mon espace</label><input class="input" id="r" type="search" placeholder="Rechercher dans mes dossiers…"></div>
+          <label class="sr" for="cat">Catégorie</label>
+          <select class="input" id="cat"><option>Dossiers clients</option></select>
+          <a class="btn btn-p" href="bibliotheque.html" style="color:#fff"><span data-ico="plus"></span>Ajouter un document</a>
+        </form>
+        <ul class="docs" id="docs" data-si="espace:ouvert"></ul>
+        <div class="carte vide" data-si="espace:ouvert-vide">
+          <svg class="illu" viewBox="0 0 120 90" aria-hidden="true"><rect x="30" y="30" width="60" height="50" rx="8" fill="#FFFBEB" stroke="#FDE68A"/><path d="M45 30V22a15 15 0 0 1 30 0v8" fill="none" stroke="#F59E0B" stroke-width="4"/><circle cx="60" cy="54" r="6" fill="#F59E0B"/></svg>
+          <h2>Votre espace est vide</h2>
+          <p class="discret">Rangez ici vos dossiers clients : ils ne seront visibles que par vous, jamais partagés.</p>
+          <a class="btn btn-p" href="bibliotheque.html" style="color:#fff"><span data-ico="plus"></span>Ajouter votre premier document</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- PinCodeModal : fenêtre du code à 6 chiffres -->
+  <div class="voile centre" data-si="espace:verrouille,code-faux,bloque">
+    <form class="modale pin" role="dialog" aria-modal="true" aria-labelledby="t-pin" aria-describedby="d-pin">
+      <div class="ent"><span class="rond"><span data-ico="lock"></span></span>
+        <div><h2 id="t-pin">Ouvrir mon espace personnel</h2><p class="petit discret" id="d-pin">Saisissez votre code à 6 chiffres.</p></div></div>
+      <div class="code6" role="group" aria-label="Code à 6 chiffres" id="code"></div>
+      <p class="msg-err" role="alert" data-si="espace:code-faux"><span data-ico="alert"></span>Code incorrect. Il vous reste 2 essais.</p>
+      <div class="rebours" role="timer" aria-live="off" data-si="espace:bloque">
+        <span class="petit">Trop d'essais. Réessayez dans</span><b id="rebours">14:59</b><span class="petit">L'ouverture est bloquée 15 minutes.</span>
+      </div>
+      <p class="rappel"><span data-ico="info"></span>Code unique, non modifiable et non récupérable.</p>
+      <button class="btn btn-p" type="button" data-set="espace=ouvert" data-si="espace:verrouille,code-faux">Ouvrir</button>
+      <button class="btn btn-p" type="button" disabled data-si="espace:bloque">Ouvrir</button>
+      <a class="oubli" href="#">Code oublié ?</a>
+    </form>
+  </div>
+</div></div></div>
+
+<script>
+{
+  const docs = [
+    ['Dossier client Dupont', '3 déc.', 'ok'],
+    ['Compte rendu — rendez-vous Dupont', '10 déc.', 'ok'],
+    ['Devis Martin & Fils', '14 déc.', 'prep'],
+    ['Notes — appel cabinet Lefèvre', '19 déc.', 'ok']
+  ];
+  const st = { ok: '<span class="etat-doc ok">Prêt</span>', prep: '<span class="etat-doc prep">En préparation</span>' };
+  document.getElementById('docs').innerHTML = docs.map(d => `<li class="carte dl perso">
+      <div class="h"><a href="#">${d[0]}</a>${st[d[2]]}</div>
+      <div class="m"><span class="badge b-perso" data-ico="lock">Personnel</span><span class="badge">Dossiers clients</span><span class="petit discret">Léa Moreau · ${d[1]}</span></div>
+      <div class="act"><button class="btn btn-s btn-sm" type="button"><span data-ico="edit"></span>Modifier</button><button class="btn btn-dan btn-sm" type="button"><span data-ico="trash"></span>Supprimer</button></div>
+    </li>`).join('');
+  let minuterie;
+  window.MAQUETTE = {
+    page: 'espace',
+    titre: 'Espace personnel',
+    etat: { espace: 'verrouille', role: 'collab' },
+    controles: [
+      { cle: 'espace', libelle: 'État de l’espace', options: [['verrouille', 'Verrouillé (code)'], ['code-faux', 'Code faux'], ['bloque', 'Bloqué (5 erreurs)'], ['ouvert', 'Ouvert'], ['ouvert-vide', 'Ouvert vide']] }
+    ],
+    apres: e => {
+      const faux = e.espace === 'code-faux', bloque = e.espace === 'bloque';
+      const c = document.getElementById('code');
+      c.className = 'code6' + (faux ? ' faux' : '');
+      c.innerHTML = Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" aria-label="Chiffre ${i + 1} sur 6"${bloque ? ' disabled' : ''}${faux ? ' aria-invalid="true"' : ''}>`).join('');
+      clearInterval(minuterie);
+      if (bloque) {
+        let s = 899;
+        const b = document.getElementById('rebours');
+        const aff = () => { b.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+        aff(); minuterie = setInterval(() => { s = Math.max(0, s - 1); aff(); }, 1000);
+      }
+    }
+  };
+  document.addEventListener('input', ev => {
+    const i = ev.target.closest('.code6 input');
+    if (i && i.value && i.nextElementSibling) i.nextElementSibling.focus();
+  });
+}
+</script>
+<script src="commun-b.js"></script>
+</body>
+</html>

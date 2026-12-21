@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant IA — NexaMind AI (maquette, version B)</title>
+<meta name="claude:search" content="Maquette haute fidélité, version B, de l'assistant IA de NexaMind AI : barre latérale, colonne historique à gauche du chat, bandeau du périmètre interrogé, réponse avec sources citées en pilules et suggestions de lecture, volet latéral de lecture d'une source, aveu d'ignorance, recherche en cours, panne du service d'IA et nouvelle conversation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="commun-b.css">
+<style>
+/* Gouverné par EXPERIENCE1.md › Écran C et DESIGN1.md › SourcePill */
+.page.chat-page{max-width:none;padding:0;display:grid;grid-template-columns:260px minmax(0,1fr);flex:1;min-height:780px}
+.histo{border-right:1px solid var(--border);background:var(--surface);padding:16px 12px;display:grid;align-content:start;gap:14px}
+.histo h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 8px}
+.histo ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.histo a{display:block;padding:8px;border-radius:var(--r-md);color:var(--text);text-decoration:none;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.histo a:hover{background:var(--bg)}
+.histo a.btn{display:flex;color:#fff}
+.histo a.btn:hover{background:var(--primary-hover)}
+.histo a[aria-current=true]{background:var(--ai-soft);color:var(--primary);font-weight:500}
+.zone{display:flex;flex-direction:column;min-width:0}
+.perim{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 24px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500}
+.perim.p1{background:var(--shared-bg);color:var(--shared-text)}
+.perim.p2{background:var(--perso-bg);color:var(--perso-text)}
+.perim a{margin-left:auto;font-weight:500}
+.fil{flex:1;padding:24px;display:grid;align-content:start;gap:18px;max-width:820px;width:100%;margin:0 auto}
+.q{justify-self:end;background:var(--primary);color:#fff;border-radius:14px 14px 4px 14px;padding:10px 14px;max-width:80%}
+.r{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px}
+.r .ia{width:32px;height:32px;border-radius:50%;background:var(--ai-soft);color:var(--primary);display:grid;place-items:center}
+.r .bulle{background:var(--surface);border:1px solid var(--border);border-radius:4px 14px 14px 14px;padding:14px 16px;display:grid;gap:10px}
+.r ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.lbl-s{font-size:12px;font-weight:600;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid;cursor:pointer;text-decoration:none}
+.pill .ico{width:14px;height:14px}
+.pill.pp{background:var(--shared-bg);color:var(--shared-text);border-color:var(--shared-border)}
+.pill.pe{background:var(--perso-bg);color:var(--perso-text);border-color:var(--perso-border)}
+.pill:hover{filter:brightness(.97);text-decoration:underline}
+.lire a{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.aveu{background:var(--neutral-bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;display:grid;gap:8px;color:var(--text)}
+.aveu .t{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--neutral)}
+.cherche{display:flex;align-items:center;gap:10px;color:var(--primary);font-weight:500}
+.points{display:inline-flex;gap:4px}.points i{width:6px;height:6px;border-radius:50%;background:var(--primary);animation:pulse 1.2s infinite}
+.points i:nth-child(2){animation-delay:.2s}.points i:nth-child(3){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){.points i{animation:none}}
+.accueil{text-align:center;display:grid;gap:14px;justify-items:center;padding:40px 0}
+.accueil .ia{width:48px;height:48px;border-radius:50%;background:var(--ai-soft);color:var(--primary);display:grid;place-items:center}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:620px}
+.ex a{text-align:left;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);color:var(--text);text-decoration:none;font-size:13px}
+.ex a:hover{border-color:#C7D2FE;background:var(--ai-soft)}
+.saisie{padding:14px 24px 20px;border-top:1px solid var(--border);background:var(--surface)}
+.saisie .boite{display:flex;gap:8px;align-items:center;border:1px solid var(--border-field);border-radius:var(--r-lg);padding:6px 6px 6px 14px;max-width:820px;margin:0 auto}
+.saisie .boite:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.saisie input{border:0;flex:1;min-height:40px;background:transparent}
+.saisie input:focus-visible{outline:none}
+.barre-tel{display:none}
+@container app (max-width:767px){
+  .page.chat-page{grid-template-columns:minmax(0,1fr)}
+  .histo{display:none}
+  .barre-tel{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .perim{padding:10px 16px}
+  .perim a{margin-left:0}
+  .fil{padding:16px}
+  .q{max-width:90%}
+  .r{grid-template-columns:minmax(0,1fr)}
+  .r .ia{display:none}
+  .ex{grid-template-columns:minmax(0,1fr)}
+  .saisie{padding:12px 16px}
+  .saisie .txt-long{display:none}
+}
+</style>
+</head>
+<body>
+<div id="outil"></div>
+<div class="scene"><div class="ecran"><div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="haut-tel"></header>
+    <main class="page chat-page">
+      <h1 class="sr">Assistant IA</h1>
+      <nav class="histo" aria-label="Historique des conversations">
+        <a class="btn btn-p" href="#" data-set="conv=nouvelle" style="color:#fff;white-space:nowrap;justify-content:center"><span data-ico="plus"></span>Nouvelle conversation</a>
+        <h2>Aujourd'hui</h2>
+        <ul>
+          <li><a href="#" aria-current="true" data-set="conv=reponse">Comment facturer un indépendant ?</a></li>
+          <li><a href="#" data-set="conv=reponse">Délais de paiement client Martin</a></li>
+        </ul>
+        <h2>Cette semaine</h2>
+        <ul>
+          <li><a href="#" data-set="conv=reponse">Poser un congé en janvier</a></li>
+          <li><a href="#" data-set="conv=reponse">Étapes d'accueil d'un client</a></li>
+          <li><a href="#" data-set="conv=reponse">Accès à l'outil de planning</a></li>
+        </ul>
+      </nav>
+
+      <div class="zone">
+        <div class="barre-tel">
+          <a class="btn btn-s btn-sm" href="#"><span data-ico="history"></span>Historique</a>
+          <a class="btn btn-p btn-sm" href="#" data-set="conv=nouvelle" style="color:#fff"><span data-ico="plus"></span>Nouvelle</a>
+        </div>
+        <div class="perim p1" data-si="espace:verrouille" role="status"><span data-ico="globe"></span>Interroge : Partagés uniquement <a href="espace-personnel.html">Ouvrir mon espace</a></div>
+        <div class="perim p2" data-si="espace:ouvert" role="status"><span data-ico="unlock"></span>Interroge : Partagés + 🔒 Espace personnel</div>
+
+        <div class="fil" aria-live="polite">
+          <!-- Nouvelle conversation -->
+          <div class="accueil" data-si="conv:nouvelle">
+            <span class="ia"><span data-ico="spark"></span></span>
+            <h2>Que voulez-vous savoir ?</h2>
+            <p class="discret">NexaMind AI répond uniquement à partir des documents de NexaWorks, et cite ses sources.</p>
+            <div class="ex">
+              <a href="#" data-set="conv=recherche">Comment facturer un client indépendant ?</a>
+              <a href="#" data-set="conv=recherche">Qui valide une note de frais ?</a>
+              <a href="#" data-set="conv=recherche">Quelles sont les étapes d'accueil d'un nouveau client ?</a>
+              <a href="#" data-set="conv=recherche">Où trouver le modèle de compte rendu de réunion ?</a>
+            </div>
+          </div>
+
+          <p class="q" data-si="conv:reponse,recherche,panne">Comment facturer un client indépendant ?</p>
+          <p class="q" data-si="conv:ignorance">Quel est le chiffre d'affaires de nos concurrents ?</p>
+
+          <!-- Réponse avec sources -->
+          <div class="r" data-si="conv:reponse">
+            <span class="ia" aria-hidden="true"><span data-ico="spark"></span></span>
+            <div class="bulle">
+              <p>Pour facturer un client indépendant :</p>
+              <ol>
+                <li>Émettez la facture dans les 5 jours qui suivent la fin de la mission.</li>
+                <li>Indiquez son numéro SIRET et la mention « TVA non applicable » s'il est auto-entrepreneur.</li>
+                <li>Le paiement est attendu sous 30 jours ; relancez à J+35.</li>
+              </ol>
+              <p data-si="espace:ouvert">Pour le client Dupont, votre dossier prévoit un paiement sous 45 jours.</p>
+              <span class="lbl-s">Sources citées</span>
+              <div class="pills">
+                <a class="pill pp" href="#" data-set="volet=partage"><span data-ico="globe"></span>Procédure de facturation des indépendants</a>
+                <a class="pill pp" href="#" data-set="volet=partage"><span data-ico="globe"></span>FAQ — Facturation</a>
+                <a class="pill pe" href="#" data-set="volet=perso" data-si="espace:ouvert"><span data-ico="lock"></span>Personnel · Dossier client Dupont</a>
+              </div>
+              <span class="lbl-s">Suggestions de lecture</span>
+              <div class="lire"><a href="bibliotheque.html"><span data-ico="doc"></span>Modèle de facture NexaWorks</a></div>
+            </div>
+          </div>
+
+          <!-- Recherche en cours -->
+          <div class="r" data-si="conv:recherche">
+            <span class="ia" aria-hidden="true"><span data-ico="spark"></span></span>
+            <div class="bulle"><span class="cherche"><span class="points" aria-hidden="true"><i></i><i></i><i></i></span>Recherche dans les passages autorisés…</span></div>
+          </div>
+
+          <!-- Aveu d'ignorance -->
+          <div class="r" data-si="conv:ignorance">
+            <span class="ia" aria-hidden="true"><span data-ico="spark"></span></span>
+            <div class="aveu">
+              <span class="t"><span data-ico="info"></span>Aucun passage pertinent</span>
+              <p>Je ne trouve pas cette information dans les documents auxquels vous avez accès.</p>
+            </div>
+          </div>
+
+          <!-- Panne du service d'IA -->
+          <div class="alerte a-err" role="alert" data-si="conv:panne">
+            <span data-ico="alert"></span>
+            <div><strong>Le service d'IA ne répond pas.</strong><p>Vous pouvez continuer à consulter et rechercher vos documents dans la <a href="bibliotheque.html">Bibliothèque</a>.</p></div>
+          </div>
+        </div>
+
+        <form class="saisie">
+          <label class="sr" for="q">Votre question</label>
+          <div class="boite">
+            <input id="q" type="text" placeholder="Posez une question à NexaMind AI…" autocomplete="off">
+            <button class="btn btn-p" type="submit" data-set="conv=recherche"><span data-ico="send"></span><span class="txt-long">Envoyer</span><span class="sr">Envoyer la question</span></button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Volet latéral de lecture d'une source -->
+  <div class="voile" data-si="volet:partage,perso" data-voile>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="t-volet">
+      <div class="tete">
+        <div style="flex:1;display:grid;gap:8px">
+          <span data-si="volet:partage"><span class="badge b-partage" data-ico="globe">Partagé</span></span>
+          <span data-si="volet:perso"><span class="badge b-perso" data-ico="lock">Personnel</span></span>
+          <h2 id="t-volet"><span data-si="volet:partage">Procédure de facturation des indépendants</span><span data-si="volet:perso">Dossier client Dupont</span></h2>
+          <p class="petit discret"><span data-si="volet:partage">Facturation · Sophie Martin · 12 déc.</span><span data-si="volet:perso">Dossiers clients · Léa Moreau · 3 déc.</span></p>
+        </div>
+        <button class="btn-ico" type="button" data-set="volet=ferme" aria-label="Fermer le volet"><span data-ico="x"></span></button>
+      </div>
+      <div class="corps">
+        <div class="resume-ia">
+          <p class="t"><span data-ico="spark"></span>Résumé IA en 3 points</p>
+          <ul data-si="volet:partage"><li>Facture émise dans les 5 jours après la mission.</li><li>Mentions obligatoires : SIRET, TVA, date de paiement.</li><li>Paiement sous 30 jours, relance à J+35.</li></ul>
+          <ul data-si="volet:perso"><li>Client depuis mars, mission de conseil sur 6 mois.</li><li>Paiement convenu sous 45 jours.</li><li>Contact : Mme Dupont, directrice financière.</li></ul>
+        </div>
+        <div class="texte-doc" data-si="volet:perso">
+          <h3>Texte intégral</h3>
+          <p>Client : société Dupont Conseil, représentée par Mme Dupont, directrice financière.</p>
+          <p>Mission : accompagnement à la réorganisation comptable, de mars à août, avec un point mensuel.</p>
+          <p>Conditions : facturation mensuelle, paiement sous 45 jours, relance par e-mail à J+50…</p>
+        </div>
+        <div class="texte-doc" data-si="volet:partage">
+          <h3>Texte intégral</h3>
+          <p>1. Objet. Cette procédure décrit comment NexaWorks facture les prestations réalisées pour des clients indépendants ou des petites entreprises…</p>
+          <p>2. Délai d'émission. La facture est émise au plus tard 5 jours ouvrés après la fin de la mission ou de l'étape facturable…</p>
+          <p>3. Mentions obligatoires. Numéro SIRET du client, mention « TVA non applicable, art. 293 B du CGI » pour un auto-entrepreneur, date limite de paiement…</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div></div></div>
+
+<script>
+window.MAQUETTE = {
+  page: 'assistant',
+  titre: 'Assistant IA',
+  etat: { conv: 'reponse', espace: 'verrouille', volet: 'ferme', role: 'collab' },
+  controles: [
+    { cle: 'conv', libelle: 'Conversation', options: [['reponse', 'Réponse avec sources'], ['recherche', 'Recherche en cours'], ['ignorance', "Aveu d'ignorance"], ['panne', "Panne de l'IA"], ['nouvelle', 'Nouvelle conversation']] },
+    { cle: 'volet', libelle: 'Volet source', options: [['ferme', 'Fermé'], ['partage', 'Source partagée'], ['perso', 'Source personnelle']] },
+    { cle: 'espace', libelle: 'Espace perso', options: [['verrouille', 'Verrouillé'], ['ouvert', 'Ouvert']] }
+  ],
+  apres: e => { if (e.volet === 'perso' && e.espace !== 'ouvert') { e.volet = 'ferme'; window.majMaquette('volet', 'ferme'); } },
+  echap: (e, maj) => { if (e.volet !== 'ferme') { e.volet = 'ferme'; maj(); } }
+};
+document.addEventListener('click', ev => { if (ev.target.matches('[data-voile]')) window.majMaquette('volet', 'ferme'); });
+</script>
+<script src="commun-b.js"></script>
+</body>
+</html>

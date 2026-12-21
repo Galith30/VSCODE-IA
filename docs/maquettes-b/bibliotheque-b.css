@@ -1,0 +1,52 @@
+/* Bibliothèque et espace personnel — VERSION B.
+   Gouverné par EXPERIENCE1.md › Écran B et DESIGN1.md (couleurs de confidentialité, PinCodeModal). */
+.filtres{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:10px;margin-bottom:16px}
+.recherche{position:relative}
+.recherche [data-ico]{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.recherche .input{padding-left:38px}
+.docs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dl{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.dl .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dl .h a{color:var(--text);text-decoration:none;font-weight:500;font-size:15px}
+.dl .h a:hover{color:var(--primary);text-decoration:underline}
+.dl .m{grid-column:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dl .act{grid-column:2;grid-row:1/span 2;display:flex;gap:6px}
+.dl.perso{border-color:var(--perso-border)}
+.vide{padding:40px 24px;display:grid;justify-items:center;text-align:center;gap:10px}
+.vide .illu{width:120px;height:90px}
+.vide p{max-width:440px}
+.modale.large{width:min(560px,100%)}
+.vis{border:0;padding:0;margin:0;display:grid;gap:8px}
+.vis legend{font-weight:500;font-size:13px;margin-bottom:6px}
+.choix{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border-field);border-radius:var(--r-md);cursor:pointer}
+.choix.on{border-color:var(--primary);background:var(--ai-soft)}
+.choix[aria-disabled=true]{border-color:var(--border);background:var(--neutral-bg);cursor:not-allowed}
+.choix input{width:18px;height:18px;accent-color:var(--primary)}
+.depot{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--border-field);border-radius:var(--r-lg);padding:16px;color:var(--muted)}
+.depot b{color:var(--text);font-weight:600}
+.fichier{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)}
+.fichier.err{color:var(--err-text)}
+/* Espace personnel */
+.bandeau-ouvert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-lg);background:#ECFDF5;border:1px solid #A7F3D0;color:var(--ok-text);font-weight:500;margin-bottom:14px}
+.bandeau-ouvert .btn{margin-left:auto}
+.cache{filter:blur(0);display:grid;gap:10px}
+.cache .ombre{height:64px;border-radius:var(--r-lg);background:repeating-linear-gradient(135deg,#F1F5F9 0 12px,#F8FAFC 12px 24px);border:1px dashed var(--border)}
+.pin{width:min(420px,100%)}
+.pin .ent{display:flex;gap:12px;align-items:center}
+.pin .rond{width:44px;height:44px;border-radius:50%;background:var(--perso-bg);border:1px solid var(--perso-border);color:var(--perso-text);display:grid;place-items:center;flex:none}
+.rappel{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--perso-text);background:var(--perso-bg);border:1px solid var(--perso-border);border-radius:var(--r-md);padding:8px 10px}
+.rappel .ico{width:15px;height:15px;margin-top:1px}
+.msg-err{color:var(--err-text);font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center}
+.rebours{display:grid;justify-items:center;gap:4px;padding:10px;border-radius:var(--r-md);background:var(--err-bg);border:1px solid var(--err-border);color:var(--err-text)}
+.rebours b{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.oubli{justify-self:center;font-size:13px;color:var(--muted)}
+@container app (max-width:767px){
+  .filtres{grid-template-columns:minmax(0,1fr)}
+  .dl{grid-template-columns:minmax(0,1fr)}
+  .dl .act{grid-column:1;grid-row:auto}
+  .code6{gap:6px}
+  .code6 input{width:40px;height:48px}
+  .voile.centre{padding:40px 12px}
+  .choix{grid-template-columns:auto minmax(0,1fr)}
+  .choix .petit{grid-column:2}
+}
