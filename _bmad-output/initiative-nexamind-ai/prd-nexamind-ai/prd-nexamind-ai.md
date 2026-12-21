@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — PRD du MVP"
 template: prd
-version: 1.6.0
+version: 1.7.0
 status: final
 created: 2026-12-20
 updated: 2026-12-21
@@ -10,6 +10,7 @@ sources:
   - "Challenge NexaMind AI (énoncé de la formation, fourni en conversation le 2026-12-20)"
   - "Atelier PRD avec le porteur de projet, 2026-12-20 (décisions notées [Décision])"
   - "Atelier UX et vérification BMAD, 2026-12-21 : mot de passe oublié à double vérification"
+  - "Révision du planning, 2026-12-21 : mot de passe oublié par e-mail seul, archivage de l'espace personnel en fin d'E01, texte des PDF extrait dans le navigateur"
 ---
 
 # NexaMind AI — PRD du MVP
@@ -142,10 +143,10 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 
 **Dans le MVP**
 - Inscription, connexion et pages protégées [Challenge].
-- Mot de passe oublié : réinitialisation à double vérification, par un lien reçu par e-mail puis un code reçu par SMS ; le numéro de mobile est demandé à l'inscription [Décision, 2026-12-21].
+- Mot de passe oublié : réinitialisation par un lien reçu par e-mail [Décision, 2026-12-21].
 - Deux rôles : collaborateur et administrateur. Un seul compte administrateur, créé à l'installation avec les documents de démonstration [Décision].
-- Espace personnel protégé par un code unique à 6 chiffres pour les dossiers clients [Décision].
-- Ajouter un contenu partagé ou personnel : fichier PDF, TXT ou Markdown, ou texte collé [Challenge] [Cadrage].
+- Espace personnel protégé par un code unique à 6 chiffres pour les dossiers clients [Décision]. L'archivage d'un espace dont le code est oublié est construit à la fin du lot E01, si le temps le permet [Décision, 2026-12-21].
+- Ajouter un contenu partagé ou personnel : fichier PDF, TXT ou Markdown, ou texte collé [Challenge] [Cadrage]. Le texte d'un PDF est extrait dans le navigateur, puis envoyé au serveur [Décision, 2026-12-21].
 - Classer par catégorie et par mots-clés, consulter, modifier et supprimer ses contenus [Challenge] [Cadrage].
 - Administration : l'administrateur gère tous les documents partagés et la liste des catégories [Décision], et consulte la liste des utilisateurs [Décision].
 - Résumé automatique en 3 points clés à l'ajout d'un contenu long, c'est-à-dire de plus de 300 mots [Cadrage] [Décision].
@@ -179,6 +180,7 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 - Le partage d'un document personnel [Décision].
 
 **Ambition et calendrier.** Le porteur de projet travaille sans équipe, avec un délai de 4 à 5 semaines [Décision]. Avec 5 lots, le MVP est faisable mais serré [Décision]. Si le temps manque :
+- l'archivage de l'espace personnel (INV-9, INV-28, INV-29) peut attendre : il n'est construit à la fin du lot E01 que s'il reste du temps ;
 - le tableau de bord (E05) peut se réduire à une page d'accueil simple ;
 - le résumé automatique peut passer après l'assistant.
 
@@ -197,9 +199,9 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-6 — Déverrouillage par code :** L'application doit ouvrir l'espace personnel seulement après la saisie du bon code à 6 chiffres. [Décision]
 - **INV-7 — Verrouillage automatique :** SI l'espace personnel reste inactif 15 minutes, ALORS l'application doit le verrouiller. [Décision]
 - **INV-8 — Blocage après erreurs :** SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes. [Décision]
-- **INV-9 — Code oublié :** QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace. [Décision]
-- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace. [Décision]
-- **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. [Décision] Le délai de 30 jours a été confirmé le 2026-12-20 [Décision].
+- **INV-9 — Code oublié :** QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace. [Décision] *Construite à la fin du lot E01 si le temps le permet [Décision, 2026-12-21]. Tant qu'elle ne l'est pas, le lien « J'ai oublié mon code » indique que le code ne peut pas être récupéré : l'espace reste verrouillé et rien n'est supprimé [Décision, 2026-12-21].*
+- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace. [Décision] *Construite avec INV-9, à la fin du lot E01 si le temps le permet.*
+- **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. [Décision] Le délai de 30 jours a été confirmé le 2026-12-20 [Décision]. *Construite avec INV-9, à la fin du lot E01 si le temps le permet.*
 - **INV-24 — Code unique :** L'application doit refuser toute modification du code d'un espace personnel. [Décision]
 - **INV-10 — Modification d'un document partagé :** L'application doit réserver la modification d'un document partagé à son auteur et à l'administrateur. [Décision]
 - **INV-11 — Suppression d'un document partagé :** L'application doit réserver la suppression d'un document partagé à son auteur et à l'administrateur. [Décision]
@@ -221,7 +223,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4 et INV-10 à INV-14 par des règles de sécurité sur les lignes (RLS). [Décision]
 - **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. [Décision] Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
 - **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur. [Décision]
-- **INV-30 — Mot de passe oublié à double vérification :** L'application doit permettre le choix d'un nouveau mot de passe seulement après la validation du lien reçu par e-mail et du code reçu par SMS. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24). [Décision]
+- **INV-30 — Mot de passe oublié par e-mail :** L'application doit permettre le choix d'un nouveau mot de passe seulement après l'ouverture du lien reçu par e-mail. Ce lien ne sert qu'une fois et expire après un délai court. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24). [Décision]
 - **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible. [Décision]
 
 ## Notions partagées et briques externes
@@ -230,9 +232,9 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 
 | Notion | Ce que c'est | États principaux | Où elle est stockée |
 |---|---|---|---|
-| **Utilisateur** | Une personne avec un compte : e-mail, mot de passe, numéro de mobile | inscrit, connecté | Supabase Auth |
+| **Utilisateur** | Une personne avec un compte : e-mail, mot de passe | inscrit, connecté | Supabase Auth |
 | **Rôle** | Les droits d'un utilisateur | collaborateur, administrateur | Base Supabase |
-| **Espace personnel** | La zone privée d'un utilisateur, protégée par un code à 6 chiffres | verrouillé, ouvert, bloqué (après 5 erreurs), archivé (code oublié, 30 jours) | Base Supabase |
+| **Espace personnel** | La zone privée d'un utilisateur, protégée par un code à 6 chiffres | verrouillé, ouvert, bloqué (après 5 erreurs), archivé (code oublié, 30 jours ; construit en fin d'E01 si le temps le permet) | Base Supabase |
 | **Document** | Un contenu ajouté : fichier ou texte collé | en préparation, prêt, en erreur | Base Supabase (+ fichier dans Supabase Storage) |
 | **Visibilité** | Partagé (tout le monde) ou personnel (l'auteur seul) | partagé, personnel | Champ du document |
 | **Catégorie / mot-clé** | Le classement d'un document | — | Base Supabase |
@@ -271,7 +273,7 @@ stateDiagram-v2
 | **Supabase** : comptes, base de données, pgvector, stockage des fichiers | Comptes, documents, passages, conversations | Projet existant (déjà relié) |
 | **Service d'IA** : modèle de langage + modèle de vectorisation | Passages autorisés et question → réponse ; passages → vecteurs | À choisir (OQ-1) |
 | **Hébergement web** | L'application Next.js en ligne pour le jury | À choisir (OQ-4) |
-| **Envoi d'e-mails et de SMS** | Lien de réinitialisation (e-mail) et code à usage unique (SMS) | À choisir (OQ-5) |
+| **Envoi d'e-mails** | Lien de réinitialisation du mot de passe | Supabase Auth par défaut (OQ-5) |
 
 *Le trajet d'une question, avec le filtrage avant l'IA (INV-15) :*
 
@@ -343,9 +345,9 @@ Une capacité est une fonction durable du produit. Chacune a un **critère de r�
 
 | ID | Capacité | Lots | OKR | Critère de réussite observable | Source |
 |---|---|---|---|---|---|
-| **CAP-1 — Compte sécurisé** | Créer un compte, se connecter, se déconnecter, réinitialiser un mot de passe oublié (lien par e-mail + code par SMS) ; pages protégées | E01 | OKR-6 | Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un nouveau compte est créé en moins d'1 minute. Un mot de passe oublié se réinitialise seulement avec le lien e-mail **et** le code SMS. | [Challenge] [Décision] |
-| **CAP-2 — Espace personnel protégé** | Créer un code unique à 6 chiffres, non modifiable ; ouvrir son espace personnel avec ce code ; verrouillage automatique ; code oublié = nouvel espace, l'ancien est archivé 30 jours | E01 | OKR-4 | Sans le bon code, l'espace reste fermé et ses documents sont invisibles. Après 5 codes faux, l'espace est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Un espace archivé se rouvre avec son ancien code pendant 30 jours. | [Décision] |
-| **CAP-3 — Ajout de contenus** | Ajouter un fichier PDF, TXT ou Markdown, ou un texte collé, en partagé ou en personnel | E02 | OKR-5 | Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s. | [Challenge] [Cadrage] |
+| **CAP-1 — Compte sécurisé** | Créer un compte, se connecter, se déconnecter, réinitialiser un mot de passe oublié (lien par e-mail) ; pages protégées | E01 | OKR-6 | Un visiteur non connecté qui tape l'adresse du tableau de bord arrive sur la page de connexion. Un nouveau compte est créé en moins d'1 minute. Un mot de passe oublié se réinitialise seulement avec le lien reçu par e-mail. | [Challenge] [Décision] |
+| **CAP-2 — Espace personnel protégé** | Créer un code unique à 6 chiffres, non modifiable ; ouvrir son espace personnel avec ce code ; verrouillage manuel et automatique ; blocage après 5 erreurs ; code oublié = nouvel espace, l'ancien est archivé 30 jours (en fin d'E01, si le temps le permet) | E01 | OKR-4 | Sans le bon code, l'espace reste fermé et ses documents sont invisibles. Après 5 codes faux, l'espace est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Une fois l'archivage construit, un espace archivé se rouvre avec son ancien code pendant 30 jours. | [Décision] |
+| **CAP-3 — Ajout de contenus** | Ajouter un fichier PDF, TXT ou Markdown, ou un texte collé, en partagé ou en personnel ; le texte d'un PDF est extrait dans le navigateur | E02 | OKR-5 | Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s. | [Challenge] [Cadrage] [Décision] |
 | **CAP-4 — Organisation et gestion** | Classer par catégorie et mots-clés ; consulter, modifier, supprimer ses contenus | E02 | — | Un filtre par catégorie n'affiche que les documents de cette catégorie. Pour un collaborateur, les boutons Modifier et Supprimer n'existent que sur ses propres documents. | [Challenge] [Cadrage] [Décision] |
 | **CAP-5 — Résumé automatique** | Générer un résumé en 3 points clés à l'ajout d'un contenu de plus de 300 mots | E02 | — | Sur 5 comptes rendus de test, le résumé fait 3 points et ne contient aucune information absente du texte. | [Cadrage] |
 | **CAP-6 — Préparation pour l'IA** | Découper, vectoriser et indexer chaque document | E03 | OKR-1, OKR-5 | Chaque document de démonstration passe à l'état « prêt ». Un document modifié est re-préparé automatiquement. | [Challenge] [Cadrage] |
@@ -369,11 +371,11 @@ flowchart LR
 
 ### E01: Comptes et espaces
 - **Capacités :** CAP-1, CAP-2, CAP-12 (rôles).
-- **Livre :** l'inscription, la connexion, la réinitialisation du mot de passe oublié, les pages protégées, les deux rôles et l'ouverture de l'espace personnel par un code à 6 chiffres.
+- **Livre :** l'inscription, la connexion, la réinitialisation du mot de passe oublié, les pages protégées, les deux rôles, l'ouverture de l'espace personnel par un code à 6 chiffres et son verrouillage (manuel, après 15 minutes sans activité, blocage après 5 codes faux). À la fin du lot, si le temps le permet : l'archivage d'un espace au code oublié (INV-9, INV-28, INV-29).
 - **Fini quand :** deux comptes collaborateurs et un compte administrateur existent ; chacun ouvre son propre espace personnel, et aucun celui d'un autre.
 - **OKR :** OKR-4, OKR-6.
 - **Dépend de :** rien. C'est le premier lot.
-- *Mis de côté pour ce lot :* l'inscription est ouverte, car l'entreprise est fictive [Décision]. L'e-mail et le numéro de mobile ne sont pas vérifiés à l'inscription, mais la réinitialisation du mot de passe n'aboutit que s'ils sont réels [Hypothèse, voir EXPERIENCE.md].
+- *Mis de côté pour ce lot :* l'inscription est ouverte, car l'entreprise est fictive [Décision]. L'e-mail n'est pas vérifié à l'inscription, mais la réinitialisation du mot de passe n'aboutit que s'il est réel [Hypothèse, voir EXPERIENCE.md].
 
 ### E02: Bibliothèque de contenus
 - **Capacités :** CAP-3, CAP-4, CAP-5, CAP-11, CAP-12 (gestion par l'administrateur).
@@ -415,8 +417,8 @@ flowchart LR
 |---|---|---|---|---|
 | **OQ-1 — Service d'IA** | Quel fournisseur pour la réponse et pour la vectorisation ? | À comparer sur le coût, la qualité en français et l'offre gratuite | Document d'architecture | Avant E03 |
 | **OQ-2 — Jeux de questions** | Contenu des 10 questions de test, 10 questions pièges et 5 questions hors sujet | Rédigés en même temps que les documents de démonstration | Porteur de projet | Avant E04 |
-| **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 20 Mo maximum [Décision] ; PDF scannés refusés avec un message clair [Décision] | Lot E02 | Pendant E02 |
-| **OQ-5 — Service d'e-mails et de SMS** | Quel service pour envoyer le lien de réinitialisation et le code SMS, et à quel coût ? | Envoi d'e-mails de Supabase Auth + un service SMS compatible avec une offre d'essai | Document d'architecture | Avant E01 |
+| **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 20 Mo maximum [Décision] ; texte extrait dans le navigateur avec pdf.js, puis seul le texte propre est envoyé au serveur, le fichier d'origine restant gardé dans Supabase Storage [Décision, 2026-12-21] ; PDF scannés repérés dans le navigateur et refusés avec un message clair [Décision] | Lot E02 | Pendant E02 |
+| **OQ-5 — Service d'e-mails** | Quel service pour envoyer le lien de réinitialisation, et à quel coût ? | Envoi d'e-mails intégré à Supabase Auth, à confirmer selon les limites de l'offre gratuite | Document d'architecture | Avant E01 |
 | **OQ-4 — Hébergement** | Où mettre l'application en ligne pour le jury ? | Vercel, adapté à Next.js [Décision], à confirmer techniquement dans le document d'architecture | Document d'architecture | Avant la soutenance |
 
 **Risques**
@@ -425,10 +427,9 @@ flowchart LR
 |---|---|
 | **Fuite de données personnelles** par un oubli de filtre | Filtrage dans la base (INV-21), et non dans le code de chaque page ; jeu de 10 questions pièges joué après chaque lot concerné |
 | **Code personnel facile à deviner** (par exemple une date de naissance) | Blocage après 5 erreurs (INV-8) ; conseil affiché au choix du code : éviter sa date de naissance |
-| **Code oublié** | Avertissement clair à la création du code : il est unique, non modifiable et non récupérable (INV-24). L'ancien espace reste archivé 30 jours et se rouvre avec l'ancien code (INV-9, INV-28, INV-29) |
+| **Code oublié** | Avertissement clair à la création du code : il est unique, non modifiable et non récupérable (INV-24). Une fois l'archivage construit, l'ancien espace reste archivé 30 jours et se rouvre avec l'ancien code (INV-9, INV-28, INV-29) ; avant cela, l'espace reste verrouillé et rien n'est supprimé |
 | **L'IA invente une réponse** | Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19) |
-| **Mauvaise lecture des PDF** | Documents de démonstration en texte simple ou en Markdown ; PDF testés tôt dans E02 |
-| **Coût, délai ou panne des SMS** (mot de passe oublié) | Service choisi dans OQ-5 ; 3 SMS maximum par heure et par compte ; en cas de panne, l'administrateur aide l'utilisateur depuis la console Supabase |
+| **Mauvaise lecture des PDF** | Texte extrait dans le navigateur avec pdf.js (OQ-3), ce qui évite les plantages côté serveur ; documents de démonstration en texte simple ou en Markdown ; PDF testés tôt dans E02 |
 | **Coût ou quotas du service d'IA** | Offre gratuite ou budget fixé dans OQ-1 ; peu de documents dans le MVP |
-| **Manque de temps** (sans équipe, 4 à 5 semaines) | Ordre des lots E01 → E04 d'abord ; E05 et le résumé automatique réductibles |
+| **Manque de temps** (sans équipe, 4 à 5 semaines) | Ordre des lots E01 → E04 d'abord ; E05 et le résumé automatique réductibles ; archivage de l'espace personnel en fin d'E01, si le temps le permet |
 | **Version récente de Next.js** que les assistants IA connaissent mal | Les assistants lisent la documentation installée dans le projet avant de coder (règle déjà écrite dans AGENTS.md) |

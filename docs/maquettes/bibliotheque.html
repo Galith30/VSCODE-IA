@@ -172,7 +172,7 @@
       </div>
 
       <!-- Verrouillé, code faux, bloqué, code oublié -->
-      <div class="carte coffre" data-si="espace:verrouille,code-faux,bloque,oublie,injoignable">
+      <div class="carte coffre" data-si="espace:verrouille,code-faux,bloque,oublie,oublie-simple,injoignable">
         <span class="rond"><span data-ico="lock"></span></span>
         <h2>Votre espace personnel est verrouillé</h2>
         <p class="discret">Saisissez votre code à 6 chiffres.</p>
@@ -191,7 +191,7 @@
           <div class="corps"><strong>Trop d'essais.</strong><p>Votre espace est bloqué jusqu'à 14 h 47 (15 minutes).</p></div>
         </div>
         <p class="petit discret" id="verif" hidden>Vérification…</p>
-        <button class="btn btn-p" type="button" data-set="espace=ouvert" data-si="espace:verrouille,code-faux,oublie,injoignable">Ouvrir mon espace</button>
+        <button class="btn btn-p" type="button" data-set="espace=ouvert" data-si="espace:verrouille,code-faux,oublie,oublie-simple,injoignable">Ouvrir mon espace</button>
         <button class="btn btn-p" type="button" disabled data-si="espace:bloque">Ouvrir mon espace</button>
         <button class="btn btn-g" type="button" data-set="espace=oublie">Code oublié ?</button>
       </div>
@@ -241,6 +241,18 @@
       <div class="boutons">
         <button class="btn btn-s" type="button" data-set="espace=verrouille">Annuler</button>
         <button class="btn btn-p" type="button" data-set="espace=a-creer">Archiver et créer un nouvel espace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre : code oublié, version de départ (tant que l'archivage n'est pas construit) -->
+  <div class="voile" data-si="onglet:personnel;espace:oublie-simple">
+    <div class="modale" role="dialog" aria-modal="true" aria-labelledby="t-oubli2">
+      <h2 id="t-oubli2">Code oublié ?</h2>
+      <p>Votre code ne peut pas être récupéré. Votre espace reste verrouillé et <strong>vos documents ne sont pas perdus</strong>.</p>
+      <p>Vous pouvez continuer à utiliser la bibliothèque partagée et l'assistant.</p>
+      <div class="boutons">
+        <button class="btn btn-p" type="button" data-set="espace=verrouille">J'ai compris</button>
       </div>
     </div>
   </div>
@@ -375,7 +387,7 @@
     controles: [
       { cle: 'onglet', libelle: 'Onglet', options: [['partages', 'Documents partagés'], ['personnel', 'Espace personnel']] },
       { cle: 'etat', libelle: 'État', si: 'onglet:partages', options: [['complet', 'Complet'], ['recherche', 'Résultats de recherche'], ['vide', 'Vide (aucun résultat)'], ['chargement', 'Chargement'], ['erreur', 'Erreur']] },
-      { cle: 'espace', libelle: 'Espace', si: 'onglet:personnel', options: [['a-creer', 'À créer'], ['verrouille', 'Verrouillé'], ['code-faux', 'Code faux'], ['injoignable', 'Vérification impossible'], ['bloque', 'Bloqué'], ['oublie', 'Code oublié'], ['ouvert', 'Ouvert'], ['ouvert-vide', 'Ouvert vide'], ['avertissement', 'Avant verrouillage'], ['archive', 'Archivé']] },
+      { cle: 'espace', libelle: 'Espace', si: 'onglet:personnel', options: [['a-creer', 'À créer'], ['verrouille', 'Verrouillé'], ['code-faux', 'Code faux'], ['injoignable', 'Vérification impossible'], ['bloque', 'Bloqué'], ['oublie-simple', 'Code oublié (sans archivage)'], ['oublie', 'Code oublié (avec archivage)'], ['ouvert', 'Ouvert'], ['ouvert-vide', 'Ouvert vide'], ['avertissement', 'Avant verrouillage'], ['archive', 'Archivé (avec archivage)']] },
       { cle: 'role', libelle: 'Rôle', si: 'onglet:partages', options: [['collab', 'Collaborateur'], ['admin', 'Administrateur']] }
     ],
     apres: s => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Écrans secondaires — NexaMind AI (maquettes basse fidélité)</title>
-<meta name="claude:search" content="Maquettes basse fidélité, en blocs gris, des écrans secondaires de NexaMind AI : connexion, inscription, page d'un document, ajout d'un document avec résumé automatique, et administration. Chaque écran est montré en version ordinateur et téléphone, avec des notes numérotées qui renvoient au document d'expérience. Aussi appelées fils de fer ou wireframes.">
+<meta name="claude:search" content="Maquettes basse fidélité, en blocs gris, des écrans secondaires de NexaMind AI : connexion, inscription, mot de passe oublié par e-mail, page d'un document, ajout d'un document avec résumé automatique, et administration. Chaque écran est montré en version ordinateur et téléphone, avec des notes numérotées qui renvoient au document d'expérience. Aussi appelées fils de fer ou wireframes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -63,10 +63,11 @@ section h2{margin:0 0 4px;font-size:24px}
 .tbl th{font-size:12px;color:var(--gris)}
 .mk{position:absolute;top:-9px;right:-9px}
 .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .etape{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
 .etape>b{width:22px;height:22px;border-radius:50%;border:1.5px solid #555B64;display:grid;place-items:center;font-size:12px}
 @media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.duo .tel{max-width:300px}}
-@media (max-width:560px){.trois{grid-template-columns:minmax(0,1fr)}.col2{grid-template-columns:minmax(0,1fr)}.haut h1{font-size:24px}}
+@media (max-width:560px){.trois,.deux{grid-template-columns:minmax(0,1fr)}.col2{grid-template-columns:minmax(0,1fr)}.haut h1{font-size:24px}}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ section h2{margin:0 0 4px;font-size:24px}
   </div>
   <ul class="notes">
     <li><span class="n">1</span>Emplacement des messages : erreur « Adresse e-mail ou mot de passe incorrect. » (sans dire lequel des deux), ou information « Vous êtes déconnecté. » après une déconnexion.</li>
-    <li><span class="n">2</span>Mène à l'écran 10 « Mot de passe oublié » : double vérification par e-mail puis par SMS. Après un changement réussi, la Connexion affiche « Mot de passe modifié ».</li>
+    <li><span class="n">2</span>Mène à l'écran 10 « Mot de passe oublié » : un lien reçu par e-mail permet de choisir un nouveau mot de passe. Après un changement réussi, la Connexion affiche « Mot de passe modifié ».</li>
   </ul>
 </section>
 
@@ -144,8 +145,7 @@ section h2{margin:0 0 4px;font-size:24px}
           <div class="rang"><span class="pil">Symbole</span><span class="t">NexaMind AI</span></div>
           <div class="t">Créer votre compte</div>
           <div class="f"><span>Prénom et nom</span><i></i></div>
-          <div class="f"><span>Adresse e-mail</span><i></i></div>
-          <div class="f"><span>Numéro de mobile <span class="n">2</span></span><i>06 12 34 56 78</i></div>
+          <div class="f"><span>Adresse e-mail <span class="n">2</span></span><i></i></div>
           <div class="f"><span>Mot de passe</span><i>●●●●●●●●</i></div>
           <span style="font-size:12px">✓ 8 caractères minimum <span class="n">1</span></span>
           <span class="bp">Créer mon compte</span>
@@ -160,7 +160,6 @@ section h2{margin:0 0 4px;font-size:24px}
           <span class="t">Créer votre compte</span>
           <div class="f"><span>Prénom et nom</span><i></i></div>
           <div class="f"><span>Adresse e-mail</span><i></i></div>
-          <div class="f"><span>Numéro de mobile</span><i></i></div>
           <div class="f"><span>Mot de passe</span><i></i></div>
           <span class="bp">Créer mon compte</span>
           <span class="lien">Se connecter</span>
@@ -170,39 +169,30 @@ section h2{margin:0 0 4px;font-size:24px}
   </div>
   <ul class="notes">
     <li><span class="n">1</span>Indication en direct pendant la saisie. Aucun choix de rôle : tout nouveau compte est collaborateur (INV-13). Pas de code personnel ici : il est créé à la première ouverture de l'espace.</li>
-    <li><span class="n">2</span>Aide sous le champ : « Sert uniquement à vérifier votre identité si vous oubliez votre mot de passe. » Le numéro n'est pas vérifié par SMS à l'inscription (hypothèse H1).</li>
+    <li><span class="n">2</span>Pas de numéro de mobile : le mot de passe oublié passe seulement par l'e-mail (décision D17). L'adresse e-mail n'est pas vérifiée à l'inscription (hypothèse H1).</li>
   </ul>
 </section>
 
 <!-- ============ 10. Mot de passe oublié ============ -->
 <section id="mot-de-passe" aria-labelledby="h-mdp">
   <h2 id="h-mdp">10. Mot de passe oublié</h2>
-  <p class="ref">EXPERIENCE.md › Écran 10 — Mot de passe oublié (double vérification : e-mail puis SMS, PRD INV-30)</p>
+  <p class="ref">EXPERIENCE.md › Écran 10 — Mot de passe oublié (lien reçu par e-mail, PRD INV-30)</p>
   <div class="duo">
     <div>
-      <p class="legende">Ordinateur — trois étapes, une par page (formulaire centré)</p>
-      <div class="trois">
+      <p class="legende">Ordinateur — deux étapes, une par page (formulaire centré)</p>
+      <div class="deux">
         <div class="wf"><div class="wc">
-          <span class="pil">Étape 1 / 3</span>
+          <span class="pil">Étape 1 / 2</span>
           <span class="t">Mot de passe oublié</span>
           <span style="font-size:12px">Saisissez l'adresse e-mail de votre compte.</span>
           <div class="f"><span>Adresse e-mail</span><i></i></div>
           <span class="bp">Recevoir le lien</span>
-          <div class="b"><span class="n mk">1</span><span style="font-size:12px">Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes.</span></div>
+          <div class="b"><span class="n mk">1</span><span style="font-size:12px">Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes. Pensez à regarder dans vos courriers indésirables.</span></div>
           <span class="lien">Retour à la connexion</span>
         </div></div>
         <div class="wf"><div class="wc">
-          <span class="pil">Étape 2 / 3</span>
-          <span class="t">Vérifiez votre identité</span>
-          <span style="font-size:12px">Nous avons envoyé un code à 6 chiffres au 06 •• •• •• 42.</span>
-          <div class="rang"><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="n">2</span></div>
-          <span class="bp">Vérifier</span>
-          <span class="lien">Renvoyer le code (dans 45 s)</span>
-          <span style="font-size:12px;color:var(--gris)">Numéro changé ? Contactez l'administrateur.</span>
-        </div></div>
-        <div class="wf"><div class="wc">
-          <span class="pil">Étape 3 / 3</span>
-          <span class="t">Nouveau mot de passe</span>
+          <span class="pil">Étape 2 / 2</span>
+          <span class="t">Nouveau mot de passe <span class="n">2</span></span>
           <div class="f"><span>Nouveau mot de passe</span><i>●●●●●●●●</i></div>
           <div class="f"><span>Confirmez le mot de passe</span><i>●●●●●●●●</i></div>
           <span style="font-size:12px">✓ 8 caractères minimum</span>
@@ -215,22 +205,20 @@ section h2{margin:0 0 4px;font-size:24px}
       <p class="legende">Téléphone — étape 2</p>
       <div class="wf tel">
         <div class="wc">
-          <span class="pil">Étape 2 / 3</span>
-          <span class="t">Vérifiez votre identité</span>
-          <span style="font-size:12px">Code envoyé au 06 •• •• •• 42.</span>
-          <div class="rang"><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span><span class="pil">□</span></div>
-          <span class="b" style="font-size:12px">Clavier : « Code de Messages : 482 913 » <span class="n mk">4</span></span>
-          <span class="bp">Vérifier</span>
-          <span class="lien">Renvoyer le code</span>
+          <span class="pil">Étape 2 / 2</span>
+          <span class="t">Nouveau mot de passe</span>
+          <div class="f"><span>Nouveau mot de passe</span><i></i></div>
+          <div class="f"><span>Confirmez le mot de passe</span><i></i></div>
+          <span style="font-size:12px">Votre code d'espace personnel ne change pas.</span>
+          <span class="bp">Enregistrer</span>
         </div>
       </div>
     </div>
   </div>
   <ul class="notes">
-    <li><span class="n">1</span>Toujours le même message, que le compte existe ou non : on ne révèle pas qui a un compte.</li>
-    <li><span class="n">2</span>Mêmes cases que le code personnel. Erreurs : « Code incorrect. Il vous reste {n} essais. », « Trop d'essais. Recommencez depuis l'e-mail. », « Vous avez demandé trop de codes. Réessayez dans {n} minutes. », « Le code n'a pas pu être envoyé. »</li>
+    <li><span class="n">1</span>Toujours le même message, que le compte existe ou non : on ne révèle pas qui a un compte. Trop de demandes : « Vous avez demandé trop de liens. Réessayez dans {n} minutes. »</li>
+    <li><span class="n">2</span>Page ouverte par le lien de l'e-mail. Lien expiré ou déjà utilisé : « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau. » + « Recevoir un nouveau lien ».</li>
     <li><span class="n">3</span>Changer de mot de passe ne rouvre pas l'espace personnel (INV-24, INV-30). Après « Enregistrer » : retour à la Connexion avec « Mot de passe modifié ».</li>
-    <li><span class="n">4</span>Le téléphone propose le code reçu par SMS ; le copier-coller marche aussi (règle WCAG d'authentification accessible). Lien expiré ou déjà utilisé : « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau. »</li>
   </ul>
 </section>
 
@@ -338,7 +326,7 @@ section h2{margin:0 0 4px;font-size:24px}
     </div>
   </div>
   <ul class="notes">
-    <li><span class="n">1</span>Erreurs affichées sous la zone : format refusé, fichier de plus de 20 Mo, PDF scanné sans texte lisible. Pendant l'envoi : barre de progression « Envoi… 45 % ».</li>
+    <li><span class="n">1</span>Un PDF est lu dans le navigateur dès qu'il est choisi : « Lecture du PDF… page 3 sur 12 ». Seul son texte propre est ensuite envoyé, avec le fichier d'origine (décision D19). Erreurs affichées sous la zone : format refusé, fichier de plus de 20 Mo, PDF scanné sans texte lisible, PDF abîmé ou protégé. Pendant l'envoi : barre de progression « Envoi… 45 % ».</li>
     <li><span class="n">2</span>« Personnel » demande le code si l'espace est verrouillé. Pour un document personnel, la catégorie « Dossiers clients » est déjà choisie. Si l'espace est bloqué, « Personnel » est inactif. En modification, la visibilité est figée (« Un document personnel ne peut jamais être partagé. ») et le contenu se change par « Remplacer le fichier » ou dans la zone de texte.</li>
     <li><span class="n">3</span>Pendant la rédaction : « Rédaction du résumé… ». En cas d'échec, on peut ajouter le document sans résumé.</li>
     <li><span class="n">4</span>Après l'ajout : page du document en « ⏳ En préparation », message flottant « Document ajouté ». Texte collé vide : « Le texte est vide. » Quitter avec des changements : fenêtre « Quitter sans enregistrer ? ».</li>

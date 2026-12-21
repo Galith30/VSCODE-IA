@@ -7,6 +7,7 @@ sources:
   - DESIGN.md
   - "Atelier UX avec le porteur de projet, 2026-12-21"
   - "Vérification BMAD de l'UX, validée par le porteur de projet le 2026-12-21"
+  - "Révision du planning, 2026-12-21 (PRD v1.7) : mot de passe oublié par e-mail seul, archivage en fin d'E01, PDF lu dans le navigateur"
 ---
 
 # NexaMind AI — Expérience utilisateur (EXPERIENCE.md)
@@ -14,7 +15,7 @@ sources:
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont les écrans.
 > **Ce qu'il fixe :** l'organisation des écrans, ce que contient chacun, comment il réagit (vide, chargement, erreur, complet) et les parcours de bout en bout. L'apparence (couleurs, police, composants) est dans [DESIGN.md](DESIGN.md). **En cas de désaccord entre ce document et une maquette, ce document gagne.**
 
-**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX puis vérification BMAD). Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
+**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
 
 ## Sommaire
 
@@ -67,7 +68,7 @@ sources:
 |---|---|---|---|---|
 | Connexion | `/connexion` | Visiteur | Se connecter | [Basse fidélité](maquettes/ecrans-secondaires.html#connexion) |
 | Inscription | `/inscription` | Visiteur | Créer un compte collaborateur | [Basse fidélité](maquettes/ecrans-secondaires.html#inscription) |
-| Mot de passe oublié | `/mot-de-passe-oublie` | Visiteur | Choisir un nouveau mot de passe après une double vérification (e-mail puis SMS) | [Basse fidélité](maquettes/ecrans-secondaires.html#mot-de-passe) |
+| Mot de passe oublié | `/mot-de-passe-oublie` | Visiteur | Choisir un nouveau mot de passe grâce au lien reçu par e-mail | [Basse fidélité](maquettes/ecrans-secondaires.html#mot-de-passe) |
 | **Tableau de bord** | `/` | Connecté | Accueil : poser une question, voir les nouveautés | [**Haute fidélité**](maquettes/tableau-de-bord.html) |
 | **Assistant** | `/assistant` et `/assistant/{id}` | Connecté | Converser avec l'IA ; historique | [**Haute fidélité**](maquettes/assistant.html) |
 | **Bibliothèque — partagés** | `/bibliotheque` | Connecté | Lister, chercher, filtrer les documents partagés | [**Haute fidélité**](maquettes/bibliotheque.html) |
@@ -86,7 +87,7 @@ Règles :
 flowchart TD
     V[Visiteur] --> C[Connexion] --> TB[Tableau de bord]
     V --> I[Inscription] --> TB
-    C --> MDP[Mot de passe oublié : e-mail puis SMS] --> C
+    C --> MDP[Mot de passe oublié : lien par e-mail] --> C
     TB --> A[Assistant]
     TB --> B[Bibliothèque - partagés]
     B --> P[Espace personnel 🔒]
@@ -195,14 +196,14 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 ### Écran 2 — Inscription
 
 - **But :** créer un compte collaborateur en moins d'1 minute [PRD CAP-1, OKR-6].
-- **Contenu :** « Prénom et nom » ; « Adresse e-mail » ; « Numéro de mobile » (aide : « Sert uniquement à vérifier votre identité si vous oubliez votre mot de passe. ») [Décision, PRD INV-30] ; « Mot de passe » (8 caractères minimum [Décision], avec indication en direct « ✓ 8 caractères ») ; bouton « Créer mon compte » ; lien « Déjà un compte ? Se connecter ». Aucun choix de rôle : tout nouveau compte est collaborateur [PRD INV-13].
+- **Contenu :** « Prénom et nom » ; « Adresse e-mail » ; « Mot de passe » (8 caractères minimum [Décision], avec indication en direct « ✓ 8 caractères ») ; bouton « Créer mon compte » ; lien « Déjà un compte ? Se connecter ». Aucun choix de rôle : tout nouveau compte est collaborateur [PRD INV-13].
 - **Le code personnel n'est pas demandé ici** : il sera créé à la première ouverture de l'espace personnel, pour ne pas ralentir le premier succès [Décision].
 
 | État | Ce qu'on voit |
 |---|---|
 | Vide | Formulaire vide, focus sur « Prénom et nom ». |
 | Chargement | « Création… » avec roue. |
-| Erreur | Sous le champ concerné : « Cette adresse e-mail a déjà un compte. Se connecter ? » ; « Saisissez un numéro de mobile valide, par exemple 06 12 34 56 78. » ; « Le mot de passe doit contenir au moins 8 caractères. » |
+| Erreur | Sous le champ concerné : « Cette adresse e-mail a déjà un compte. Se connecter ? » ; « Le mot de passe doit contenir au moins 8 caractères. » |
 | Complet | Tableau de bord, avec un encadré de bienvenue (voir écran 3, cas « nouvel utilisateur »). |
 
 ### Écran 3 — Tableau de bord
@@ -281,9 +282,10 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Bloqué** (5 erreurs) | « Trop d'essais. Votre espace est bloqué jusqu'à {heure} (15 minutes). » Cases désactivées. Le lien « Code oublié ? » reste disponible [PRD INV-8]. |
 | **Ouvert — complet** | Bandeau violet : « 🔓 Espace ouvert · Il se verrouille après 15 minutes sans activité. » + « Verrouiller maintenant ». Puis la liste de ses documents personnels (même présentation que les partagés, avec badge « 🔒 Personnel »), recherche et filtres, « + Ajouter un dossier client » [PRD INV-7]. |
 | **Ouvert — vide** | « Votre espace est prêt. Ajoutez votre premier dossier client : il ne sera visible que par vous. » + « Ajouter un dossier client ». |
-| **Code oublié** | Fenêtre : « Code oublié ? Votre espace actuel va être **archivé** (pas supprimé). Vous créerez un nouvel espace vide avec un nouveau code. Pendant 30 jours, vous pourrez rouvrir l'ancien espace en saisissant l'ancien code. Ensuite, il sera supprimé définitivement. » Boutons « Archiver et créer un nouvel espace » / « Annuler » [PRD INV-9, INV-29]. |
-| **Espace archivé ouvert** | Si l'utilisateur saisit le code d'un espace archivé, celui-ci s'ouvre [PRD INV-28], avec un bandeau ambre : « Vous consultez un espace archivé. Il sera supprimé définitivement le {date}. » |
-| Archive expirée | Le code d'un espace archivé déjà supprimé (plus de 30 jours) est traité comme un code incorrect : « Code incorrect. Il vous reste {n} essais. » [PRD INV-29]. |
+| **Code oublié** | Fenêtre : « Code oublié ? Votre espace actuel va être **archivé** (pas supprimé). Vous créerez un nouvel espace vide avec un nouveau code. Pendant 30 jours, vous pourrez rouvrir l'ancien espace en saisissant l'ancien code. Ensuite, il sera supprimé définitivement. » Boutons « Archiver et créer un nouvel espace » / « Annuler » [PRD INV-9, INV-29]. *Construit à la fin d'E01, si le temps le permet.* |
+| **Code oublié — avant l'archivage** | Tant que l'archivage n'est pas construit [Décision du 2026-12-21, PRD INV-9] : fenêtre « Code oublié ? Votre code ne peut pas être récupéré. Votre espace reste verrouillé et vos documents ne sont pas perdus. Vous pouvez continuer à utiliser la bibliothèque partagée et l'assistant. » Bouton « J'ai compris ». Rien n'est supprimé. |
+| **Espace archivé ouvert** *(avec l'archivage)* | Si l'utilisateur saisit le code d'un espace archivé, celui-ci s'ouvre [PRD INV-28], avec un bandeau ambre : « Vous consultez un espace archivé. Il sera supprimé définitivement le {date}. » |
+| Archive expirée *(avec l'archivage)* | Le code d'un espace archivé déjà supprimé (plus de 30 jours) est traité comme un code incorrect : « Code incorrect. Il vous reste {n} essais. » [PRD INV-29]. |
 
 - **Règle du verrouillage :** l'inactivité se mesure sur le serveur [PRD INV-25] ; l'avertissement 1 minute avant est décrit dans [Composants](#composants--comportements). Au verrouillage, tout document personnel affiché est masqué immédiatement et l'écran revient à « Verrouillé ».
 - **Ce qui compte comme activité [Décision] :** tout clic, toute frappe au clavier et tout défilement dans l'application. L'application le signale au serveur au plus une fois par minute. Ainsi, l'espace ne se ferme pas pendant que l'utilisateur rédige un long document.
@@ -312,6 +314,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
   3. **Résumé** — si le texte dépasse 300 mots, bouton « Générer le résumé » puis encadré « Résumé proposé en 3 points » modifiable, avec « Valider le résumé » ou « Régénérer ». Moins de 300 mots : étape masquée [PRD CAP-5].
   4. **Classement** — « Catégorie » (obligatoire, liste gérée par l'administrateur ; pour un document personnel, la catégorie **« Dossiers clients »** est déjà choisie [Décision]) ; « Mots-clés » (on tape puis Entrée, chaque mot devient une étiquette supprimable ; 5 max. [Décision]).
   5. Bouton principal « Ajouter le document » (« Enregistrer les modifications » en modification) ; « Annuler ».
+- **Lecture d'un PDF [Décision du 2026-12-21, PRD OQ-3] :** dès que le fichier est choisi, son texte est extrait **dans le navigateur**, avant tout envoi. Seul ce texte propre part vers le serveur, avec le fichier d'origine (gardé pour la consultation). Un PDF sans texte lisible est donc signalé tout de suite, sans attendre l'envoi.
 - **Après l'ajout :** page du document en « En préparation », message flottant « Document ajouté ».
 - **Modification :** mêmes champs pré-remplis. **La visibilité ne peut pas être changée** après l'ajout : texte « Un document personnel ne peut jamais être partagé. » [PRD INV-4 ; Décision pour le sens partagé → personnel]. Le contenu se change par « Remplacer le fichier » (fichier) ou en modifiant la zone de texte (texte collé) [Décision]. Si le contenu change et dépasse 300 mots, un nouveau résumé est proposé à valider [PRD CAP-5]. Enregistrer relance la préparation [PRD CAP-6, INV-26].
 - **Brouillon protégé [Décision] :** si l'espace personnel se verrouille pendant la rédaction d'un document personnel, le formulaire est conservé ; après la saisie du code, l'utilisateur reprend où il en était.
@@ -320,9 +323,10 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | État | Ce qu'on voit |
 |---|---|
 | Vide | Formulaire vide, « Importer un fichier » sélectionné. |
+| Chargement (lecture du PDF) | Sous le fichier : « Lecture du PDF… page {n} sur {total} » ; « Ajouter le document » désactivé. |
 | Chargement (envoi du fichier) | Barre de progression « Envoi… 45 % » ; « Ajouter le document » désactivé. |
 | Chargement (résumé) | « Rédaction du résumé… » dans l'encadré (squelette de 3 lignes). |
-| Erreurs | Format refusé : « Ce format n'est pas accepté. Choisissez un fichier PDF, TXT ou Markdown. » · Trop lourd : « Ce fichier dépasse 20 Mo. » · PDF scanné : « Ce PDF ne contient pas de texte lisible (c'est sans doute une image scannée). Ajoutez un PDF texte ou collez le texte. » [PRD OQ-3] · Texte collé vide : « Le texte est vide. Collez le contenu à ajouter. » · Champs manquants : « Choisissez une catégorie. » · Espace bloqué (5 erreurs) : l'option « Personnel » est inactive, avec « Votre espace est bloqué jusqu'à {heure}. » · Résumé impossible : « Le résumé n'a pas pu être généré. Vous pouvez ajouter le document sans résumé ou réessayer. » |
+| Erreurs | Format refusé : « Ce format n'est pas accepté. Choisissez un fichier PDF, TXT ou Markdown. » · Trop lourd : « Ce fichier dépasse 20 Mo. » · PDF scanné : « Ce PDF ne contient pas de texte lisible (c'est sans doute une image scannée). Ajoutez un PDF texte ou collez le texte. » [PRD OQ-3] · PDF illisible (abîmé ou protégé par un mot de passe) : « Ce PDF n'a pas pu être lu. Vérifiez qu'il s'ouvre sur votre ordinateur, ou collez le texte. » · Texte collé vide : « Le texte est vide. Collez le contenu à ajouter. » · Champs manquants : « Choisissez une catégorie. » · Espace bloqué (5 erreurs) : l'option « Personnel » est inactive, avec « Votre espace est bloqué jusqu'à {heure}. » · Résumé impossible : « Le résumé n'a pas pu être généré. Vous pouvez ajouter le document sans résumé ou réessayer. » |
 | Complet | Document ajouté, redirection vers sa page. |
 
 **Supprimer un document** (depuis la liste, la page du document ou l'administration) : fenêtre « Supprimer « {titre} » ? Il disparaîtra de la bibliothèque et ne sera plus utilisé par l'assistant. Cette action est définitive. » → « Supprimer » (rouge) / « Annuler ». Puis message « Document supprimé » [PRD INV-26].
@@ -344,23 +348,19 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 ### Écran 10 — Mot de passe oublié
 
-- **But :** choisir un nouveau mot de passe, seulement après une **double vérification** : le lien reçu par e-mail, puis le code reçu par SMS [Décision du 2026-12-21, PRD INV-30]. Maquette : [basse fidélité](maquettes/ecrans-secondaires.html#mot-de-passe).
-- **Trois étapes, une par page :**
-  1. **Votre adresse e-mail** — champ « Adresse e-mail » ; bouton « Recevoir le lien ». Ensuite, toujours le même message, que le compte existe ou non (pour ne pas révéler qui a un compte) : « Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes. »
-  2. **Vérifiez votre identité** (page ouverte par le lien de l'e-mail) — « Nous avons envoyé un code à 6 chiffres au 06 •• •• •• 42. » ; 6 cases (même composant que le code personnel ; remplissage automatique du code SMS et copier-coller acceptés) ; bouton « Vérifier » ; lien « Renvoyer le code », actif après 60 secondes ; aide « Numéro changé ? Contactez l'administrateur. »
-  3. **Nouveau mot de passe** — « Nouveau mot de passe » et « Confirmez le mot de passe » (8 caractères minimum) ; bouton « Enregistrer ». Puis retour à la Connexion avec « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. »
-- **Important :** changer de mot de passe **ne rouvre pas l'espace personnel**. Son code à 6 chiffres reste non récupérable ; s'il est oublié aussi, c'est le parcours « Code oublié » [PRD INV-24, INV-30]. Texte affiché à l'étape 3 : « Votre code d'espace personnel ne change pas. »
-- **Valeurs de sécurité [Hypothèse] :** lien e-mail valable 30 minutes et utilisable une seule fois ; code SMS valable 10 minutes ; 5 essais ; 3 SMS maximum par heure ; les autres sessions ouvertes sont déconnectées après le changement.
+- **But :** choisir un nouveau mot de passe grâce au **lien reçu par e-mail** [Décision du 2026-12-21, PRD INV-30]. Maquette : [basse fidélité](maquettes/ecrans-secondaires.html#mot-de-passe).
+- **Deux étapes, une par page :**
+  1. **Votre adresse e-mail** — champ « Adresse e-mail » ; bouton « Recevoir le lien ». Ensuite, toujours le même message, que le compte existe ou non (pour ne pas révéler qui a un compte) : « Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes. Pensez à regarder dans vos courriers indésirables. »
+  2. **Nouveau mot de passe** (page ouverte par le lien de l'e-mail) — « Nouveau mot de passe » et « Confirmez le mot de passe » (8 caractères minimum) ; bouton « Enregistrer ». Puis retour à la Connexion avec « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. »
+- **Important :** changer de mot de passe **ne rouvre pas l'espace personnel**. Son code à 6 chiffres reste non récupérable ; s'il est oublié aussi, c'est le cas « Code oublié » de l'[écran 6](#écran-6--bibliothèque--mon-espace-personnel) [PRD INV-24, INV-30]. Texte affiché à l'étape 2 : « Votre code d'espace personnel ne change pas. »
+- **Valeurs de sécurité [Hypothèse] :** lien valable 30 minutes et utilisable une seule fois ; 3 demandes de lien maximum par heure ; les autres sessions ouvertes sont déconnectées après le changement.
 
 | État | Ce qu'on voit |
 |---|---|
 | Vide | Étape 1, focus dans le champ e-mail. |
-| Chargement | Bouton « Envoi… » (étapes 1 et 2) ou « Enregistrement… » (étape 3), avec une roue. |
+| Chargement | Bouton « Envoi… » (étape 1) ou « Enregistrement… » (étape 2), avec une roue. |
 | Lien expiré ou déjà utilisé | « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau. » + « Recevoir un nouveau lien ». |
-| Code faux | Cases en rouge : « Code incorrect. Il vous reste {n} essais. » |
-| Trop d'essais | « Trop d'essais. Recommencez depuis l'e-mail. » + « Recevoir un nouveau lien ». |
-| Trop de SMS | « Vous avez demandé trop de codes. Réessayez dans {n} minutes. » |
-| SMS non envoyé (panne) | « Le code n'a pas pu être envoyé. Réessayez dans quelques minutes. » + « Réessayer ». |
+| Trop de demandes | « Vous avez demandé trop de liens. Réessayez dans {n} minutes. » |
 | Mots de passe différents | Sous le champ de confirmation : « Les deux mots de passe ne sont pas identiques. » |
 | Complet | Retour à la Connexion avec le message de succès. |
 
@@ -469,6 +469,8 @@ Les personnages viennent du PRD.
 4. Deux jours plus tard, le code lui revient ; elle le saisit dans l'écran de déverrouillage.
 5. **Moment clé :** l'ancien espace s'ouvre avec le bandeau « Espace archivé, supprimé le {date} » ; ses dossiers sont intacts [PRD INV-9, INV-28, INV-29].
 
+Ce parcours suppose l'archivage, construit à la fin d'E01 si le temps le permet. Avant cela, « Code oublié ? » explique que le code ne peut pas être récupéré ; l'espace reste verrouillé et rien n'est supprimé [Décision du 2026-12-21].
+
 ### Parcours 6 — Sophie, administratrice, entretient la plateforme (UJ-5)
 
 1. Sophie se connecte ; le menu affiche « Administration ».
@@ -491,12 +493,11 @@ Les personnages viennent du PRD.
 
 1. Sur la **Connexion**, Léa clique « Mot de passe oublié ? ».
 2. Elle saisit son adresse e-mail → « Recevoir le lien ». Message : « Si un compte existe avec cette adresse, vous allez recevoir un e-mail. »
-3. Elle ouvre l'e-mail et clique le lien → page « Vérifiez votre identité » ; un SMS arrive sur son téléphone.
-4. Elle saisit le code à 6 chiffres (son téléphone le propose tout seul) → « Vérifier ».
-5. Elle choisit un nouveau mot de passe et le confirme → « Enregistrer ».
-6. **Moment clé :** de retour sur la Connexion, « Mot de passe modifié » ; elle se connecte en moins de 3 minutes, sans l'aide de personne. Son espace personnel reste verrouillé : elle l'ouvre avec son code habituel.
+3. Elle ouvre l'e-mail et clique le lien → page « Nouveau mot de passe ».
+4. Elle choisit un nouveau mot de passe et le confirme → « Enregistrer ».
+5. **Moment clé :** de retour sur la Connexion, « Mot de passe modifié » ; elle se connecte en moins de 3 minutes, sans l'aide de personne. Son espace personnel reste verrouillé : elle l'ouvre avec son code habituel.
 
-Échec : SMS non reçu → « Renvoyer le code » après 60 secondes ; numéro changé → elle contacte l'administratrice ; lien expiré → « Recevoir un nouveau lien ».
+Échec : e-mail non reçu → elle regarde dans ses courriers indésirables, puis « Recevoir un nouveau lien » ; lien expiré → « Recevoir un nouveau lien ».
 
 ## Maquettes
 
@@ -507,11 +508,11 @@ Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [ma
 | [Tableau de bord](maquettes/tableau-de-bord.html) | Haute | États complet / vide (nouvel utilisateur) / chargement / erreur ; collaborateur ou administrateur ; ordinateur ou téléphone ; menu ☰ |
 | [Assistant](maquettes/assistant.html) | Haute | Complet (avec source 🔒 Personnel) / vide / chargement / réponse interrompue / « je ne trouve pas » / erreur ; espace ouvert ou verrouillé ; ordinateur ou téléphone |
 | [Bibliothèque et espace personnel](maquettes/bibliotheque.html) | Haute | Onglets partagés / personnel ; états de la liste ; états de l'espace (à créer, verrouillé, code faux, bloqué, ouvert, vide) ; avertissement de verrouillage ; ordinateur ou téléphone |
-| [Écrans secondaires](maquettes/ecrans-secondaires.html) | Basse | Connexion, inscription, mot de passe oublié (3 étapes), document, ajout d'un document, administration |
+| [Écrans secondaires](maquettes/ecrans-secondaires.html) | Basse | Connexion, inscription, mot de passe oublié (2 étapes), document, ajout d'un document, administration |
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7).
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -531,11 +532,13 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D14 | Activité = clic, frappe ou défilement, signalés au serveur au plus une fois par minute | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D15 | Recherche séparée par onglet ; seul l'assistant mélange partagé et personnel | [Composants](#composants--comportements) |
 | D16 | Téléphone : tout est possible, l'usage principal reste l'ordinateur | [Responsive](#responsive) |
-| D17 | Mot de passe oublié : double vérification, lien par e-mail puis code par SMS ; numéro de mobile demandé à l'inscription (PRD v1.6, INV-30) | [Mot de passe oublié](#écran-10--mot-de-passe-oublié), [Inscription](#écran-2--inscription) |
+| D17 | Mot de passe oublié : lien par e-mail seul, sans numéro de mobile (PRD v1.7, INV-30). Remplace la double vérification e-mail + SMS de la v1.6 | [Mot de passe oublié](#écran-10--mot-de-passe-oublié), [Inscription](#écran-2--inscription) |
+| D18 | Code oublié : tant que l'archivage n'est pas construit (fin d'E01, si le temps le permet), un message explique que le code ne peut pas être récupéré ; rien n'est supprimé (PRD v1.7, INV-9) | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel), [Parcours 5](#parcours-5--léa-a-oublié-son-code) |
+| D19 | PDF : texte extrait dans le navigateur avant l'envoi ; un PDF sans texte est signalé tout de suite (PRD v1.7, OQ-3) | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
 
 ## Vérification BMAD
 
-Contrôle du 2026-12-21 : chaque fonctionnalité du PRD a un écran et au moins un parcours.
+Contrôle du 2026-12-21, refait après la révision du planning (PRD v1.7) : chaque fonctionnalité du PRD a un écran et au moins un parcours.
 
 | Fonctionnalité | Écran(s) | Parcours |
 |---|---|---|
@@ -558,8 +561,8 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 
 | # | Hypothèse | Pourquoi | À confirmer |
 |---|---|---|---|
-| H1 | Le numéro de mobile **n'est pas vérifié par SMS à l'inscription**, pour garder une inscription rapide (OKR-6). Conséquence : une erreur de frappe empêchera plus tard la réinitialisation, et il faudra passer par l'administrateur. | Premier succès en moins de 3 minutes | Avant E01 |
-| H2 | Valeurs de sécurité du mot de passe oublié : lien de 30 min à usage unique, code SMS de 10 min, 5 essais, 3 SMS par heure, déconnexion des autres sessions. | Usages courants | Document d'architecture |
+| H1 | L'adresse e-mail **n'est pas vérifiée à l'inscription**, pour garder une inscription rapide (OKR-6). Conséquence : une erreur de frappe empêchera plus tard la réinitialisation du mot de passe, et il faudra passer par l'administrateur. | Premier succès en moins de 3 minutes | Avant E01 |
+| H2 | Valeurs de sécurité du mot de passe oublié : lien de 30 min à usage unique, 3 demandes de lien par heure, déconnexion des autres sessions. | Usages courants | Document d'architecture |
 
 ## Questions ouvertes
 
@@ -567,4 +570,4 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 |---|---|---|---|
 | **Espace archivé** : peut-on déplacer un document de l'espace archivé vers le nouvel espace ? | Non dans le MVP : consultation seule | Porteur de projet | Avant E02 |
 | **Arrêter une réponse** en cours d'écriture : utile pour le MVP ? | Oui, bouton « Arrêter » (simple à faire) | Document d'architecture | Avant E04 |
-| **Service d'envoi des SMS** (PRD OQ-5) : lequel, à quel coût ? | Envoi d'e-mails de Supabase Auth + un service SMS compatible avec une offre d'essai | Document d'architecture | Avant E01 |
+| **Service d'envoi des e-mails** (PRD OQ-5) : l'offre gratuite de Supabase Auth suffit-elle ? | Oui pour le MVP (peu d'utilisateurs) ; sinon, un service d'e-mails externe | Document d'architecture | Avant E01 |
