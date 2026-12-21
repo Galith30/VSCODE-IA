@@ -51,6 +51,7 @@ a{color:var(--primary)}
 .scene{padding:16px 16px 48px}
 .ecran{container:app/inline-size;position:relative;margin:0 auto;max-width:1280px;background:var(--bg);border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(15,23,42,.25);min-height:780px}
 .ecran[data-vue=tel]{max-width:390px;border:10px solid #1B1F24;border-radius:40px;min-height:800px}
+.ecran[data-vue=tel320]{max-width:340px;border:10px solid #1B1F24;border-radius:32px;min-height:800px}
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:780px}
 
 /* ---------- Barre latérale ---------- */

@@ -26,6 +26,7 @@
 </head>
 <body>
 <div id="outil"></div>
+<p class="note-demo"><b>Maquette interactive (INV-8) :</b> le code de démonstration est <b>482913</b>. Tapez ou collez un autre code : chaque erreur retire un essai, et la 5ᵉ bloque l'ouverture pendant 15 minutes. Pour créer un espace, saisissez deux fois le même code et cochez la case.</p>
 <div class="scene"><div class="ecran"><div class="app">
   <aside id="side"></aside>
   <div class="main">
@@ -38,21 +39,22 @@
       </nav>
 
       <!-- À créer : premier accès -->
-      <form class="carte creer" data-si="espace:a-creer" aria-labelledby="t-creer">
+      <form class="carte creer" data-si="espace:a-creer,a-creer-erreur" aria-labelledby="t-creer">
         <div class="ent"><span class="rond"><span data-ico="lock"></span></span>
           <div><h2 id="t-creer">Créez votre code personnel</h2><p class="petit discret">Ce code à 6 chiffres protège vos dossiers clients.</p></div></div>
         <p class="rappel"><span data-ico="info"></span><span>Il est <b>unique, non modifiable et non récupérable</b>. Évitez votre date de naissance ou 123456.</span></p>
         <div class="champ"><span class="lbl" id="l-c1">Votre code</span><div class="code6" role="group" aria-labelledby="l-c1" id="c1"></div></div>
-        <div class="champ"><span class="lbl" id="l-c2">Confirmez votre code</span><div class="code6" role="group" aria-labelledby="l-c2" id="c2"></div></div>
-        <label class="coche"><input type="checkbox">J'ai compris que ce code ne pourra être ni changé ni récupéré.</label>
+        <div class="champ"><span class="lbl" id="l-c2">Confirmez votre code</span><div class="code6" role="group" aria-labelledby="l-c2" aria-describedby="err-c2" id="c2"></div>
+          <p class="msg-err" id="err-c2" role="alert" data-si="espace:a-creer-erreur"><span data-ico="alert"></span>Les deux codes ne sont pas identiques.</p></div>
+        <label class="coche"><input type="checkbox" id="compris">J'ai compris que ce code ne pourra être ni changé ni récupéré.</label>
         <div style="display:grid;gap:6px">
-          <button class="btn btn-p" type="button" disabled>Créer mon espace</button>
+          <button class="btn btn-p" type="button" id="creer" disabled>Créer mon espace</button>
           <p class="raison" id="raison">Saisissez et confirmez votre code, puis cochez la case.</p>
         </div>
       </form>
 
       <!-- Espace fermé : le contenu reste masqué derrière la fenêtre -->
-      <div class="cache" data-si="espace:verrouille,code-faux,injoignable,bloque,oublie-simple,oublie" aria-hidden="true">
+      <div class="cache" data-si="espace:verrouille,verification,code-faux,injoignable,bloque,oublie-simple,oublie" aria-hidden="true">
         <div class="ombre"></div><div class="ombre"></div><div class="ombre"></div>
       </div>
 
@@ -80,20 +82,22 @@
   </div>
 
   <!-- Fenêtre du code à 6 chiffres -->
-  <div class="voile centre" data-si="espace:verrouille,code-faux,injoignable,bloque">
+  <div class="voile centre" data-si="espace:verrouille,verification,code-faux,injoignable,bloque">
     <form class="modale pin" role="dialog" aria-modal="true" aria-labelledby="t-pin" aria-describedby="d-pin">
       <div class="ent"><span class="rond"><span data-ico="lock"></span></span>
         <div style="flex:1"><h2 id="t-pin">Votre espace personnel est verrouillé</h2><p class="petit discret" id="d-pin">Saisissez votre code à 6 chiffres pour l'ouvrir.</p></div>
         <a class="btn-ico" data-lien="bibliotheque.html" href="bibliotheque.html" aria-label="Fermer et revenir aux documents partagés"><span data-ico="x"></span></a></div>
       <div class="code6" role="group" aria-label="Code à 6 chiffres" id="code"></div>
-      <p class="msg-err" role="alert" data-si="espace:code-faux"><span data-ico="alert"></span>Code incorrect. Il vous reste 2 essais.</p>
+      <p class="msg-err" role="alert" data-si="espace:code-faux"><span data-ico="alert"></span><span id="msg-faux">Code incorrect. Il vous reste 2 essais.</span></p>
+      <p class="petit discret" role="status" data-si="espace:verification">Vérification…</p>
       <div class="alerte a-err" role="alert" data-si="espace:injoignable"><span data-ico="alert"></span>
         <div><strong>Impossible de vérifier votre code. Réessayez.</strong><p>Cet échec ne compte pas comme un essai raté.</p></div></div>
       <div class="rebours" role="timer" aria-live="off" data-si="espace:bloque">
         <span class="petit">Trop d'essais. Réessayez dans</span><b id="rebours">14:59</b><span class="petit">Votre espace est bloqué jusqu'à 15 h 47.</span>
       </div>
       <p class="rappel"><span data-ico="info"></span>Code unique, non modifiable et non récupérable.</p>
-      <button class="btn btn-p" type="button" data-set="espace=ouvert" data-si="espace:verrouille,code-faux"><span data-ico="unlock"></span>Ouvrir mon espace</button>
+      <button class="btn btn-p" type="button" id="ouvrir" data-si="espace:verrouille,code-faux"><span data-ico="unlock"></span>Ouvrir mon espace</button>
+      <button class="btn btn-p" type="button" disabled data-si="espace:verification">Vérification…</button>
       <button class="btn btn-p" type="button" data-set="espace=ouvert" data-si="espace:injoignable"><span data-ico="retry"></span>Réessayer</button>
       <button class="btn btn-p" type="button" disabled data-si="espace:bloque">Ouvrir mon espace</button>
       <button class="btn btn-g" style="justify-self:center" type="button" data-set="espace=oublie-simple">Code oublié ?</button>
@@ -141,22 +145,55 @@
     ['Notes — appel cabinet Lefèvre', '19 déc.', 'ok']
   ];
   const st = { ok: '<span class="etat-doc ok">Prêt</span>', prep: '<span class="etat-doc prep">En préparation</span>' };
-  const cases = (n, opt = '') => Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Chiffre ${i + 1} sur 6"${opt}>`).join('');
-  let minuterie;
+  /* INV-8 : 5 essais au maximum, puis blocage 15 minutes (minuté par le serveur dans l'application réelle) */
+  const CODE_DEMO = '482913', ESSAIS = 5;
+  let essais = ESSAIS, minuterie;
+  const cases = opt => Array.from({ length: 6 }, (_, i) => `<input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Chiffre ${i + 1} sur 6"${opt}>`).join('');
+  const lire = g => [...g.querySelectorAll('input')].map(i => i.value).join('');
+  const verifier = () => {
+    const code = lire(document.getElementById('code'));
+    if (code.length < 6) { document.querySelector('#code input:not([value]), #code input')?.focus(); return; }
+    window.majMaquette('espace', 'verification');
+    setTimeout(() => {
+      if (code === CODE_DEMO) { essais = ESSAIS; window.majMaquette('espace', 'ouvert'); return; }
+      essais -= 1;
+      if (essais <= 0) { essais = ESSAIS; window.majMaquette('espace', 'bloque'); return; }
+      window.majMaquette('espace', 'code-faux');
+    }, 600);
+  };
+  const verifierCreation = () => {
+    const a = lire(document.getElementById('c1')), b = lire(document.getElementById('c2'));
+    const ok = a.length === 6 && b.length === 6 && document.getElementById('compris').checked;
+    const r = document.getElementById('raison');
+    document.getElementById('creer').disabled = !ok;
+    r.textContent = ok ? '' : a.length < 6 || b.length < 6 ? 'Saisissez et confirmez votre code, puis cochez la case.' : 'Cochez la case pour continuer.';
+  };
   window.MAQUETTE = {
     page: 'espace',
     titre: 'Espace personnel',
     etat: { espace: 'verrouille' },
     controles: [
-      { cle: 'espace', libelle: 'État de l’espace', options: [['a-creer', 'À créer'], ['verrouille', 'Verrouillé'], ['code-faux', 'Code faux'], ['injoignable', 'Vérification impossible'], ['bloque', 'Bloqué (5 erreurs)'], ['oublie-simple', 'Code oublié (avant archivage)'], ['oublie', 'Code oublié (avec archivage)'], ['ouvert', 'Ouvert'], ['ouvert-vide', 'Ouvert vide'], ['avertissement', 'Avant verrouillage'], ['archive', 'Espace archivé']] }
+      { cle: 'espace', libelle: 'État de l’espace', options: [['a-creer', 'À créer'], ['a-creer-erreur', 'À créer : codes différents'], ['verrouille', 'Verrouillé'], ['verification', 'Vérification'], ['code-faux', 'Code faux'], ['injoignable', 'Vérification impossible'], ['bloque', 'Bloqué (5 erreurs)'], ['oublie-simple', 'Code oublié (avant archivage)'], ['oublie', 'Code oublié (avec archivage)'], ['ouvert', 'Ouvert'], ['ouvert-vide', 'Ouvert vide'], ['avertissement', 'Avant verrouillage'], ['archive', 'Espace archivé']] }
     ],
     apres: e => {
-      const faux = e.espace === 'code-faux', bloque = e.espace === 'bloque', inj = e.espace === 'injoignable';
+      const faux = e.espace === 'code-faux', bloque = e.espace === 'bloque', inj = e.espace === 'injoignable', verif = e.espace === 'verification';
+      /* Choisi depuis l'outil, « Code faux » montre l'exemple du PRD : 2 essais restants */
+      if (faux && essais === ESSAIS) essais = 2;
+      document.getElementById('msg-faux').textContent = `Code incorrect. Il vous reste ${essais} essai${essais > 1 ? 's' : ''}.`;
       const c = document.getElementById('code');
+      const avant = lire(c);
       c.className = 'code6' + (faux ? ' faux' : '');
-      c.innerHTML = cases(6, (bloque || inj ? ' disabled' : '') + (faux ? ' aria-invalid="true"' : '') + (inj ? ' value="•"' : ''));
-      document.getElementById('c1').innerHTML = cases(6);
-      document.getElementById('c2').innerHTML = cases(6);
+      c.innerHTML = cases((bloque || inj || verif ? ' disabled' : '') + (faux ? ' aria-invalid="true"' : ''));
+      if (inj || verif) c.querySelectorAll('input').forEach((x, i) => { x.value = avant[i] || '•'; });
+      if (faux) setTimeout(() => c.querySelector('input')?.focus(), 0);
+      const c2err = e.espace === 'a-creer-erreur';
+      if (!document.getElementById('c1').children.length || !e.espace.startsWith('a-creer')) {
+        document.getElementById('c1').innerHTML = cases('');
+        document.getElementById('c2').innerHTML = cases('');
+      }
+      document.getElementById('c2').className = 'code6' + (c2err ? ' faux' : '');
+      if (c2err) document.getElementById('c2').querySelectorAll('input').forEach(x => x.setAttribute('aria-invalid', 'true'));
+      verifierCreation();
       document.getElementById('docs').innerHTML = docs.map(d => `<li class="carte dl perso">
         <div class="h"><a href="ecrans-secondaires.html#document">${d[0]}</a>${st[d[2]]}</div>
         <div class="m"><span class="badge b-perso" data-ico="lock">Personnel</span><span class="badge">Dossiers clients</span><span class="petit discret">Léa Moreau · ${d[1]}</span></div>
@@ -164,16 +201,16 @@
       </li>`).join('');
       clearInterval(minuterie);
       if (bloque) {
-        let s = 899;
+        let t = 899;
         const b = document.getElementById('rebours');
-        const aff = () => { b.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
-        aff(); minuterie = setInterval(() => { s = Math.max(0, s - 1); aff(); }, 1000);
+        const aff = () => { b.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+        aff(); minuterie = setInterval(() => { t = Math.max(0, t - 1); aff(); }, 1000);
       }
       if (e.espace === 'avertissement') {
-        let s = 60;
+        let t = 60;
         const b = document.getElementById('av-s');
-        b.textContent = s;
-        minuterie = setInterval(() => { s = Math.max(0, s - 1); b.textContent = s; }, 1000);
+        b.textContent = t;
+        minuterie = setInterval(() => { t = Math.max(0, t - 1); b.textContent = t; }, 1000);
       }
     },
     echap: (e, maj) => {
@@ -181,9 +218,39 @@
       else if (e.espace === 'avertissement') { e.espace = 'ouvert'; maj(); }
     }
   };
+  /* Cases du code : chiffres seulement, passage automatique, retour arrière, collage des 6 chiffres */
   document.addEventListener('input', ev => {
     const i = ev.target.closest('.code6 input');
-    if (i && i.value && i.nextElementSibling) i.nextElementSibling.focus();
+    if (!i) return;
+    i.value = i.value.replace(/\D/g, '').slice(-1);
+    if (i.value && i.nextElementSibling) i.nextElementSibling.focus();
+    const g = i.parentElement;
+    if (g.id === 'code' && lire(g).length === 6) verifier();
+    else if (g.id === 'c1' || g.id === 'c2') verifierCreation();
+  });
+  document.addEventListener('keydown', ev => {
+    const i = ev.target.closest('.code6 input');
+    if (i && ev.key === 'Backspace' && !i.value && i.previousElementSibling) i.previousElementSibling.focus();
+  });
+  document.addEventListener('paste', ev => {
+    const i = ev.target.closest('.code6 input');
+    if (!i) return;
+    const v = (ev.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+    if (v.length < 2) return;
+    ev.preventDefault();
+    const champs = [...i.parentElement.querySelectorAll('input')];
+    champs.forEach((x, k) => { x.value = v[k] || ''; });
+    champs[Math.min(v.length, 5)].focus();
+    if (i.parentElement.id === 'code' && v.length === 6) verifier();
+    else verifierCreation();
+  });
+  document.addEventListener('change', ev => { if (ev.target.id === 'compris') verifierCreation(); });
+  document.addEventListener('click', ev => {
+    if (ev.target.closest('#ouvrir')) verifier();
+    if (ev.target.closest('#creer')) {
+      const a = lire(document.getElementById('c1')), b = lire(document.getElementById('c2'));
+      window.majMaquette('espace', a === b ? 'ouvert-vide' : 'a-creer-erreur');
+    }
   });
 }
 </script>

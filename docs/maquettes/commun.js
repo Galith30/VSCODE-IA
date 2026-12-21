@@ -50,7 +50,7 @@
 
   const M = window.MAQUETTE;
   const etat = Object.assign({ vue: 'ordi', role: 'collab', espace: 'verrouille' }, M.etat);
-  const controles = [...M.controles, { cle: 'vue', libelle: 'Écran', options: [['ordi', 'Ordinateur'], ['tel', 'Téléphone']] }];
+  const controles = [...M.controles, { cle: 'vue', libelle: 'Écran', options: [['ordi', 'Ordinateur'], ['tel', 'Téléphone'], ['tel320', 'Petit téléphone (320 px)']] }];
   /* L'adresse peut fixer l'état de départ, si la valeur existe dans l'outil */
   new URLSearchParams(location.search).forEach((v, k) => {
     const c = controles.find(x => x.cle === k);

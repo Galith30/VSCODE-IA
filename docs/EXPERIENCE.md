@@ -17,12 +17,13 @@ sources:
 > **Ce qu'il fixe :** l'organisation des écrans, ce que contient chacun, comment il réagit (vide, chargement, erreur, complet) et les parcours de bout en bout. L'apparence (couleurs, police, composants) est dans [DESIGN.md](DESIGN.md). **En cas de désaccord entre ce document et une maquette, ce document gagne.**
 > **Version :** fusion du 2026-12-21. La mise en page (barre latérale à gauche) et l'apparence viennent de la version B ; le contenu des écrans, les états et l'accessibilité viennent de la version A. Les deux versions d'origine restent dans l'historique Git (commit « Ajoute la version B de l'UX, pour comparaison »).
 
-**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Les sept [touches signature](#touches-signature) (S1 à S7) sont des **propositions** à valider. Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
+**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Les sept [touches signature](#touches-signature) (S1 à S7) sont retenues (D26). Les [contraintes impératives](#contraintes-impératives) sont à vérifier dans le code produit. Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
 
 ## Sommaire
 
 - [Mots utiles](#mots-utiles)
 - [Fondations](#fondations)
+- [Contraintes impératives](#contraintes-impératives) — quatre règles à vérifier dans le code produit
 - [Architecture de l'information](#architecture-de-linformation) — la liste des écrans et leur adresse
 - [Navigation](#navigation) — le menu
 - [Ton et rédaction](#ton-et-rédaction) — comment l'application parle
@@ -66,6 +67,17 @@ sources:
 - **Deux rôles** [PRD] : collaborateur et administrateur. L'interface d'un collaborateur ne montre **jamais** ce qu'il n'a pas le droit de faire (pas de bouton grisé) [PRD CAP-4].
 - **Deux mondes de documents** [PRD] : les **documents partagés** (tout le monde les lit) et l'**espace personnel** (l'auteur seul, derrière un code à 6 chiffres). L'ambre et le cadenas 🔒 signalent toujours le personnel ; le bleu et le globe 🌐, le partagé.
 - **Le serveur décide, l'écran affiche** [PRD INV-21, INV-25] : l'interface masque ce qui est interdit pour le confort, mais la protection réelle est faite par la base de données et le serveur. Un écran ne doit jamais être la seule barrière.
+
+## Contraintes impératives
+
+Exigées par le porteur de projet le 2026-12-21. Elles s'appliquent **à tout le code produit** (maquettes aujourd'hui, application ensuite) : un écran qui ne les respecte pas n'est pas terminé. Chaque lot de développement les vérifie avant d'être accepté.
+
+| # | Contrainte | Où | Comment la vérifier |
+|---|---|---|---|
+| C1 | **Code couleur de confidentialité** [PRD INV-20] : bleu + icône globe 🌐 + mot « Partagé » pour les documents partagés ; ambre + icône cadenas 🔒 + mot « Personnel » pour l'espace personnel et pour chaque source personnelle citée par l'assistant. La couleur n'est jamais seule. | Listes de documents, volet de lecture, page document, pilules de source, historique, bandeau de portée, formulaire d'ajout | Afficher une réponse qui cite une source personnelle : la pilule porte « 🔒 Personnel ». Passer l'écran en noir et blanc : partagé et personnel restent distincts grâce à l'icône et au mot. |
+| C2 | **Tous les états de chaque écran** : vide, chargement, erreur et complet, tels que décrits dans [Écrans](#écrans) et [États communs](#états-communs). **Fenêtre du code à 6 chiffres** : 5 essais au maximum puis blocage de 15 minutes [PRD INV-8], message « Il vous reste {n} essais », et rappel « Code unique, non modifiable et non récupérable » dans la fenêtre comme à la création [PRD INV-24]. | Tous les écrans ; [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) | Pour chaque écran, provoquer les 4 états (base vide, réseau ralenti, serveur coupé, données normales). Saisir 5 codes faux : l'ouverture est bloquée 15 minutes, compte à rebours visible ; le blocage tient même après un rechargement de la page (il est compté par le serveur, INV-25). |
+| C3 | **Boutons Modifier et Supprimer masqués** sur un document partagé si la personne connectée n'est **ni son auteur, ni administrateur** [PRD INV-10, INV-11]. Masqués veut dire absents de la page (pas grisés, pas cachés au survol). Le serveur et la base refusent aussi l'action (INV-21). | Bibliothèque, volet et page du document, tableau de bord | Se connecter en collaborateur : les boutons n'apparaissent que sur ses propres documents. Appeler directement l'adresse de modification d'un document d'un collègue : refus. Se connecter en administrateur : les boutons sont sur tous les documents partagés. |
+| C4 | **Lisible sur ordinateur et sur téléphone** : barre latérale à gauche sur ordinateur, ☰ à droite sous 1024 px, une colonne sous 768 px, **aucun défilement horizontal à 320 px**, zoom à 200 % sans perte, cibles de 44 × 44 px au doigt. | Tous les écrans | Tester chaque écran à 1280, 768, 390 et 320 px de large, puis à 200 % de zoom. Dans les maquettes : options « Ordinateur », « Téléphone » et « Petit téléphone (320 px) » de l'outil. |
 
 ## Architecture de l'information
 
@@ -170,7 +182,7 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 
 ## Touches signature
 
-Sept petits détails ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge [Proposition, à valider]. Chacun est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Aucun ne change le périmètre du PRD. Leur apparence est dans [DESIGN.md — Touches signature](DESIGN.md#touches-signature) ; dans les maquettes, la plupart portent une étiquette orange en pointillés.
+Sept petits détails ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge [Décision D26 : toutes retenues]. Chacun est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Aucun ne change le périmètre du PRD. Leur apparence est dans [DESIGN.md — Touches signature](DESIGN.md#touches-signature) ; dans les maquettes, la plupart portent une étiquette orange en pointillés.
 
 | # | Nom | Comportement | Lien avec le PRD |
 |---|---|---|---|
@@ -529,19 +541,19 @@ Ce parcours suppose l'archivage, construit à la fin d'E01 si le temps le permet
 
 ## Maquettes
 
-Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [maquettes/index.html](maquettes/index.html). Elles servent à **voir** ; ce document et [DESIGN.md](DESIGN.md) restent la référence. Chaque maquette haute fidélité a, en haut, un outil pour changer d'état, de rôle, d'état de l'espace et passer de l'ordinateur au téléphone ; Ctrl + K y ouvre la palette.
+Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [maquettes/index.html](maquettes/index.html). Elles servent à **voir** ; ce document et [DESIGN.md](DESIGN.md) restent la référence. Chaque maquette haute fidélité a, en haut, un outil pour changer d'état, de rôle, d'état de l'espace et passer de l'ordinateur au téléphone ; Ctrl + K y ouvre la palette. L'option « Petit téléphone (320 px) » sert à vérifier la contrainte C4.
 
 | Maquette | Fidélité | Ce qu'on peut tester |
 |---|---|---|
 | [Tableau de bord](maquettes/tableau-de-bord.html) | Haute | Complet / nouvel utilisateur (Premiers pas) / chargement / erreur ; espace verrouillé, ouvert (coffre à minuterie) ou à créer ; collaborateur ou administrateur ; ordinateur ou téléphone |
 | [Assistant](maquettes/assistant.html) | Haute | Réponse avec ligne de preuve et sources / recherche (constellation) / réponse interrompue / rien trouvé / réponse personnelle masquée / panne / chargement / nouvelle conversation ; volet de lecture avec passage surligné (source partagée ou personnelle) ; historique liste, chargement, vide, erreur ; espace ouvert ou verrouillé ; volet d'historique sur téléphone |
-| [Bibliothèque](maquettes/bibliotheque.html) | Haute | Complet / résultats de recherche / aucun résultat / chargement / erreur / document ajouté ; volet de lecture ; collaborateur ou administrateur |
-| [Espace personnel](maquettes/espace-personnel.html) | Haute | À créer, verrouillé, code faux, vérification impossible, bloqué, code oublié (avant et avec l'archivage), ouvert, ouvert vide, avertissement avant verrouillage, espace archivé |
-| [Écrans secondaires](maquettes/ecrans-secondaires.html) | Basse | Connexion, inscription, mot de passe oublié (2 étapes), document, ajout d'un document, administration (avec la barre latérale) |
+| [Bibliothèque](maquettes/bibliotheque.html) | Haute | Complet / résultats de recherche / aucun résultat / bibliothèque vide / chargement / erreur / document ajouté ; volet de lecture ; collaborateur ou administrateur |
+| [Espace personnel](maquettes/espace-personnel.html) | Haute | **Interactive** : code de démonstration 482913, 5 essais puis blocage (INV-8), collage d'un code. États : à créer (et codes différents), verrouillé, vérification, code faux, vérification impossible, bloqué, code oublié (avant et avec l'archivage), ouvert, ouvert vide, avertissement avant verrouillage, espace archivé |
+| [Écrans secondaires](maquettes/ecrans-secondaires.html) | Basse | Connexion, inscription, mot de passe oublié (2 étapes), document, ajout d'un document, administration (avec la barre latérale), chacun avec le tableau de ses états ; états communs (accès refusé, hors connexion, session expirée) |
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -570,6 +582,8 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D23 | Texte de l'interface en 14 px, texte de lecture (réponses, documents) en 15 px | [DESIGN.md](DESIGN.md#typography) |
 | D24 | Une source ou un titre de document ouvre d'abord le volet de lecture ; la page complète reste accessible par « Ouvrir la page du document » | [Composants](#composants--comportements), [Document](#écran-7--document) |
 | D25 | La saisie du code se fait dans une fenêtre, par-dessus le contenu masqué ; la création du code reste une carte dans la page | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
+| D26 | Les 7 touches signature S1 à S7 sont toutes retenues | [Touches signature](#touches-signature) |
+| D27 | Quatre contraintes impératives (C1 à C4) sont vérifiées dans tout le code produit avant d'accepter un lot | [Contraintes impératives](#contraintes-impératives) |
 
 ## Vérification BMAD
 
@@ -605,5 +619,4 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 |---|---|---|---|
 | **Espace archivé** : peut-on déplacer un document de l'espace archivé vers le nouvel espace ? | Non dans le MVP : consultation seule | Porteur de projet | Avant E02 |
 | **Arrêter une réponse** en cours d'écriture : utile pour le MVP ? | Oui, bouton « Arrêter » (simple à faire) | Document d'architecture | Avant E04 |
-| **Touches signature** : lesquelles garder ? | Toutes (chacune est petite) ; si le temps manque, garder S1, S2, S3 et S6, et faire S4, S5 et S7 en dernier | Porteur de projet | Avant E01 |
 | **Service d'envoi des e-mails** (PRD OQ-5) : l'offre gratuite de Supabase Auth suffit-elle ? | Oui pour le MVP (peu d'utilisateurs) ; sinon, un service d'e-mails externe | Document d'architecture | Avant E01 |

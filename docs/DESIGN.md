@@ -468,7 +468,7 @@ Hauteur 40 px (44 px sur téléphone), texte 14 px moyen, marge intérieure 14 p
 
 ## Touches signature
 
-Sept petits détails, ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge. **Ce sont des propositions, à valider par le porteur de projet.** Chacune est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Leur comportement est décrit dans [EXPERIENCE.md](EXPERIENCE.md#touches-signature).
+Sept petits détails, ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge. **Toutes retenues par le porteur de projet le 2026-12-21.** Chacune est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Leur comportement est décrit dans [EXPERIENCE.md](EXPERIENCE.md#touches-signature).
 
 | # | Nom | Ce qu'on voit | Pourquoi c'est utile |
 |---|---|---|---|

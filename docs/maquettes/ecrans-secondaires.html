@@ -34,6 +34,14 @@ section h2{margin:0 0 4px;font-size:24px}
 .notes li{display:flex;gap:10px}
 .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--note);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
 /* Vocabulaire fil de fer */
+.etats{margin:18px 0 0;border:1px solid var(--l);border-radius:10px;background:#fff;overflow:hidden}
+.etats summary,.etats h3{margin:0;padding:10px 14px;font-size:15px;font-weight:700;background:#F4F5F6}
+.etats table{width:100%;border-collapse:collapse;font-size:14px}
+.etats th,.etats td{border-top:1px solid var(--l);text-align:left;padding:8px 14px;vertical-align:top}
+.etats th{width:190px;font-weight:600}
+.badge-etat{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:#EEF2FF;color:#3730A3}
+@media (max-width:560px){.etats th{width:auto;display:block;border-top:1px solid var(--l);padding-bottom:0}.etats td{display:block;border-top:0}}
+
 .wf.ls{display:grid;grid-template-columns:150px minmax(0,1fr)}
 .wside{background:#EEF0F3;border-right:1.5px solid var(--trait);padding:10px 8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
 .wside .x{background:#fff;border-radius:4px;padding:2px 8px;font-weight:600;margin-bottom:6px}
@@ -87,7 +95,7 @@ section h2{margin:0 0 4px;font-size:24px}
 </header>
 <nav class="sommaire" aria-label="Écrans">
   <div class="sommaire-in">
-    <a href="#connexion">1. Connexion</a><a href="#inscription">2. Inscription</a><a href="#mot-de-passe">10. Mot de passe oublié</a><a href="#document">7. Document</a><a href="#ajout">8. Ajouter un document</a><a href="#admin">9. Administration</a>
+    <a href="#connexion">1. Connexion</a><a href="#inscription">2. Inscription</a><a href="#mot-de-passe">10. Mot de passe oublié</a><a href="#document">7. Document</a><a href="#ajout">8. Ajouter un document</a><a href="#admin">9. Administration</a><a href="#etats-communs">États communs</a>
   </div>
 </nav>
 <main>
@@ -138,6 +146,8 @@ section h2{margin:0 0 4px;font-size:24px}
     <li><span class="n">1</span>Emplacement des messages : erreur « Adresse e-mail ou mot de passe incorrect. » (sans dire lequel des deux), ou information « Vous êtes déconnecté. » après une déconnexion.</li>
     <li><span class="n">2</span>Mène à l'écran 10 « Mot de passe oublié » : un lien reçu par e-mail permet de choisir un nouveau mot de passe. Après un changement réussi, la Connexion affiche « Mot de passe modifié ».</li>
   </ul>
+
+  <div class="etats"><h3>États de l'écran (EXPERIENCE.md)</h3><table><tr><th scope="row">Vide</th><td>Formulaire vide, focus dans le champ e-mail.</td></tr><tr><th scope="row">Chargement</th><td>Bouton « Connexion… » avec une roue, champs bloqués.</td></tr><tr><th scope="row">Erreur</th><td>Encadré au-dessus du formulaire : « Adresse e-mail ou mot de passe incorrect. » (sans dire lequel). Hors connexion : « Connexion impossible. Vérifiez votre réseau. »</td></tr><tr><th scope="row">Après déconnexion / réinitialisation</th><td>« Vous êtes déconnecté. » / « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. »</td></tr><tr><th scope="row">Complet</th><td>Tableau de bord, ou l'adresse demandée au départ (INV-1).</td></tr></table></div>
 </section>
 
 <!-- ============ 2. Inscription ============ -->
@@ -178,6 +188,8 @@ section h2{margin:0 0 4px;font-size:24px}
     <li><span class="n">1</span>Indication en direct pendant la saisie. Aucun choix de rôle : tout nouveau compte est collaborateur (INV-13). Pas de code personnel ici : il est créé à la première ouverture de l'espace.</li>
     <li><span class="n">2</span>Pas de numéro de mobile : le mot de passe oublié passe seulement par l'e-mail (décision D17). L'adresse e-mail n'est pas vérifiée à l'inscription (hypothèse H1).</li>
   </ul>
+
+  <div class="etats"><h3>États de l'écran (EXPERIENCE.md)</h3><table><tr><th scope="row">Vide</th><td>Formulaire vide, focus sur « Prénom et nom ».</td></tr><tr><th scope="row">Chargement</th><td>« Création… » avec une roue.</td></tr><tr><th scope="row">Erreur</th><td>Sous le champ : « Cette adresse e-mail a déjà un compte. Se connecter ? » ; « Le mot de passe doit contenir au moins 8 caractères. »</td></tr><tr><th scope="row">Complet</th><td>Tableau de bord avec la carte « Vos premiers pas » (S5).</td></tr></table></div>
 </section>
 
 <!-- ============ 10. Mot de passe oublié ============ -->
@@ -227,6 +239,8 @@ section h2{margin:0 0 4px;font-size:24px}
     <li><span class="n">2</span>Page ouverte par le lien de l'e-mail. Lien expiré ou déjà utilisé : « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau. » + « Recevoir un nouveau lien ».</li>
     <li><span class="n">3</span>Changer de mot de passe ne rouvre pas l'espace personnel (INV-24, INV-30). Après « Enregistrer » : retour à la Connexion avec « Mot de passe modifié ».</li>
   </ul>
+
+  <div class="etats"><h3>États de l'écran (EXPERIENCE.md)</h3><table><tr><th scope="row">Vide</th><td>Étape 1, focus dans le champ e-mail.</td></tr><tr><th scope="row">Chargement</th><td>« Envoi… » (étape 1) ou « Enregistrement… » (étape 2), avec une roue.</td></tr><tr><th scope="row">Erreur</th><td>Lien expiré ou déjà utilisé : « Ce lien a expiré ou a déjà servi. » + « Recevoir un nouveau lien ». Trop de demandes : « Réessayez dans {n} minutes. » Mots de passe différents : message sous la confirmation.</td></tr><tr><th scope="row">Complet</th><td>Retour à la Connexion avec « Mot de passe modifié ».</td></tr></table></div>
 </section>
 
 <!-- ============ 7. Document ============ -->
@@ -244,7 +258,7 @@ section h2{margin:0 0 4px;font-size:24px}
             <span class="t" style="font-size:20px">Procédure de facturation des indépendants</span>
             <span class="rang"><span class="bs">Demander à l'assistant <span class="n">3</span></span><span class="bs">Modifier</span><span class="bs">Supprimer</span><span class="n">4</span></span>
           </div>
-          <div class="rang"><span class="pil">Facturation</span><span class="pil">✓ Prêt</span><span style="font-size:12px;color:var(--gris)">Sophie Martin · ajouté le 21 déc. · modifié par Sophie Martin le 21 déc. · PDF</span></div>
+          <div class="rang"><span class="pil">🌐 Partagé</span><span class="pil">Facturation</span><span class="pil">● Prêt</span><span style="font-size:12px;color:var(--gris)">Sophie Martin · ajouté le 21 déc. · modifié par Sophie Martin le 21 déc. · PDF</span></div>
           <div class="rang"><span style="font-size:12px">Mots-clés :</span><span class="pil">facture</span><span class="pil">indépendant</span><span class="pil">SIRET</span></div>
           <div class="b"><span class="n mk">1</span><span class="t">Résumé en 3 points</span><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
           <div class="b" style="background:#fff"><span class="n mk">2</span><span class="l g"></span><span class="l g"></span><span class="l m"></span><span class="l g"></span><span class="l c"></span><span class="l g"></span><span class="l m"></span><span class="lien">Télécharger le PDF</span></div>
@@ -258,7 +272,7 @@ section h2{margin:0 0 4px;font-size:24px}
         <div class="wc">
           <span style="font-size:12px">‹ Bibliothèque</span>
           <span class="t">Procédure de facturation des indépendants</span>
-          <div class="rang"><span class="pil">Facturation</span><span class="pil">✓ Prêt</span></div>
+          <div class="rang"><span class="pil">🌐 Partagé</span><span class="pil">Facturation</span><span class="pil">● Prêt</span></div>
           <span style="font-size:12px;color:var(--gris)">Sophie Martin · 21 déc.</span>
           <div class="b"><span class="t">Résumé en 3 points</span><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
           <div class="b" style="background:#fff"><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
@@ -274,6 +288,8 @@ section h2{margin:0 0 4px;font-size:24px}
     <li><span class="n">3</span>Ouvre l'assistant avec la question « À propos de « {titre} » : » déjà écrite.</li>
     <li><span class="n">4</span>Modifier et Supprimer n'existent que pour l'auteur et l'administrateur.</li>
   </ul>
+
+  <div class="etats"><h3>États de l'écran (EXPERIENCE.md)</h3><table><tr><th scope="row">Chargement</th><td>Squelette du titre et de 8 lignes de texte.</td></tr><tr><th scope="row">En préparation</th><td>Bandeau gris-bleu « Préparation en cours… Ce document sera interrogeable dans moins d'une minute. » Le contenu est déjà lisible.</td></tr><tr><th scope="row">Erreur</th><td>Préparation ratée : bandeau rouge « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » (auteur, administrateur). Introuvable ou interdit : page « Ce contenu n'existe pas ou ne vous est pas accessible. »</td></tr><tr><th scope="row">Personnel, espace verrouillé</th><td>Fenêtre du code, puis retour au document.</td></tr><tr><th scope="row">Complet</th><td>Comme sur l'esquisse. Badge 🌐 Partagé ou 🔒 Personnel (INV-20). Modifier et Supprimer seulement pour l'auteur ou l'administrateur (INV-10, INV-11).</td></tr></table></div>
 </section>
 
 <!-- ============ 8. Ajout ============ -->
@@ -295,7 +311,7 @@ section h2{margin:0 0 4px;font-size:24px}
           </div></div>
           <div class="etape"><b>2</b><div class="f" style="gap:8px">
             <span>Visibilité</span>
-            <div class="rang"><span class="pil">◉ Partagé avec toute l'équipe</span><span class="pil">○ 🔒 Personnel (dossier client)</span><span class="n">2</span></div>
+            <div class="rang"><span class="pil">◉ 🌐 Partagé avec toute l'équipe</span><span class="pil">○ 🔒 Personnel (dossier client)</span><span class="n">2</span></div>
           </div></div>
           <div class="etape"><b>3</b><div class="f" style="gap:8px">
             <span>Résumé (texte de plus de 300 mots)</span>
@@ -322,7 +338,7 @@ section h2{margin:0 0 4px;font-size:24px}
           <div class="zone-depot">Choisir un fichier</div>
           <div class="f"><span>Titre</span><i></i></div>
           <span style="font-size:12px;font-weight:600">Visibilité</span>
-          <span class="pil">◉ Partagé</span><span class="pil">○ 🔒 Personnel</span>
+          <span class="pil">◉ 🌐 Partagé</span><span class="pil">○ 🔒 Personnel</span>
           <div class="b"><span class="t">Résumé proposé</span><span class="l g"></span><span class="l m"></span><span class="l g"></span></div>
           <div class="f"><span>Catégorie *</span><i>Choisir… ▾</i></div>
           <div class="f"><span>Mots-clés</span><i></i></div>
@@ -338,6 +354,8 @@ section h2{margin:0 0 4px;font-size:24px}
     <li><span class="n">3</span>Pendant la rédaction : « Rédaction du résumé… ». En cas d'échec, on peut ajouter le document sans résumé.</li>
     <li><span class="n">4</span>Après l'ajout : page du document en « ⏳ En préparation », message flottant « Document ajouté ». Texte collé vide : « Le texte est vide. » Quitter avec des changements : fenêtre « Quitter sans enregistrer ? ».</li>
   </ul>
+
+  <div class="etats"><h3>États de l'écran (EXPERIENCE.md)</h3><table><tr><th scope="row">Vide</th><td>Formulaire vide, « Importer un fichier » choisi.</td></tr><tr><th scope="row">Chargement</th><td>« Lecture du PDF… page {n} sur {total} », puis barre « Envoi… 45 % », puis « Rédaction du résumé… » ; « Ajouter le document » désactivé pendant ce temps.</td></tr><tr><th scope="row">Erreur</th><td>Format refusé · fichier de plus de 20 Mo · PDF scanné sans texte · PDF abîmé ou protégé · texte collé vide · « Choisissez une catégorie. » · espace bloqué (« Personnel » inactif) · résumé impossible (ajout possible sans résumé).</td></tr><tr><th scope="row">Complet</th><td>Page du document « En préparation » et message flottant « Document ajouté ».</td></tr></table></div>
 </section>
 
 <!-- ============ 9. Administration ============ -->
@@ -408,6 +426,35 @@ section h2{margin:0 0 4px;font-size:24px}
     <li><span class="n">1</span>Menu ⋯ : Modifier, Changer de catégorie (petite fenêtre avec la liste et « Enregistrer »), Supprimer, pour tous les documents partagés, quel que soit l'auteur. Le filtre « Statut » aide à repérer les documents en erreur.</li>
     <li><span class="n">2</span>Une catégorie qui contient des documents ne peut pas être supprimée : « Déplacez d'abord les 4 documents de cette catégorie. » Les nombres ne comptent que les documents partagés. « Dossiers clients » (documents personnels) existe d'office et ne peut être ni renommée ni supprimée ; elle n'apparaît pas ici avec un nombre.</li>
     <li><span class="n">3</span>Aucune information sur les espaces personnels, même pas leur nombre (INV-12).</li>
+  </ul>
+
+  <div class="etats"><h3>États de l'écran (EXPERIENCE.md)</h3><table><tr><th scope="row">Vide</th><td>Catégories : « Aucune catégorie. Créez-en une pour classer les documents. »</td></tr><tr><th scope="row">Chargement</th><td>Tableau en squelettes.</td></tr><tr><th scope="row">Erreur</th><td>« Impossible de charger {onglet}. » + « Réessayer ». Catégorie en double : « Cette catégorie existe déjà. »</td></tr><tr><th scope="row">Complet</th><td>Tableaux ; sur téléphone, chaque ligne devient une carte. Aucune information sur les espaces personnels (INV-12).</td></tr></table></div>
+</section>
+
+<!-- ============ États communs ============ -->
+<section id="etats-communs" aria-labelledby="h-communs">
+  <h2 id="h-communs">États communs à tous les écrans</h2>
+  <p class="ref">EXPERIENCE.md › États communs</p>
+  <div class="trois">
+    <div><p class="legende">Accès refusé ou page introuvable</p>
+      <div class="wf"><div class="wc" style="text-align:center;justify-items:center;padding:28px 16px">
+        <span class="pil">◆ Illustration</span><span class="t">Ce contenu n'existe pas ou ne vous est pas accessible.</span><span class="bp">Retour à l'accueil</span>
+      </div></div></div>
+    <div><p class="legende">Hors connexion</p>
+      <div class="wf"><div class="wc">
+        <div class="b" style="background:#EEF0F3"><span style="font-size:13px">Vous êtes hors connexion. Vos actions reprendront dès le retour du réseau.</span></div>
+        <span class="l g"></span><span class="l m"></span><span class="bp" style="opacity:.5;justify-self:start">Envoyer</span><span style="font-size:12px">Bouton désactivé, raison écrite à côté.</span>
+      </div></div></div>
+    <div><p class="legende">Session expirée</p>
+      <div class="wf"><div class="wc">
+        <div class="b" style="background:#fff"><span style="font-size:13px">Votre session a expiré. Reconnectez-vous.</span></div>
+        <div class="f"><span>Adresse e-mail</span><i></i></div><div class="f"><span>Mot de passe</span><i></i></div><span class="bp">Se connecter</span>
+      </div></div></div>
+  </div>
+  <ul class="notes">
+    <li><span class="n">1</span>On ne révèle jamais qu'un document personnel existe (INV-3) : un document interdit et un document absent affichent le même message.</li>
+    <li><span class="n">2</span>Après une session expirée, l'utilisateur revient sur la page où il était et retrouve son brouillon de question (D11). « Se déconnecter » verrouille aussi l'espace personnel.</li>
+    <li><span class="n">3</span>Chargement de moins de 300 ms : rien ne s'affiche ; au-delà, des squelettes. Une erreur de chargement reste dans la zone concernée, avec « Réessayer » ; le reste de la page continue de fonctionner.</li>
   </ul>
 </section>
 <p style="text-align:center;color:var(--gris);font-size:13px">Maquettes basse fidélité — personnes et documents fictifs.</p>

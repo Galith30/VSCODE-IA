@@ -25,6 +25,7 @@
 </head>
 <body>
 <div id="outil"></div>
+<p class="note-demo">Droits (INV-10, INV-11) : en Collaborateur, Léa ne voit « Modifier » et « Supprimer » que sur <b>ses</b> documents ; sur ceux de Sophie ou de Thomas, les boutons n'existent pas. En Administrateur, ils sont sur tous les documents partagés.</p>
 <div class="scene"><div class="ecran"><div class="app">
   <aside id="side"></aside>
   <div class="main">
@@ -35,11 +36,11 @@
         <a class="btn btn-p" href="ecrans-secondaires.html#ajout"><span data-ico="plus"></span>Ajouter un document</a>
       </div>
       <nav class="onglets" aria-label="Onglets de la bibliothèque">
-        <a data-lien="bibliotheque.html" href="bibliotheque.html" aria-current="page"><span data-ico="globe"></span><span class="long">Documents partagés (18)</span><span class="court">Partagés</span></a>
+        <a data-lien="bibliotheque.html" href="bibliotheque.html" aria-current="page"><span data-ico="globe"></span><span class="long" data-si="etat:complet,recherche,vide,chargement,erreur">Documents partagés (18)</span><span class="long" data-si="etat:ajoute">Documents partagés (19)</span><span class="long" data-si="etat:bib-vide">Documents partagés (0)</span><span class="court">Partagés</span></a>
         <a class="perso" data-lien="espace-personnel.html" href="espace-personnel.html"><span data-ico="lock"></span><span class="long">Mon espace personnel</span><span class="court">Mon espace</span></a>
       </nav>
 
-      <form class="filtres" role="search">
+      <form class="filtres" role="search" data-si="etat:complet,recherche,vide,chargement,erreur,ajoute">
         <div class="recherche"><span data-ico="search"></span><label class="sr" for="r">Rechercher par le sens</label><input class="input" id="r" type="search" placeholder="Rechercher par le sens… ex. « facturer un freelance »"></div>
         <label class="sr" for="cat">Catégorie</label>
         <select class="input" id="cat"><option>Toutes les catégories</option><option>Facturation</option><option>Procédures</option><option>Ressources humaines</option><option>Comptes rendus</option><option>FAQ</option></select>
@@ -69,6 +70,13 @@
           <button class="btn btn-s" type="button" data-set="etat=complet">Effacer les filtres</button>
           <a class="btn btn-p" data-lien="assistant.html" href="assistant.html"><span data-ico="chat"></span>Poser la question à l'assistant</a>
         </div>
+      </div>
+
+      <div class="carte vide" data-si="etat:bib-vide">
+        <svg class="illu" viewBox="0 0 120 90" aria-hidden="true"><path d="M26 62 46 34 74 46 96 22" fill="none" stroke="#C7D2FE" stroke-width="3" stroke-dasharray="5 5"/><circle cx="26" cy="62" r="5" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/><circle cx="46" cy="34" r="5" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/><circle cx="74" cy="46" r="5" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/><circle cx="96" cy="22" r="5" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/></svg>
+        <h2>La bibliothèque est vide</h2>
+        <p class="discret">Ajoutez le premier document de l'équipe : une procédure, une FAQ ou un compte rendu. Toute l'équipe pourra le retrouver et l'assistant pourra s'en servir.</p>
+        <a class="btn btn-p" href="ecrans-secondaires.html#ajout"><span data-ico="plus"></span>Ajouter un document</a>
       </div>
 
       <div class="alerte a-err" role="alert" data-si="etat:erreur">
@@ -130,8 +138,11 @@
   ];
   const ajoute = ['Procédure relances clients', 'Facturation', 'Léa Moreau', "à l'instant", 'prep', true, false];
   const st = { ok: '<span class="etat-doc ok">Prêt</span>', prep: '<span class="etat-doc prep">En préparation</span>', err: '<span class="etat-doc err">Erreur</span>' };
+  /* INV-10, INV-11 : Modifier et Supprimer n'existent que pour l'auteur du document ou l'administrateur.
+     Pour tout autre utilisateur, les boutons ne sont pas affichés du tout (ni grisés, ni cachés au survol). */
+  const connecte = e => e.role === 'admin' ? 'Sophie Martin' : 'Léa Moreau';
   const ligne = (d, e) => {
-    const peut = d[5] || e.role === 'admin';
+    const peut = d[2] === connecte(e) || e.role === 'admin';
     return `<li class="carte dl">
       <div class="h"><a href="#" data-set="volet=ouvert">${d[0]}</a>${st[d[4]]}${d[6] && e.etat === 'complet' ? '<span class="badge b-new">Nouveau</span>' : ''}</div>
       <div class="m"><span class="badge b-partage" data-ico="globe">Partagé</span><span class="badge">${d[1]}</span><span class="petit discret">${d[2]} · ${d[3]}</span></div>
@@ -144,7 +155,7 @@
     titre: 'Bibliothèque — documents partagés',
     etat: { etat: 'complet', volet: 'ferme', role: 'collab' },
     controles: [
-      { cle: 'etat', libelle: 'État', options: [['complet', 'Complet'], ['recherche', 'Résultats de recherche'], ['vide', 'Aucun résultat'], ['chargement', 'Chargement'], ['erreur', 'Erreur'], ['ajoute', 'Document ajouté']] },
+      { cle: 'etat', libelle: 'État', options: [['complet', 'Complet'], ['recherche', 'Résultats de recherche'], ['vide', 'Aucun résultat'], ['bib-vide', 'Bibliothèque vide'], ['chargement', 'Chargement'], ['erreur', 'Erreur'], ['ajoute', 'Document ajouté']] },
       { cle: 'volet', libelle: 'Volet de lecture', options: [['ferme', 'Fermé'], ['ouvert', 'Ouvert']] },
       { cle: 'role', libelle: 'Rôle', options: [['collab', 'Collaborateur (Léa)'], ['admin', 'Administrateur']] }
     ],
