@@ -3,412 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bibliothèque et espace personnel — NexaMind AI (maquette)</title>
-<meta name="claude:search" content="Maquette haute fidélité de la bibliothèque de documents de NexaMind AI et de l'espace personnel protégé par un code à 6 chiffres. On y voit la liste des documents partagés avec recherche par le sens et filtres, puis l'onglet espace personnel : création du code, saisie du code, code faux, blocage, code oublié, espace ouvert, avertissement avant verrouillage et espace archivé. Un outil permet de changer d'état, de rôle et de taille d'écran.">
+<title>Bibliothèque — NexaMind AI (maquette)</title>
+<meta name="claude:search" content="Maquette haute fidélité de la bibliothèque de NexaMind AI : onglets documents partagés et espace personnel, recherche par le sens avec extraits classés par pertinence, filtres catégorie et mes documents, liste avec pastilles d'état, badges Nouveau et boutons modifier ou supprimer selon les droits, volet de lecture avec résumé, message Document ajouté, états chargement, aucun résultat et erreur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="bibliotheque.css">
 <style>
-/* Gouverné par EXPERIENCE.md#écran-5--bibliothèque--documents-partagés,
-   EXPERIENCE.md#écran-6--bibliothèque--mon-espace-personnel et DESIGN.md#components */
-.onglets{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;overflow-y:hidden}
-.onglets button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;background:none;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.onglets button:hover{color:var(--text)}
-.onglets button[aria-selected=true]{color:var(--accent-strong);border-bottom-color:var(--accent-strong)}
-.onglets button.perso[aria-selected=true]{color:var(--personal);border-bottom-color:var(--personal)}
-.recherche{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
-.champ-r{position:relative}
-.champ-r [data-ico]{position:absolute;left:12px;top:12px;color:var(--muted)}
-.champ-r input{padding-left:42px}
-.filtres{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
-.filtres select{width:auto;min-width:220px}
-.case{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-.case input{width:20px;height:20px;accent-color:var(--primary)}
-.btn-filtres{display:none}
-.onglets .court{display:none}
-.resume{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;margin-bottom:4px}
-.extrait{margin-top:6px;font-size:15px;color:var(--text);background:var(--bg);border-left:3px solid var(--accent-strong);padding:6px 10px;border-radius:0 6px 6px 0}
-.extrait mark{background:#FFE9A8;color:inherit;padding:0 2px;border-radius:2px}
-.ligne{position:relative}
-.pop{position:absolute;right:4px;top:60px;z-index:20;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--sh2);padding:6px;min-width:180px;display:grid}
-.pop button,.pop a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--text);text-decoration:none;font-size:15px}
-.pop button:hover,.pop a:hover{background:var(--bg)}
-.pop .danger{color:var(--danger)}
-.plus-bas{display:flex;justify-content:center;padding-top:16px}
-.lignes-sq{display:grid;gap:22px;padding:12px 4px}
-.lignes-sq div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center}
-.lignes-sq .sq.gros{height:44px}
-.coffre{max-width:520px;margin:24px auto;text-align:center;display:grid;gap:16px;justify-items:center;padding:32px}
-.coffre .rond{width:64px;height:64px;border-radius:9999px;background:var(--personal-soft);color:var(--personal);display:grid;place-items:center}
-.coffre .rond .ico{width:30px;height:30px}
-.coffre .alerte{text-align:left;width:100%}
-.coffre .champ-code{display:grid;gap:8px;width:100%}
-.coffre .champ-code .lbl{text-align:center}
-.coffre .btn-p{width:100%}
-.coffre .case{text-align:left;align-items:flex-start;font-size:15px}
-.coffre .case input{margin-top:2px;flex:none}
-.msg-err{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--danger);font-weight:600}
-.msg-err .ico{width:18px;height:18px}
-.voir{min-height:44px}
-.bandeau{margin-bottom:16px}
-.bandeau .actions{margin-top:0}
-.skip{position:absolute;left:8px;top:-60px;z-index:60;background:var(--surface);padding:10px 14px;border-radius:var(--r-md)}
-.skip:focus{top:8px}
-.compte{font-variant-numeric:tabular-nums;font-weight:700}
-.fictif-l{margin-top:8px}
-@container app (max-width:767px){
-  .recherche{grid-template-columns:minmax(0,1fr) auto auto}
-  .recherche .btn-txt{display:none}
-  .btn-filtres{display:inline-flex}
-  .onglets .court{display:inline}
-  .onglets .long{display:none}
-  .onglets button{padding:0 12px}
-  .filtres{display:none}
-  .filtres.ouverts{display:flex}
-  .filtres select{min-width:0;width:100%}
-  .entete .btn-p .txt-long{display:none}
-  .coffre{padding:24px 16px;margin:8px auto}
-  .bandeau{flex-wrap:wrap}
-}
+/* Gouverné par EXPERIENCE.md › Écran 5 */
+.titre-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.titre-l h1{margin-right:auto}
+.filtres{grid-template-columns:minmax(0,1fr) 200px auto}
+.mes{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:500;font-size:13px;white-space:nowrap}
+.mes input{width:18px;height:18px;accent-color:var(--primary)}
+.resultats{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:-4px 0 12px;font-size:13px}
+.extrait{grid-column:1;font-size:13px;color:var(--muted);border-left:3px solid var(--ai-border);padding-left:10px}
+.extrait mark{background:var(--highlight);color:var(--text);border-radius:3px;padding:0 2px}
+.plus{display:flex;justify-content:center;margin-top:14px}
+@container app (max-width:767px){ .filtres{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
 <div id="outil"></div>
-<div class="scene">
-<div class="ecran">
-<div class="app">
-  <a class="skip" href="#contenu">Aller au contenu</a>
-  <header id="barre"></header>
-  <main class="page" id="contenu">
-    <div class="entete">
-      <h1>Bibliothèque</h1>
-      <a class="btn btn-p" href="ecrans-secondaires.html#ajout" data-si="onglet:partages"><span data-ico="plus"></span><span>Ajouter</span><span class="txt-long">un document</span></a>
-      <a class="btn btn-p" href="ecrans-secondaires.html#ajout" data-si="onglet:personnel;espace:ouvert,ouvert-vide,avertissement,archive"><span data-ico="plus"></span><span>Ajouter</span><span class="txt-long">un dossier client</span></a>
-    </div>
+<div class="scene"><div class="ecran"><div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="haut-tel"></header>
+    <main class="page">
+      <div class="titre-l">
+        <h1>Bibliothèque</h1>
+        <a class="btn btn-p" href="ecrans-secondaires.html#ajout"><span data-ico="plus"></span>Ajouter un document</a>
+      </div>
+      <nav class="onglets" aria-label="Onglets de la bibliothèque">
+        <a data-lien="bibliotheque.html" href="bibliotheque.html" aria-current="page"><span data-ico="globe"></span><span class="long">Documents partagés (18)</span><span class="court">Partagés</span></a>
+        <a class="perso" data-lien="espace-personnel.html" href="espace-personnel.html"><span data-ico="lock"></span><span class="long">Mon espace personnel</span><span class="court">Mon espace</span></a>
+      </nav>
 
-    <div class="onglets" role="tablist" aria-label="Type de documents">
-      <button type="button" role="tab" id="tab-p" aria-controls="panneau-p" data-set="onglet=partages"><span class="court">Partagés</span><span class="long">Documents partagés</span> <span class="badge b-cat">18</span></button>
-      <button type="button" role="tab" id="tab-e" aria-controls="panneau-e" class="perso" data-set="onglet=personnel"><span data-ico="lock"></span><span class="court">Mon espace</span><span class="long">Mon espace personnel</span></button>
-    </div>
-
-    <!-- ============ Documents partagés ============ -->
-    <section id="panneau-p" role="tabpanel" aria-labelledby="tab-p" data-si="onglet:partages">
-      <form class="recherche" role="search">
-        <div class="champ-r">
-          <span data-ico="search"></span>
-          <label for="rech" class="sr">Rechercher par le sens</label>
-          <input type="search" id="rech" placeholder="Rechercher par le sens… ex. : comment facturer un indépendant">
-        </div>
-        <button class="btn btn-s" type="submit" data-set="etat=recherche"><span data-ico="search"></span><span class="btn-txt">Rechercher</span></button>
-        <button class="btn btn-s btn-filtres btn-icone" type="button" aria-label="Filtres" aria-expanded="false" id="btn-filtres"><span data-ico="filter"></span></button>
-      </form>
-      <div class="filtres" id="filtres">
+      <form class="filtres" role="search">
+        <div class="recherche"><span data-ico="search"></span><label class="sr" for="r">Rechercher par le sens</label><input class="input" id="r" type="search" placeholder="Rechercher par le sens… ex. « facturer un freelance »"></div>
         <label class="sr" for="cat">Catégorie</label>
-        <select id="cat">
-          <option>Toutes les catégories</option><option>Facturation</option><option>Procédures</option>
-          <option>Ressources humaines</option><option>FAQ</option><option>Comptes rendus</option><option>Projets</option>
-        </select>
-        <label class="case"><input type="checkbox" id="mes-docs"> Mes documents seulement</label>
+        <select class="input" id="cat"><option>Toutes les catégories</option><option>Facturation</option><option>Procédures</option><option>Ressources humaines</option><option>Comptes rendus</option><option>FAQ</option></select>
+        <label class="mes"><input type="checkbox">Mes documents seulement</label>
+      </form>
+
+      <p class="resultats" data-si="etat:recherche" role="status"><b>3 résultats pour « facturer un freelance »</b><span class="discret">classés par pertinence</span>
+        <a data-lien="assistant.html" href="assistant.html">Poser plutôt la question à l'assistant</a><a href="#" data-set="etat=complet">Effacer</a></p>
+
+      <ul class="docs" id="docs" data-si="etat:complet,recherche,ajoute"></ul>
+      <div class="plus" data-si="etat:complet,ajoute"><button class="btn btn-s" type="button">Afficher plus</button></div>
+
+      <div data-si="etat:chargement" class="docs" aria-label="Chargement">
+        <div class="carte dl"><div class="sq" style="height:16px;width:55%"></div><div class="sq" style="height:12px;width:35%;margin-top:10px"></div></div>
+        <div class="carte dl"><div class="sq" style="height:16px;width:45%"></div><div class="sq" style="height:12px;width:30%;margin-top:10px"></div></div>
+        <div class="carte dl"><div class="sq" style="height:16px;width:60%"></div><div class="sq" style="height:12px;width:40%;margin-top:10px"></div></div>
+        <div class="carte dl"><div class="sq" style="height:16px;width:50%"></div><div class="sq" style="height:12px;width:25%;margin-top:10px"></div></div>
+        <div class="carte dl"><div class="sq" style="height:16px;width:40%"></div><div class="sq" style="height:12px;width:30%;margin-top:10px"></div></div>
+        <div class="carte dl"><div class="sq" style="height:16px;width:58%"></div><div class="sq" style="height:12px;width:35%;margin-top:10px"></div></div>
       </div>
 
-      <div class="carte">
-        <div class="resume" data-si="etat:complet">
-          <p class="discret petit" aria-live="polite">18 documents · du plus récent au plus ancien</p>
-        </div>
-        <div class="resume" data-si="etat:recherche">
-          <p class="petit" aria-live="polite"><strong>3 résultats</strong> pour « facturer un freelance » — classés par pertinence</p>
-          <a class="btn btn-g" href="assistant.html"><span data-ico="chat"></span>Poser plutôt la question à l'assistant</a>
-        </div>
-
-        <ul class="liste" id="liste-p" data-si="etat:complet"></ul>
-        <ul class="liste" id="liste-r" data-si="etat:recherche"></ul>
-        <div class="plus-bas" data-si="etat:complet"><button class="btn btn-s" type="button">Afficher plus</button></div>
-
-        <div class="vide" data-si="etat:vide">
-          <span class="rond"><span data-ico="search"></span></span>
-          <h2>Aucun document ne correspond à « cantine vendredi ».</h2>
-          <p>Vérifiez l'orthographe, élargissez les filtres, ou posez la question à l'assistant.</p>
-          <div class="puces"><button class="btn btn-s" type="button" data-set="etat=complet">Effacer les filtres</button><a class="btn btn-g" href="assistant.html">Poser la question à l'assistant</a></div>
-        </div>
-
-        <div class="lignes-sq" data-si="etat:chargement" aria-label="Chargement…">
-          <div><span class="sq gros"></span><span class="sq h"></span></div>
-          <div><span class="sq gros"></span><span class="sq h"></span></div>
-          <div><span class="sq gros"></span><span class="sq h"></span></div>
-          <div><span class="sq gros"></span><span class="sq h"></span></div>
-          <div><span class="sq gros"></span><span class="sq h"></span></div>
-          <div><span class="sq gros"></span><span class="sq h"></span></div>
-        </div>
-
-        <div class="alerte a-err" data-si="etat:erreur" role="alert">
-          <span data-ico="alert"></span>
-          <div class="corps">
-            <strong>Impossible de charger la bibliothèque.</strong>
-            <p>Vérifiez votre connexion puis réessayez.</p>
-            <div class="actions"><button class="btn btn-s" type="button" data-set="etat=complet"><span data-ico="refresh"></span>Réessayer</button></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ Espace personnel ============ -->
-    <section id="panneau-e" role="tabpanel" aria-labelledby="tab-e" data-si="onglet:personnel">
-
-      <!-- À créer -->
-      <div class="carte coffre" data-si="espace:a-creer">
-        <span class="rond"><span data-ico="lock"></span></span>
-        <h2>Créez votre code personnel</h2>
-        <p class="discret">Ce code à 6 chiffres protège vos dossiers clients. Vous seul pourrez ouvrir votre espace : ni vos collègues, ni l'administratrice.</p>
-        <div class="alerte a-warn">
-          <span data-ico="alert"></span>
-          <div class="corps"><strong>Ce code est unique, non modifiable et non récupérable.</strong>
-            <p>Évitez votre date de naissance ou 123456.</p></div>
-        </div>
-        <div class="champ-code"><span class="lbl" id="l-c1">Votre code à 6 chiffres</span><div class="code" data-code role="group" aria-labelledby="l-c1"></div></div>
-        <div class="champ-code"><span class="lbl" id="l-c2">Confirmez votre code</span><div class="code" data-code role="group" aria-labelledby="l-c2"></div></div>
-        <label class="case"><input type="checkbox" id="compris"> J'ai compris que ce code ne pourra être ni changé ni récupéré.</label>
-        <button class="btn btn-p" type="button" id="creer" disabled data-set="espace=ouvert-vide">Créer mon espace</button>
-        <p class="petit discret" id="creer-aide">Saisissez et confirmez votre code, puis cochez la case.</p>
-      </div>
-
-      <!-- Verrouillé, code faux, bloqué, code oublié -->
-      <div class="carte coffre" data-si="espace:verrouille,code-faux,bloque,oublie,oublie-simple,injoignable">
-        <span class="rond"><span data-ico="lock"></span></span>
-        <h2>Votre espace personnel est verrouillé</h2>
-        <p class="discret">Saisissez votre code à 6 chiffres.</p>
-        <div class="champ-code">
-          <span class="lbl sr" id="l-c3">Code personnel</span>
-          <div class="code" data-code data-ouvre role="group" aria-labelledby="l-c3" aria-describedby="err-code"></div>
-          <button class="btn btn-g voir" type="button" data-voir><span data-ico="eye"></span>Afficher le code</button>
-        </div>
-        <div class="alerte a-err" role="alert" data-si="espace:injoignable">
-          <span data-ico="alert"></span>
-          <div class="corps"><strong>Impossible de vérifier votre code.</strong><p>Réessayez. Cet échec ne compte pas comme un essai.</p></div>
-        </div>
-        <p class="msg-err" id="err-code" role="alert" data-si="espace:code-faux"><span data-ico="alert"></span>Code incorrect. Il vous reste 2 essais.</p>
-        <div class="alerte a-err" role="alert" data-si="espace:bloque">
-          <span data-ico="clock"></span>
-          <div class="corps"><strong>Trop d'essais.</strong><p>Votre espace est bloqué jusqu'à 14 h 47 (15 minutes).</p></div>
-        </div>
-        <p class="petit discret" id="verif" hidden>Vérification…</p>
-        <button class="btn btn-p" type="button" data-set="espace=ouvert" data-si="espace:verrouille,code-faux,oublie,oublie-simple,injoignable">Ouvrir mon espace</button>
-        <button class="btn btn-p" type="button" disabled data-si="espace:bloque">Ouvrir mon espace</button>
-        <button class="btn btn-g" type="button" data-set="espace=oublie">Code oublié ?</button>
-      </div>
-
-      <!-- Bandeaux espace ouvert / archivé -->
-      <div class="alerte a-perso bandeau" data-si="espace:ouvert,ouvert-vide,avertissement">
-        <span data-ico="unlock"></span>
-        <div class="corps"><strong>Espace ouvert</strong><p>Il se verrouille après 15 minutes sans activité.</p></div>
-        <div class="actions"><button class="btn btn-s" type="button" data-set="espace=verrouille"><span data-ico="lock"></span>Verrouiller maintenant</button></div>
-      </div>
-      <div class="alerte a-warn bandeau" data-si="espace:archive">
-        <span data-ico="clock"></span>
-        <div class="corps"><strong>Vous consultez un espace archivé.</strong><p>Il sera supprimé définitivement le 19 janvier. Votre espace actuel reste séparé.</p></div>
-        <div class="actions"><button class="btn btn-s" type="button" data-set="espace=verrouille"><span data-ico="lock"></span>Fermer cet espace</button></div>
-      </div>
-
-      <!-- Liste personnelle -->
-      <div data-si="espace:ouvert,avertissement,archive">
-        <form class="recherche" role="search">
-          <div class="champ-r"><span data-ico="search"></span><label for="rech-e" class="sr">Rechercher dans mon espace</label>
-            <input type="search" id="rech-e" placeholder="Rechercher dans mon espace…"></div>
-          <button class="btn btn-s" type="submit"><span data-ico="search"></span><span class="btn-txt">Rechercher</span></button>
-        </form>
-        <div class="carte">
-          <p class="discret petit">3 documents personnels · visibles par vous seul</p>
-          <ul class="liste" id="liste-e"></ul>
+      <div class="carte vide" data-si="etat:vide">
+        <svg class="illu" viewBox="0 0 120 90" aria-hidden="true"><path d="M30 60 50 30 78 42 92 20" fill="none" stroke="#C7D2FE" stroke-width="3" stroke-dasharray="5 5"/><circle cx="30" cy="60" r="7" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/><circle cx="50" cy="30" r="5" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/><circle cx="78" cy="42" r="9" fill="#fff" stroke="#A5B4FC" stroke-width="2"/><path d="m84 48 10 10" stroke="#A5B4FC" stroke-width="4" stroke-linecap="round"/><circle cx="92" cy="20" r="4" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2"/></svg>
+        <h2>Aucun document ne correspond à « cantine vendredi »</h2>
+        <p class="discret">Essayez d'autres mots, ou posez la question à l'assistant : il cherche aussi dans le contenu des documents.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button class="btn btn-s" type="button" data-set="etat=complet">Effacer les filtres</button>
+          <a class="btn btn-p" data-lien="assistant.html" href="assistant.html"><span data-ico="chat"></span>Poser la question à l'assistant</a>
         </div>
       </div>
 
-      <!-- Ouvert mais vide -->
-      <div class="carte vide" data-si="espace:ouvert-vide">
-        <span class="rond"><span data-ico="lock"></span></span>
-        <h2>Votre espace est prêt</h2>
-        <p>Ajoutez votre premier dossier client : il ne sera visible que par vous.</p>
-        <a class="btn btn-p" href="ecrans-secondaires.html#ajout"><span data-ico="plus"></span>Ajouter un dossier client</a>
+      <div class="alerte a-err" role="alert" data-si="etat:erreur">
+        <span data-ico="alert"></span>
+        <div><strong>Impossible de charger la bibliothèque.</strong><p>Vérifiez votre connexion puis réessayez.</p>
+          <button class="btn btn-s btn-sm" type="button" data-set="etat=complet" style="justify-self:start"><span data-ico="retry"></span>Réessayer</button></div>
       </div>
-    </section>
-    <p class="fictif fictif-l">Maquette — personnes et documents fictifs. N'importe quel code de 6 chiffres ouvre l'espace.</p>
-  </main>
-
-  <!-- Fenêtre : code oublié -->
-  <div class="voile" data-si="onglet:personnel;espace:oublie">
-    <div class="modale" role="dialog" aria-modal="true" aria-labelledby="t-oubli">
-      <h2 id="t-oubli">Code oublié ?</h2>
-      <p>Votre espace actuel va être <strong>archivé</strong>, pas supprimé. Vous créerez un nouvel espace vide avec un nouveau code.</p>
-      <p>Pendant 30 jours, vous pourrez rouvrir l'ancien espace en saisissant l'ancien code. Ensuite, il sera supprimé définitivement.</p>
-      <div class="boutons">
-        <button class="btn btn-s" type="button" data-set="espace=verrouille">Annuler</button>
-        <button class="btn btn-p" type="button" data-set="espace=a-creer">Archiver et créer un nouvel espace</button>
-      </div>
-    </div>
+    </main>
   </div>
 
-  <!-- Fenêtre : code oublié, version de départ (tant que l'archivage n'est pas construit) -->
-  <div class="voile" data-si="onglet:personnel;espace:oublie-simple">
-    <div class="modale" role="dialog" aria-modal="true" aria-labelledby="t-oubli2">
-      <h2 id="t-oubli2">Code oublié ?</h2>
-      <p>Votre code ne peut pas être récupéré. Votre espace reste verrouillé et <strong>vos documents ne sont pas perdus</strong>.</p>
-      <p>Vous pouvez continuer à utiliser la bibliothèque partagée et l'assistant.</p>
-      <div class="boutons">
-        <button class="btn btn-p" type="button" data-set="espace=verrouille">J'ai compris</button>
-      </div>
-    </div>
-  </div>
+  <p class="toast" role="status" data-si="etat:ajoute"><span data-ico="check"></span>Document ajouté. Il sera interrogeable dans moins d'une minute.</p>
 
-  <!-- Fenêtre : avertissement avant verrouillage -->
-  <div class="voile" data-si="onglet:personnel;espace:avertissement">
-    <div class="modale" role="alertdialog" aria-modal="true" aria-labelledby="t-avert" aria-describedby="d-avert">
-      <h2 id="t-avert">Votre espace va se verrouiller</h2>
-      <p id="d-avert">Sans activité de votre part, votre espace personnel se verrouillera dans <span class="compte" id="compte">60</span> secondes.</p>
-      <div class="boutons">
-        <button class="btn btn-s" type="button" data-set="espace=verrouille">Verrouiller maintenant</button>
-        <button class="btn btn-p" type="button" data-set="espace=ouvert">Rester ouvert</button>
+  <!-- Volet de lecture -->
+  <div class="voile" data-si="volet:ouvert" data-voile>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="t-volet">
+      <div class="tete">
+        <div style="flex:1;display:grid;gap:8px">
+          <span><span class="badge b-partage" data-ico="globe">Partagé</span> <span class="badge">Facturation</span> <span class="etat-doc ok">Prêt</span></span>
+          <h2 id="t-volet">Procédure de facturation des indépendants</h2>
+          <p class="petit discret">Sophie Martin · ajouté le 12 déc. · modifié le 17 déc. · PDF</p>
+        </div>
+        <button class="btn-ico" type="button" data-set="volet=ferme" aria-label="Fermer le volet"><span data-ico="x"></span></button>
       </div>
-    </div>
-  </div>
-
-  <!-- Fenêtre : suppression -->
-  <div class="voile" data-si="modale:suppr">
-    <div class="modale" role="dialog" aria-modal="true" aria-labelledby="t-suppr">
-      <h2 id="t-suppr">Supprimer « Réunion client Martin — 21 déc. » ?</h2>
-      <p>Il disparaîtra de la bibliothèque et ne sera plus utilisé par l'assistant. Cette action est définitive.</p>
-      <div class="boutons">
-        <button class="btn btn-s" type="button" data-set="modale=non" id="annuler-suppr">Annuler</button>
-        <button class="btn btn-d" type="button" data-set="modale=non">Supprimer</button>
+      <div class="corps">
+        <div class="resume-ia">
+          <p class="t"><span data-ico="spark"></span>Résumé en 3 points</p>
+          <ul><li>Facture émise dans les 5 jours après la mission.</li><li>Mentions obligatoires : SIRET, TVA, date de paiement.</li><li>Paiement sous 30 jours, relance à J+35.</li></ul>
+        </div>
+        <div class="texte-doc">
+          <h3>Contenu</h3>
+          <p>1. Objet. Cette procédure décrit comment NexaWorks facture les prestations réalisées pour des clients indépendants ou des petites entreprises.</p>
+          <p>2. Délai d'émission. La facture est émise au plus tard 5 jours ouvrés après la fin de la mission ou de l'étape facturable.</p>
+          <p>3. Mentions obligatoires. Numéro SIRET du client, mention « TVA non applicable, art. 293 B du CGI » pour un auto-entrepreneur, date limite de paiement.</p>
+          <p>4. Relances. Une première relance part à J+35, une seconde à J+45 avec copie au responsable du compte.</p>
+        </div>
       </div>
-    </div>
+      <div class="pied">
+        <a class="btn btn-s btn-sm" href="ecrans-secondaires.html#document"><span data-ico="doc"></span>Ouvrir la page du document</a>
+        <a class="btn btn-g btn-sm" href="assistant.html?conv=recherche"><span data-ico="chat"></span>Demander à l'assistant</a>
+      </div>
+    </aside>
   </div>
-</div>
-</div>
-</div>
+</div></div></div>
 
 <script>
 {
-  const statut = { ok: '<span class="badge b-ok">✓ Prêt</span>', prep: '<span class="badge b-prep">⏳ En préparation</span>', err: '<span class="badge b-err">⚠ Erreur</span>' };
-  const moi = 'Léa Moreau';
-  const menu = (droit) => `<div data-si="${droit}">
-      <button class="plus" type="button" aria-label="Actions" aria-expanded="false" data-pop><span data-ico="more"></span></button>
-      <div class="pop" hidden><a href="ecrans-secondaires.html#ajout"><span data-ico="doc"></span>Modifier</a><button type="button" class="danger" data-set="modale=suppr"><span data-ico="x"></span>Supprimer</button></div>
-    </div>`;
-  const ligne = (d, perso, extrait) => `
-    <li class="ligne">
-      <span class="fmt${perso ? ' perso' : ''}" aria-hidden="true"><span><span data-ico="doc"></span><span>${d.f}</span></span></span>
-      <div>
-        <a class="titre" href="ecrans-secondaires.html#document">${d.t}</a>
-        <div class="badges">${perso ? '<span class="badge b-perso">🔒 Personnel</span>' : ''}<span class="badge b-cat">${d.c}</span>${statut[d.s]}</div>
-        ${d.k ? `<p class="meta">Mots-clés : ${d.k}</p>` : ''}
-        <p class="meta">${perso ? 'Ajouté' : d.a} · ${d.d}</p>
-        ${extrait ? `<p class="extrait">${extrait}</p>` : ''}
-      </div>
-      ${menu(perso || d.a === moi ? 'onglet:partages,personnel' : 'role:admin')}
-    </li>`;
-  const partages = [
-    { f: 'PDF', t: 'Procédure de facturation des indépendants', c: 'Facturation', a: 'Sophie Martin', d: "aujourd'hui", s: 'ok', k: 'facture, indépendant, SIRET' },
-    { f: 'TXT', t: 'Réunion client Martin — 21 déc.', c: 'Comptes rendus', a: 'Léa Moreau', d: "aujourd'hui", s: 'prep', k: 'Martin, relance' },
-    { f: 'MD', t: 'Guide RH — Congés et absences', c: 'Ressources humaines', a: 'Sophie Martin', d: 'hier', s: 'ok' },
-    { f: 'MD', t: 'FAQ — Outils internes et accès', c: 'FAQ', a: 'Thomas Petit', d: '18 déc.', s: 'ok' },
-    { f: 'PDF', t: "Procédure d'accueil d'un nouveau client", c: 'Procédures', a: 'Sophie Martin', d: '16 déc.', s: 'ok' },
-    { f: 'PDF', t: 'Fiche projet — Refonte du site Atelier Bois', c: 'Projets', a: 'Léa Moreau', d: '12 déc.', s: 'err' },
-    { f: 'MD', t: 'Modèle de devis pour petites entreprises', c: 'Facturation', a: 'Thomas Petit', d: '10 déc.', s: 'ok' },
-    { f: 'TXT', t: 'Charte de communication avec les clients', c: 'Procédures', a: 'Sophie Martin', d: '8 déc.', s: 'ok' }
+  const docs = [
+    ['Procédure de facturation des indépendants', 'Facturation', 'Sophie Martin', '12 déc.', 'ok', false, true],
+    ['Réunion client Martin — 21 déc.', 'Comptes rendus', 'Léa Moreau', "aujourd'hui", 'prep', true, true],
+    ['Guide RH — Congés et absences', 'Ressources humaines', 'Sophie Martin', 'hier', 'ok', false, true],
+    ['Note de cadrage projet Atlas', 'Procédures', 'Léa Moreau', '15 déc.', 'err', true, false],
+    ['FAQ — Outils internes et accès', 'FAQ', 'Thomas Petit', '18 déc.', 'ok', false, false],
+    ["Procédure d'accueil d'un nouveau client", 'Procédures', 'Sophie Martin', '16 déc.', 'ok', false, false]
   ];
   const resultats = [
-    [partages[0], 'Pour un client <mark>indépendant</mark>, la facture reprend le numéro SIRET et un délai de paiement de 30 jours…'],
-    [partages[6], 'Le devis signé sert de base à la <mark>facturation</mark> : reprenez les lignes et le taux convenu…'],
-    [{ f: 'MD', t: 'FAQ — Délais de paiement et relances', c: 'FAQ', a: 'Thomas Petit', d: '2 déc.', s: 'ok' }, 'Un <mark>freelance</mark> client qui paie en retard reçoit une relance à J+7 puis à J+15…']
+    ['Procédure de facturation des indépendants', 'Facturation', 'Sophie Martin', '12 déc.', 'ok', false, false, 'La facture d\'un <mark>client indépendant</mark> est émise au plus tard 5 jours ouvrés après la fin de la mission…'],
+    ['FAQ — Facturation', 'FAQ', 'Thomas Petit', '2 déc.', 'ok', false, false, 'Peut-on <mark>facturer un auto-entrepreneur</mark> sans TVA ? Oui, avec la mention « TVA non applicable »…'],
+    ['Modèle de facture NexaWorks', 'Facturation', 'Sophie Martin', '28 nov.', 'ok', false, false, 'Modèle à utiliser pour tout <mark>prestataire externe</mark> : SIRET, adresse, conditions de paiement…']
   ];
-  const perso = [
-    { f: 'PDF', t: 'Dossier client Dupont', c: 'Dossiers clients', d: "aujourd'hui", s: 'ok', k: 'Dupont, taux horaire' },
-    { f: 'PDF', t: 'Contrat — Atelier Bois', c: 'Dossiers clients', d: '14 déc.', s: 'ok' },
-    { f: 'TXT', t: "Notes d'appel — Mme Garnier", c: 'Dossiers clients', d: '9 déc.', s: 'prep' }
-  ];
-  document.getElementById('liste-p').innerHTML = partages.map(d => ligne(d)).join('');
-  document.getElementById('liste-r').innerHTML = resultats.map(([d, x]) => ligne(d, false, x)).join('');
-  document.getElementById('liste-e').innerHTML = perso.map(d => ligne(d, true)).join('');
-
-  /* Cases du code : avance automatique, retour arrière, collage d'un code entier */
-  document.querySelectorAll('[data-code]').forEach(g => {
-    g.innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<input type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Chiffre ${i} sur 6">`).join('');
-    const cases = [...g.querySelectorAll('input')];
-    const verifier = () => {
-      if (!g.hasAttribute('data-ouvre') || !cases.every(c => c.value)) return;
-      cases.forEach(c => { c.disabled = true; });
-      document.getElementById('verif').hidden = false;
-      setTimeout(() => {
-        document.getElementById('verif').hidden = true;
-        cases.forEach(c => { c.disabled = false; c.value = ''; });
-        window.majMaquette('espace', 'ouvert');
-      }, 700);
-    };
-    cases.forEach((c, i) => {
-      c.addEventListener('input', () => {
-        c.value = c.value.replace(/\D/g, '').slice(-1);
-        if (c.value && cases[i + 1]) cases[i + 1].focus();
-        verifier();
-      });
-      c.addEventListener('keydown', e => { if (e.key === 'Backspace' && !c.value && cases[i - 1]) cases[i - 1].focus(); });
-      c.addEventListener('paste', e => {
-        const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
-        if (!t) return;
-        e.preventDefault();
-        t.split('').forEach((n, j) => { if (cases[j]) cases[j].value = n; });
-        (cases[t.length] || cases[5]).focus();
-        verifier();
-      });
-    });
-  });
-  document.addEventListener('click', e => {
-    const v = e.target.closest('[data-voir]');
-    if (v) {
-      const g = v.parentElement.querySelector('[data-code]');
-      const montre = g.querySelector('input').type === 'password';
-      g.querySelectorAll('input').forEach(c => { c.type = montre ? 'text' : 'password'; });
-      v.lastChild.textContent = montre ? 'Masquer le code' : 'Afficher le code';
-      return;
-    }
-    const p = e.target.closest('[data-pop]');
-    document.querySelectorAll('.pop').forEach(x => { if (!p || x !== p.nextElementSibling) { x.hidden = true; x.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
-    if (p) { const pop = p.nextElementSibling; pop.hidden = !pop.hidden; p.setAttribute('aria-expanded', String(!pop.hidden)); }
-    const f = e.target.closest('#btn-filtres');
-    if (f) { const o = document.getElementById('filtres').classList.toggle('ouverts'); f.setAttribute('aria-expanded', String(o)); }
-  });
-
-  document.getElementById('compris').addEventListener('change', e => {
-    document.getElementById('creer').disabled = !e.target.checked;
-    document.getElementById('creer-aide').hidden = e.target.checked;
-  });
-  let minuteur;
+  const ajoute = ['Procédure relances clients', 'Facturation', 'Léa Moreau', "à l'instant", 'prep', true, false];
+  const st = { ok: '<span class="etat-doc ok">Prêt</span>', prep: '<span class="etat-doc prep">En préparation</span>', err: '<span class="etat-doc err">Erreur</span>' };
+  const ligne = (d, e) => {
+    const peut = d[5] || e.role === 'admin';
+    return `<li class="carte dl">
+      <div class="h"><a href="#" data-set="volet=ouvert">${d[0]}</a>${st[d[4]]}${d[6] && e.etat === 'complet' ? '<span class="badge b-new">Nouveau</span>' : ''}</div>
+      <div class="m"><span class="badge b-partage" data-ico="globe">Partagé</span><span class="badge">${d[1]}</span><span class="petit discret">${d[2]} · ${d[3]}</span></div>
+      ${d[7] ? `<p class="extrait">${d[7]}</p>` : ''}
+      ${peut ? `<div class="act"><button class="btn btn-s btn-sm" type="button"><span data-ico="edit"></span>Modifier</button><button class="btn btn-dan btn-sm" type="button"><span data-ico="trash"></span>Supprimer</button></div>` : ''}
+    </li>`;
+  };
   window.MAQUETTE = {
     page: 'bibliotheque',
-    titre: 'Bibliothèque et espace personnel',
-    etat: { onglet: 'partages', etat: 'complet', espace: 'verrouille', role: 'collab', modale: 'non' },
+    titre: 'Bibliothèque — documents partagés',
+    etat: { etat: 'complet', volet: 'ferme', role: 'collab' },
     controles: [
-      { cle: 'onglet', libelle: 'Onglet', options: [['partages', 'Documents partagés'], ['personnel', 'Espace personnel']] },
-      { cle: 'etat', libelle: 'État', si: 'onglet:partages', options: [['complet', 'Complet'], ['recherche', 'Résultats de recherche'], ['vide', 'Vide (aucun résultat)'], ['chargement', 'Chargement'], ['erreur', 'Erreur']] },
-      { cle: 'espace', libelle: 'Espace', si: 'onglet:personnel', options: [['a-creer', 'À créer'], ['verrouille', 'Verrouillé'], ['code-faux', 'Code faux'], ['injoignable', 'Vérification impossible'], ['bloque', 'Bloqué'], ['oublie-simple', 'Code oublié (sans archivage)'], ['oublie', 'Code oublié (avec archivage)'], ['ouvert', 'Ouvert'], ['ouvert-vide', 'Ouvert vide'], ['avertissement', 'Avant verrouillage'], ['archive', 'Archivé (avec archivage)']] },
-      { cle: 'role', libelle: 'Rôle', si: 'onglet:partages', options: [['collab', 'Collaborateur'], ['admin', 'Administrateur']] }
+      { cle: 'etat', libelle: 'État', options: [['complet', 'Complet'], ['recherche', 'Résultats de recherche'], ['vide', 'Aucun résultat'], ['chargement', 'Chargement'], ['erreur', 'Erreur'], ['ajoute', 'Document ajouté']] },
+      { cle: 'volet', libelle: 'Volet de lecture', options: [['ferme', 'Fermé'], ['ouvert', 'Ouvert']] },
+      { cle: 'role', libelle: 'Rôle', options: [['collab', 'Collaborateur (Léa)'], ['admin', 'Administrateur']] }
     ],
-    apres: s => {
-      document.getElementById('tab-p').setAttribute('aria-selected', String(s.onglet === 'partages'));
-      document.getElementById('tab-e').setAttribute('aria-selected', String(s.onglet === 'personnel'));
-      document.getElementById('rech').value = s.etat === 'recherche' ? 'facturer un freelance' : s.etat === 'vide' ? 'cantine vendredi' : '';
-      document.querySelectorAll('[data-ouvre]').forEach(g => {
-        g.classList.toggle('err', s.espace === 'code-faux');
-        g.querySelectorAll('input').forEach(c => { c.disabled = s.espace === 'bloque'; });
-      });
-      clearInterval(minuteur);
-      if (s.onglet === 'personnel' && s.espace === 'avertissement') {
-        let n = 60;
-        const el = document.getElementById('compte');
-        el.textContent = n;
-        minuteur = setInterval(() => { n = Math.max(0, n - 1); el.textContent = n; if (!n) { clearInterval(minuteur); window.majMaquette('espace', 'verrouille'); } }, 1000);
-      }
-      const modale = document.querySelector('.voile:not([hidden]) .modale');
-      if (modale) (modale.querySelector('#annuler-suppr') || modale.querySelector('.btn-s')).focus();
-    }
+    apres: e => {
+      const liste = e.etat === 'recherche' ? resultats : e.etat === 'ajoute' ? [ajoute, ...docs] : docs;
+      document.getElementById('docs').innerHTML = liste.map(d => ligne(d, e)).join('');
+      document.getElementById('r').value = e.etat === 'recherche' ? 'facturer un freelance' : e.etat === 'vide' ? 'cantine vendredi' : '';
+    },
+    echap: (e, maj) => { if (e.volet !== 'ferme') { e.volet = 'ferme'; maj(); } }
   };
+  document.addEventListener('click', ev => { if (ev.target.matches('[data-voile]')) window.majMaquette('volet', 'ferme'); });
 }
 </script>
 <script src="commun.js"></script>

@@ -1,5 +1,5 @@
-/* Bibliothèque et espace personnel — VERSION B.
-   Gouverné par EXPERIENCE1.md › Écran B et DESIGN1.md (couleurs de confidentialité, PinCodeModal). */
+/* Bibliothèque et espace personnel — version finale.
+   Gouverné par EXPERIENCE.md › Écrans 5 et 6, DESIGN.md (couleurs de confidentialité, cases du code). */
 .filtres{display:grid;grid-template-columns:minmax(0,1fr) 220px auto;gap:10px;margin-bottom:16px}
 .recherche{position:relative}
 .recherche [data-ico]{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
@@ -46,7 +46,6 @@
   .dl .act{grid-column:1;grid-row:auto}
   .code6{gap:6px}
   .code6 input{width:40px;height:48px}
-  .voile.centre{padding:40px 12px}
   .choix{grid-template-columns:auto minmax(0,1fr)}
   .choix .petit{grid-column:2}
 }

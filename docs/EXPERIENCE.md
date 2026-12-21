@@ -8,14 +8,16 @@ sources:
   - "Atelier UX avec le porteur de projet, 2026-12-21"
   - "Vérification BMAD de l'UX, validée par le porteur de projet le 2026-12-21"
   - "Révision du planning, 2026-12-21 (PRD v1.7) : mot de passe oublié par e-mail seul, archivage en fin d'E01, PDF lu dans le navigateur"
+  - "Fusion des versions A et B, validée par le porteur de projet le 2026-12-21 : apparence de B, contenu de A, historique à droite, ambre réservé au personnel"
 ---
 
 # NexaMind AI — Expérience utilisateur (EXPERIENCE.md)
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont les écrans.
 > **Ce qu'il fixe :** l'organisation des écrans, ce que contient chacun, comment il réagit (vide, chargement, erreur, complet) et les parcours de bout en bout. L'apparence (couleurs, police, composants) est dans [DESIGN.md](DESIGN.md). **En cas de désaccord entre ce document et une maquette, ce document gagne.**
+> **Version :** fusion du 2026-12-21. La mise en page (barre latérale à gauche) et l'apparence viennent de la version B ; le contenu des écrans, les états et l'accessibilité viennent de la version A. Les deux versions d'origine restent dans l'historique Git (commit « Ajoute la version B de l'UX, pour comparaison »).
 
-**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
+**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Les sept [touches signature](#touches-signature) (S1 à S7) sont des **propositions** à valider. Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
 
 ## Sommaire
 
@@ -25,6 +27,7 @@ sources:
 - [Navigation](#navigation) — le menu
 - [Ton et rédaction](#ton-et-rédaction) — comment l'application parle
 - [Composants : comportements](#composants--comportements)
+- [Touches signature](#touches-signature) — sept petits détails qui distinguent NexaMind AI
 - [États communs](#états-communs) — vide, chargement, erreur, complet, accès refusé
 - [Écrans](#écrans) — le contenu et les états de chaque écran
 - [Interactions](#interactions) — clavier, souris, doigt
@@ -51,6 +54,8 @@ sources:
 | **Fenêtre (modale)** | Un cadre qui s'ouvre par-dessus la page et demande une réponse avant de continuer. |
 | **Message flottant (toast)** | Une courte confirmation qui apparaît en bas de l'écran puis disparaît (« Document ajouté »). |
 | **Lecteur d'écran** | Un logiciel qui lit l'écran à voix haute pour les personnes aveugles ou malvoyantes. |
+| **Barre latérale** | La colonne fixe à gauche de l'écran, qui contient le menu, le coffre personnel et le profil. |
+| **Volet (drawer)** | Un panneau qui glisse depuis le bord droit de l'écran, par-dessus la page, et se ferme sans la quitter. |
 | **Maquette haute / basse fidélité** | Haute : l'écran tel qu'il sera, en couleurs et avec de vrais textes. Basse (fil de fer) : des blocs gris qui montrent seulement l'emplacement des éléments. |
 
 ## Fondations
@@ -59,7 +64,7 @@ sources:
 - **En français**, vouvoiement [Décision].
 - **Accessibilité : WCAG 2.2 niveau AA** dès le départ [Décision] — détail dans [Accessibilité](#accessibilité).
 - **Deux rôles** [PRD] : collaborateur et administrateur. L'interface d'un collaborateur ne montre **jamais** ce qu'il n'a pas le droit de faire (pas de bouton grisé) [PRD CAP-4].
-- **Deux mondes de documents** [PRD] : les **documents partagés** (tout le monde les lit) et l'**espace personnel** (l'auteur seul, derrière un code à 6 chiffres). Le violet et l'icône 🔒 signalent toujours le personnel.
+- **Deux mondes de documents** [PRD] : les **documents partagés** (tout le monde les lit) et l'**espace personnel** (l'auteur seul, derrière un code à 6 chiffres). L'ambre et le cadenas 🔒 signalent toujours le personnel ; le bleu et le globe 🌐, le partagé.
 - **Le serveur décide, l'écran affiche** [PRD INV-21, INV-25] : l'interface masque ce qui est interdit pour le confort, mais la protection réelle est faite par la base de données et le serveur. Un écran ne doit jamais être la seule barrière.
 
 ## Architecture de l'information
@@ -72,7 +77,7 @@ sources:
 | **Tableau de bord** | `/` | Connecté | Accueil : poser une question, voir les nouveautés | [**Haute fidélité**](maquettes/tableau-de-bord.html) |
 | **Assistant** | `/assistant` et `/assistant/{id}` | Connecté | Converser avec l'IA ; historique | [**Haute fidélité**](maquettes/assistant.html) |
 | **Bibliothèque — partagés** | `/bibliotheque` | Connecté | Lister, chercher, filtrer les documents partagés | [**Haute fidélité**](maquettes/bibliotheque.html) |
-| **Bibliothèque — espace personnel** | `/bibliotheque/personnel` | Son propriétaire | Créer le code, ouvrir l'espace, gérer ses dossiers clients | [**Haute fidélité**](maquettes/bibliotheque.html) |
+| **Bibliothèque — espace personnel** | `/bibliotheque/personnel` | Son propriétaire | Créer le code, ouvrir l'espace, gérer ses dossiers clients | [**Haute fidélité**](maquettes/espace-personnel.html) |
 | Document | `/documents/{id}` | Selon les droits | Lire un document, son résumé, le modifier | [Basse fidélité](maquettes/ecrans-secondaires.html#document) |
 | Ajouter / modifier un document | `/documents/nouveau`, `/documents/{id}/modifier` | Connecté (modifier : auteur ou administrateur) | Ajouter un fichier ou un texte, le classer, valider le résumé | [Basse fidélité](maquettes/ecrans-secondaires.html#ajout) |
 | Administration | `/admin` | Administrateur | Tous les documents partagés, catégories, liste des utilisateurs | [Basse fidélité](maquettes/ecrans-secondaires.html#admin) |
@@ -101,22 +106,24 @@ flowchart TD
 
 ## Navigation
 
-**Choix du porteur de projet [Décision] :** menu **en haut** sur ordinateur, bouton **☰ à droite** sur tablette et téléphone.
+**Choix du porteur de projet [Décision, fusion du 2026-12-21] :** une **barre latérale à gauche** sur ordinateur (comme les maquettes du formateur), rangée derrière un bouton **☰ à droite** sur tablette et téléphone. Elle remplace le menu horizontal de la version A.
 
-| | Ordinateur (≥ 1024 px) | Tablette et téléphone (< 1024 px) |
-|---|---|---|
-| Gauche | Logo « NexaMind AI » (lien vers le Tableau de bord) | Logo |
-| Milieu | Tableau de bord · Assistant · Bibliothèque · Administration *(administrateur seulement)* | — |
-| Droite | Indicateur d'espace personnel · Avatar (menu : nom, rôle, « Se déconnecter ») | Indicateur d'espace (icône) · bouton ☰ |
+| Zone de la barre latérale (250 px) | Contenu |
+|---|---|
+| Haut | Logo « NexaMind AI » (lien vers le Tableau de bord) |
+| Menu | Tableau de bord · Bibliothèque · Assistant IA · Administration *(administrateur seulement)*. Lien actif sur fond indigo pâle. |
+| Sous le menu | Bouton « Rechercher… Ctrl K » qui ouvre la palette de recherche ([S4](#touches-signature)) |
+| Bas | Le **coffre personnel** (voir ci-dessous), puis le profil : avatar, nom, rôle, bouton « Se déconnecter » |
 
-**Panneau du menu ☰** : descend sous la barre, sur toute la largeur. Contenu : les liens (un par ligne, 48 px de haut, lien actif marqué), l'état de l'espace personnel avec son action (« Ouvrir mon espace » ou « Verrouiller »), le nom de l'utilisateur, « Se déconnecter ». Il se ferme par ✕, par la touche Échap, en touchant en dehors ou en choisissant un lien.
+**Tablette et téléphone (< 1024 px)** : une barre du haut avec le logo à gauche et, à droite, l'état de l'espace (« 🔒 Verrouillé » ou « 🔓 Ouvert ») puis le bouton ☰. Le ☰ fait glisser la barre latérale depuis la droite, avec un voile sombre derrière ; il devient ✕. Le volet se ferme par ✕, par la touche Échap, en touchant le voile ou en choisissant un lien. Fermé, il est retiré du parcours au clavier.
 
-**Indicateur d'espace personnel** (toujours visible) :
-- « 🔒 Espace verrouillé » → clic : va sur l'espace personnel (saisie du code).
-- « 🔓 Espace ouvert » → clic : petit menu « Aller à mon espace » / « Verrouiller maintenant ».
-- Espace jamais créé : « 🔒 Créer mon espace » → mène à la création du code.
+**Coffre personnel** (toujours visible, en bas de la barre latérale) :
+- Verrouillé : « 🔒 Espace perso verrouillé · Vos dossiers clients sont masqués. » + bouton « Ouvrir » → la fenêtre du code.
+- Ouvert : « 🔓 Espace perso ouvert », l'**anneau de minuterie** avec les minutes restantes avant le verrouillage automatique ([S3](#touches-signature)), bouton « Verrouiller ».
+- Jamais créé : « Créez votre espace pour ranger vos dossiers clients à l'abri. » + « Créer mon espace ».
+- Il se met à jour partout dès que l'espace s'ouvre ou se verrouille.
 
-**Dans la page Assistant**, une seconde navigation propre à l'écran : la liste des conversations (colonne de gauche sur ordinateur, bouton « Historique » sur téléphone).
+**Dans la page Assistant**, une seconde navigation propre à l'écran : la liste des conversations, **en colonne à droite du chat** sur ordinateur [Décision, fusion], dans un volet ouvert par le bouton « Historique » sur téléphone.
 
 ## Ton et rédaction
 
@@ -144,19 +151,36 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 
 | Composant | Où | Comportement |
 |---|---|---|
-| **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. Sous la barre, une ligne indique la portée : « Réponses fondées sur les documents partagés » ou, espace ouvert, « … et sur votre espace personnel 🔓 » [PRD INV-16]. |
-| **Réponse de l'assistant** | Assistant | Le texte s'affiche **au fur et à mesure** de sa rédaction [PRD OKR-3]. Sous la réponse : « Sources » (1 à 5 sources citées) puis, si utile, « À lire aussi » (2 ou 3 documents suggérés) [PRD CAP-8]. Bouton « Copier la réponse ». |
-| **Source citée** | Assistant | Clic : ouvre le document dans un nouvel onglet. Source personnelle : marquée « 🔒 Personnel » [PRD INV-20] ; si l'espace s'est verrouillé entre-temps, le clic mène à la saisie du code. |
-| **Liste des conversations** | Assistant | Groupée par « Aujourd'hui », « Hier », « Cette semaine », « Plus ancien ». Titre = début de la première question (50 caractères). Conversation active surlignée. Bouton « + Nouvelle conversation » en tête. |
-| **Ligne de document** | Bibliothèque, Administration | Clic sur le titre : ouvre le document. Menu « ⋯ » (Modifier, Supprimer) **présent seulement** pour l'auteur et l'administrateur [PRD INV-10, INV-11]. |
+| **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. La portée est toujours affichée [PRD INV-16] : au Tableau de bord, une ligne sous la barre (« Réponses fondées sur les documents partagés », ou « … et sur votre espace personnel ») ; dans l'Assistant, un bandeau en haut du chat (« 🌐 Interroge : Partagés uniquement » + « Ouvrir mon espace », ou « 🔓 Interroge : Partagés + Espace personnel »). |
+| **Réponse de l'assistant** | Assistant | Le texte s'affiche **au fur et à mesure** de sa rédaction [PRD OKR-3]. Sous la réponse, dans cet ordre : la **ligne de preuve** ([S2](#touches-signature)), « Sources » (1 à 5 pilules de source) puis, si utile, « À lire aussi » (2 ou 3 documents suggérés) [PRD CAP-8]. Bouton « Copier la réponse ». |
+| **Source citée (pilule)** | Assistant | Pilule bleue avec globe (partagée) ou ambre avec cadenas, « Personnel · {titre} » [PRD INV-20]. Clic : ouvre le **volet de lecture** sur le passage cité, surligné ([S1](#touches-signature)), sans quitter la conversation [Décision, fusion]. Si l'espace s'est verrouillé entre-temps, le clic ouvre la fenêtre du code. |
+| **Volet de lecture** | Assistant, Bibliothèque, Tableau de bord | Glisse depuis la droite (plein écran sur téléphone). Badges, titre, auteur et date, **résumé en 3 points**, contenu complet, puis « Ouvrir la page du document » (écran 7) et « Demander à l'assistant ». Se ferme par ✕, Échap ou clic sur le voile ; le focus revient à la pilule ou au titre d'origine. |
+| **Palette Ctrl + K** | Partout | Voir [S4](#touches-signature). |
+| **Liste des conversations** | Assistant (colonne de droite) | Groupée par « Aujourd'hui », « Hier », « Cette semaine », « Plus ancien ». Titre = début de la première question (50 caractères). Une conversation qui a utilisé des documents personnels porte un petit cadenas. Conversation active surlignée. Bouton « + Nouvelle conversation » en tête. |
+| **Ligne de document** | Bibliothèque, Administration | Clic sur le titre : ouvre le **volet de lecture**. Boutons « Modifier » et « Supprimer » **présents seulement** pour l'auteur et l'administrateur [PRD INV-10, INV-11]. Badge « Nouveau » sur les documents ajoutés depuis la dernière visite ([S6](#touches-signature)). |
 | **Recherche** | Bibliothèque | **Portée [Décision] :** l'onglet « Documents partagés » cherche seulement dans les documents partagés ; l'onglet « Mon espace » cherche seulement dans les documents personnels (espace ouvert). Seul l'assistant mélange les deux, quand l'espace est ouvert [PRD INV-16]. Champ « Rechercher par le sens… ». La recherche part après Entrée ou clic sur la loupe (pas à chaque lettre). Les résultats sont classés « par pertinence », avec l'extrait le plus proche de la question. ✕ efface et revient à la liste [PRD CAP-7]. |
 | **Filtres** | Bibliothèque | Liste déroulante « Catégorie » et case « Mes documents seulement ». Les filtres s'appliquent aussi aux résultats de recherche. Le nombre de résultats est annoncé aux lecteurs d'écran. |
 | **Cases du code** | Espace personnel | 6 cases, une par chiffre ; le curseur avance tout seul ; Retour arrière recule ; **coller un code de 6 chiffres remplit les 6 cases** (règle WCAG : on ne bloque pas le copier-coller ni les gestionnaires de mots de passe). Validation automatique au 6ᵉ chiffre. Seuls les chiffres sont acceptés (clavier numérique sur téléphone). |
-| **Indicateur d'espace** | Barre de menu | Voir [Navigation](#navigation). Se met à jour partout dès que l'espace s'ouvre ou se verrouille. |
+| **Coffre personnel** | Barre latérale | Voir [Navigation](#navigation). |
+| **Fenêtre du code** | Espace personnel, sources personnelles, ajout d'un document personnel | Fenêtre centrée (en bas de l'écran sur téléphone) : cadenas ambre, « Votre espace personnel est verrouillé », les 6 cases, rappel « Code unique, non modifiable et non récupérable », bouton « Ouvrir mon espace », lien « Code oublié ? ». ✕ referme sans ouvrir. |
 | **Avertissement de verrouillage** | Partout, espace ouvert | **1 minute avant** le verrouillage automatique (après 14 min d'inactivité), une fenêtre : « Votre espace personnel va se verrouiller dans 60 secondes. » Boutons « Rester ouvert » (principal) et « Verrouiller maintenant ». Compte à rebours lu par les lecteurs d'écran toutes les 20 s. Règle WCAG « délai réglable » [Décision — complète PRD INV-7]. |
 | **Fenêtre de confirmation** | Suppression, code oublié | Titre qui nomme l'objet, conséquence en une phrase, bouton d'action (rouge pour supprimer) et « Annuler ». Le focus va sur « Annuler » à l'ouverture. Échap = Annuler. |
 | **Message flottant** | Partout | Confirme une action réussie (« Document ajouté »). Annoncé aux lecteurs d'écran. Jamais pour une erreur bloquante (celles-ci restent affichées dans la page). |
-| **Statut de document** | Listes, page document | « ⏳ En préparation » → « ✓ Prêt » (mise à jour sans recharger la page) ou « ⚠ Erreur » avec la raison et « Réessayer » [PRD cycle de vie du document]. |
+| **Statut de document** | Listes, page document | Pastille + mot : « En préparation » (gris-bleu) → « Prêt » (vert), mis à jour sans recharger la page, ou « Erreur » (rouge) avec la raison et « Réessayer » [PRD cycle de vie du document]. |
+
+## Touches signature
+
+Sept petits détails ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge [Proposition, à valider]. Chacun est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Aucun ne change le périmètre du PRD. Leur apparence est dans [DESIGN.md — Touches signature](DESIGN.md#touches-signature) ; dans les maquettes, la plupart portent une étiquette orange en pointillés.
+
+| # | Nom | Comportement | Lien avec le PRD |
+|---|---|---|---|
+| S1 | **Passage surligné** | Une source ouverte depuis une réponse ouvre le volet de lecture **déjà défilé jusqu'au passage utilisé**, surligné en indigo pâle avec la mention « Passage utilisé par l'assistant ». Même chose sur la page complète du document (écran 7). | Vérifier une source (UJ-1, INV-19) |
+| S2 | **Ligne de preuve** | Sous chaque réponse : « ✓ Fondée sur {n} passages de {m} documents · mis à jour il y a {durée} » (date de la dernière modification du plus ancien document cité). Absente si l'assistant n'a rien trouvé. | Réponses sourcées (CAP-8), crainte d'une information obsolète |
+| S3 | **Coffre à minuterie** | Espace ouvert : un anneau se vide en 15 minutes dans le coffre, avec les minutes restantes. Toute activité le remplit à nouveau. À 1 minute, l'avertissement s'affiche (D2). | Verrouillage automatique (INV-7, INV-25) |
+| S4 | **Ctrl + K** | Depuis n'importe quel écran connecté, Ctrl + K (⌘ + K sur Mac), ou le bouton « Rechercher… » de la barre latérale, ouvre une palette : un champ « Posez une question ou cherchez un document… », 2 questions suggérées et les 3 derniers documents ouverts. Entrée pose la question à l'assistant ; ↑ ↓ choisissent ; Échap ferme et rend le focus. Raccourci à deux touches (règle WCAG 2.1.4 respectée). | Assistant (CAP-8), recherche (CAP-7) |
+| S5 | **Premiers pas** | Nouvel utilisateur : sur le Tableau de bord, une carte « Vos premiers pas » avec 3 étapes à cocher (créer son compte ✓, poser une première question, créer son espace personnel) et une barre de progression. Elle disparaît une fois les 3 étapes faites, ou si on la ferme. | Premier succès en moins de 3 minutes (OKR-6) |
+| S6 | **Nouveau depuis votre visite** | Sous « Bonjour Léa » : « {n} nouveaux documents depuis votre dernière visite » (lien vers la liste) ; un badge « Nouveau » sur ces documents dans le Tableau de bord et la Bibliothèque. Masqué s'il n'y a rien de nouveau. | Tableau de bord (CAP-10) |
+| S7 | **Constellation vivante** | Le symbole de l'IA est une constellation de 4 points. Pendant « Je cherche dans les documents… », ses points s'allument l'un après l'autre, à la place des trois petits points habituels. Immobile si l'utilisateur a demandé de réduire les animations. | Identité visuelle |
 
 ## États communs
 
@@ -165,10 +189,10 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | État | Traitement |
 |---|---|
 | **Chargement** (moins de 300 ms) | Rien ne s'affiche, pour éviter un clignotement. |
-| **Chargement** (plus de 300 ms) | Squelettes qui reprennent la forme du contenu attendu. Le titre de la page et le menu restent visibles. Annonce « Chargement… » pour les lecteurs d'écran. |
+| **Chargement** (plus de 300 ms) | Squelettes qui reprennent la forme du contenu attendu. Le titre de la page et la barre latérale restent visibles. Annonce « Chargement… » pour les lecteurs d'écran. |
 | **Vide** | Icône, titre, une phrase d'explication, **une** action principale. Jamais une page blanche. |
 | **Erreur de chargement** | Encadré rouge dans la zone concernée : « Impossible de charger {quoi}. Vérifiez votre connexion puis réessayez. » + bouton « Réessayer ». Le reste de la page continue de fonctionner. |
-| **Hors connexion** | Bandeau ambre sous la barre de menu : « Vous êtes hors connexion. Vos actions reprendront dès le retour du réseau. » Les boutons d'envoi sont désactivés avec cette raison. |
+| **Hors connexion** | Bandeau gris en haut du contenu : « Vous êtes hors connexion. Vos actions reprendront dès le retour du réseau. » Les boutons d'envoi sont désactivés avec cette raison. |
 | **Erreur de formulaire** | Message sous chaque champ fautif + résumé en haut du formulaire (« 2 champs à corriger ») qui reçoit le focus, avec des liens vers les champs. |
 | **Accès refusé** | Pour un document partagé d'un autre : le bouton n'existe simplement pas. Pour une adresse interdite tapée à la main (le document personnel d'un autre, `/admin` pour un collaborateur) : page « Ce contenu n'existe pas ou ne vous est pas accessible. » + « Retour à l'accueil ». On ne révèle jamais qu'un document personnel existe [PRD INV-3]. |
 | **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. |
@@ -210,18 +234,18 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 - **But :** en un coup d'œil, poser une question et voir ce qui est nouveau [PRD CAP-10, OKR-6]. Maquette : [tableau-de-bord.html](maquettes/tableau-de-bord.html).
 - **Contenu, de haut en bas :**
-  1. « Bonjour {prénom} » (`display`) et la date du jour.
-  2. **Grande barre de question** : « Posez votre question à l'assistant… » + 3 suggestions cliquables (ex. « Comment facture-t-on un client indépendant ? », « Qui contacter pour un congé ? », « Quelles sont les étapes d'accueil d'un nouveau client ? »).
-  3. **3 chiffres simples** : documents partagés (« 18 documents »), mes conversations (« 7 conversations »), mes documents personnels (affiché « — » et « Espace verrouillé » tant que l'espace est fermé [PRD INV-5]).
-  4. **Derniers documents partagés** : les 5 plus récents (titre, catégorie, auteur, date) + « Voir toute la bibliothèque ».
-  5. **Reprendre une conversation** : les 3 dernières + « Voir l'historique ».
-  6. **Carte « Mon espace personnel »** : état (verrouillé / ouvert / à créer) et action.
-- **Administrateur :** même page + carte « Administration » (nombre d'utilisateurs, nombre de catégories, lien). Aucun chiffre sur les espaces personnels des autres [PRD INV-12].
-- **Mise en page :** ordinateur : barre de question pleine largeur, puis 3 chiffres en ligne, puis 2 colonnes (derniers documents à gauche, conversations + espace à droite). Téléphone : tout en une colonne, dans l'ordre ci-dessus.
+  1. « Bonjour {prénom} » (`h1`), le badge du rôle (« Collaborateur » ou « Administrateur ») et la date du jour, suivie de « {n} nouveaux documents depuis votre dernière visite » ([S6](#touches-signature)).
+  2. **Grande barre de question** : « Posez votre question à l'assistant… » + 3 suggestions cliquables (ex. « Comment facture-t-on un client indépendant ? », « Qui contacter pour un congé ? », « Quelles sont les étapes d'accueil d'un nouveau client ? ») + la ligne de portée.
+  3. **3 chiffres simples** : documents partagés (« 18 »), mes conversations (« 7 »), mes documents personnels (« — · Verrouillé » tant que l'espace est fermé [PRD INV-5], « 4 dossiers » s'il est ouvert, « À créer » s'il n'existe pas).
+  4. **Derniers documents partagés** (colonne large) : les 5 plus récents (titre, badges Partagé et catégorie, statut, badge « Nouveau », date) + « Voir toute la bibliothèque ». Clic : volet de lecture.
+  5. **Reprendre une conversation** (colonne étroite) : les 3 dernières + « Voir l'historique ».
+- **L'espace personnel** n'a plus de carte à lui : son état et son action sont dans le coffre de la barre latérale et dans le 3ᵉ chiffre [Décision, fusion].
+- **Administrateur :** même page + carte « Administration » sous les conversations (nombre d'utilisateurs, de catégories, de documents en erreur, lien). Aucun chiffre sur les espaces personnels des autres [PRD INV-12].
+- **Mise en page :** ordinateur : barre de question pleine largeur, puis 3 chiffres en ligne, puis 2 colonnes. Téléphone : tout en une colonne, dans l'ordre ci-dessus.
 
 | État | Ce qu'on voit |
 |---|---|
-| Vide (nouvel utilisateur) | Encadré de bienvenue : « Bienvenue Karim ! Posez votre première question : l'assistant répond à partir des documents de NexaWorks et cite ses sources. » La zone conversations dit « Pas encore de conversation » avec les suggestions de questions. Les documents partagés sont déjà là (base pré-remplie [PRD CAP-11]). |
+| Vide (nouvel utilisateur) | Carte « Bienvenue Karim ! Vos premiers pas » ([S5](#touches-signature)) : « L'assistant répond à partir des documents de NexaWorks et cite toujours ses sources. » et les 3 étapes. La zone conversations dit « Pas encore de conversation. Essayez une question suggérée ci-dessus. » Pas de ligne « nouveaux documents ». Les documents partagés sont déjà là (base pré-remplie [PRD CAP-11]). |
 | Chargement | Le bonjour et la barre de question sont **utilisables tout de suite** ; chiffres et listes en squelettes. |
 | Erreur | Chaque bloc échoue séparément : « Impossible de charger les derniers documents. » + « Réessayer ». La barre de question reste utilisable. |
 | Complet | Comme décrit ci-dessus. |
@@ -230,34 +254,35 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 - **But :** obtenir une réponse juste et sourcée, et retrouver ses échanges [PRD CAP-8, CAP-9]. Maquette : [assistant.html](maquettes/assistant.html).
 - **Mise en page :**
-  - Ordinateur : colonne de gauche (280 px) = historique ; zone principale = fil de la conversation (largeur de lecture max. 760 px) et barre de question collée en bas.
-  - Téléphone : le fil prend tout l'écran ; en haut, bouton « Historique » (ouvre la liste en panneau) et bouton « + Nouvelle ».
-- **Contenu du fil :** questions (bulles bleu nuit à droite), réponses (bulles blanches à gauche), et sous chaque réponse :
-  - **Sources** : cartes cliquables (titre, catégorie, « 🔒 Personnel » s'il y a lieu) [PRD INV-19, INV-20] ;
+  - Ordinateur : barre latérale à gauche ; au centre, le bandeau de portée, le fil de la conversation (largeur de lecture max. 760 px) et la barre de question collée en bas ; **à droite, la colonne de l'historique (280 px)** [Décision, fusion — comme les maquettes du formateur].
+  - Téléphone : le fil prend tout l'écran ; en haut, bouton « Historique » (ouvre la liste dans un volet) et bouton « + Nouvelle ».
+- **Contenu du fil :** questions (bulles indigo à droite), réponses (bulles blanches à gauche, précédées du symbole constellation), et sous chaque réponse :
+  - **Ligne de preuve** : « ✓ Fondée sur 3 passages de 2 documents · mis à jour il y a 4 jours » ([S2](#touches-signature)) ;
+  - **Sources** : pilules cliquables (globe + titre, ou cadenas + « Personnel · titre ») qui ouvrent le volet de lecture au passage cité [PRD INV-19, INV-20] ;
   - **À lire aussi** : 2 ou 3 documents suggérés (surtout utile au nouvel arrivant) [PRD CAP-8] ;
   - action « Copier ».
-- **Portée affichée sous la barre de question** : « Réponses fondées uniquement sur les documents de NexaWorks. » + selon l'espace : « Votre espace personnel est verrouillé : vos dossiers clients ne sont pas utilisés. [Ouvrir mon espace] » ou « 🔓 Vos documents personnels sont aussi utilisés. » [PRD INV-16].
+- **Portée affichée en haut du chat** [PRD INV-16] : bandeau bleu « 🌐 Interroge : Partagés uniquement » avec le lien « Ouvrir mon espace », ou bandeau ambre « 🔓 Interroge : Partagés + Espace personnel ».
 
 | État | Ce qu'on voit |
 |---|---|
-| Vide (nouvelle conversation) | Symbole NexaMind, « Que voulez-vous savoir ? », phrase « Je réponds à partir des documents de NexaWorks, et je cite toujours mes sources. », 4 suggestions de questions cliquables. |
-| Chargement (question envoyée) | La question apparaît aussitôt ; dessous, « Je cherche dans les documents… » avec 3 points animés ; puis le texte s'écrit au fil de l'eau. Bouton « Arrêter » à la place d'« Envoyer ». Annonce lecteur d'écran : « Réponse en cours » puis « Réponse terminée » (pas de lecture mot à mot). |
+| Vide (nouvelle conversation) | Symbole constellation, « Que voulez-vous savoir ? », phrase « Je réponds à partir des documents de NexaWorks, et je cite toujours mes sources. », 4 suggestions de questions cliquables. |
+| Chargement (question envoyée) | La question apparaît aussitôt ; dessous, « Je cherche dans les documents… » avec la constellation qui s'allume point par point ([S7](#touches-signature)) ; puis le texte s'écrit au fil de l'eau. Bouton « Arrêter » à la place d'« Envoyer ». Annonce lecteur d'écran : « Réponse en cours » puis « Réponse terminée » (pas de lecture mot à mot). |
 | Chargement (ouverture d'une ancienne conversation) | Squelettes de bulles. |
 | **Pas de réponse dans les documents** | Réponse normale de l'assistant : « Je n'ai pas trouvé cette information dans les documents de NexaWorks. » + « Essayez de reformuler, ou consultez la bibliothèque. » Pas de rangée Sources [PRD INV-18, OKR-2]. Ce n'est **pas** une erreur : pas de rouge. |
-| Erreur (service d'IA en panne ou plus de 30 s) | Encadré rouge à la place de la réponse : « L'assistant est indisponible pour le moment. Votre question est conservée. » + « Réessayer » [PRD INV-27]. |
+| Erreur (service d'IA en panne ou plus de 30 s) | Encadré rouge à la place de la réponse : « L'assistant est indisponible pour le moment. Votre question est conservée. Vous pouvez aussi chercher dans la bibliothèque. » + « Réessayer » [PRD INV-27]. |
 | Erreur (historique) | Dans la colonne : « Impossible de charger vos conversations. » + « Réessayer ». Le fil reste utilisable. |
 | Historique vide | « Vos conversations apparaîtront ici. » |
 | Chargement de l'historique | 5 squelettes de lignes dans la colonne ; le fil reste utilisable. |
 | Réponse interrompue | Après « Arrêter » : le début de la réponse reste affiché, suivi de la mention « Réponse interrompue » et d'un bouton « Réessayer ». Pas de rangée Sources si la réponse n'est pas terminée. |
-| Réponses personnelles, espace verrouillé | Dans une ancienne conversation, une réponse qui a utilisé des documents personnels est masquée : « 🔒 Cette réponse utilise des documents de votre espace personnel. Ouvrez votre espace pour l'afficher. » [Décision — prolonge PRD INV-5]. |
+| Réponses personnelles, espace verrouillé | Dans une ancienne conversation, une réponse qui a utilisé des documents personnels est masquée, dans un encadré ambre : « 🔒 Réponse masquée. Cette réponse utilise des documents de votre espace personnel. Ouvrez votre espace pour l'afficher. » + « Ouvrir mon espace » [Décision — prolonge PRD INV-5]. |
 | Complet | Fil de questions et réponses sourcées ; on peut poursuivre la conversation [PRD CAP-9]. |
 
 ### Écran 5 — Bibliothèque : documents partagés
 
 - **But :** trouver, consulter et gérer les documents partagés [PRD CAP-3, CAP-4, CAP-7]. Maquette : [bibliotheque.html](maquettes/bibliotheque.html).
-- **Contenu :** titre « Bibliothèque » ; deux onglets **« Documents partagés (18) »** et **« 🔒 Mon espace personnel »** ; bouton principal « + Ajouter un document » ; champ « Rechercher par le sens… » ; filtres « Catégorie » et « Mes documents seulement » ; liste des documents (voir [Ligne de document](DESIGN.md#components)), triés du plus récent au plus ancien, 20 par page avec « Afficher plus ».
-- **Résultats de recherche :** « 5 résultats pour « facturer un freelance » — classés par pertinence », chaque résultat montre l'extrait trouvé. Lien « Poser plutôt la question à l'assistant ».
-- **Droits :** menu « ⋯ » uniquement sur ses propres documents (collaborateur) ou sur tous (administrateur).
+- **Contenu :** titre « Bibliothèque » et, à droite, le bouton principal « + Ajouter un document » (ouvre l'écran 8) ; deux onglets **« 🌐 Documents partagés (18) »** et **« 🔒 Mon espace personnel »** ; champ « Rechercher par le sens… » ; filtres « Catégorie » et « Mes documents seulement » ; liste des documents (voir [Ligne de document](DESIGN.md#components)), triés du plus récent au plus ancien, 20 par page avec « Afficher plus ». Clic sur un titre : **volet de lecture** (lecture rapide), avec « Ouvrir la page du document ».
+- **Résultats de recherche :** « 3 résultats pour « facturer un freelance » — classés par pertinence », chaque résultat montre l'extrait trouvé, les mots proches surlignés. Liens « Poser plutôt la question à l'assistant » et « Effacer ».
+- **Droits :** boutons « Modifier » et « Supprimer » uniquement sur ses propres documents (collaborateur) ou sur tous (administrateur).
 
 | État | Ce qu'on voit |
 |---|---|
@@ -265,22 +290,23 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Vide (filtre ou recherche sans résultat) | « Aucun document ne correspond à « {recherche} ». » + « Effacer les filtres » + « Poser la question à l'assistant ». |
 | Chargement | 6 lignes squelettes. |
 | Erreur | « Impossible de charger la bibliothèque. » + « Réessayer ». |
-| Complet | Liste paginée, statuts à jour. |
+| Complet | Liste paginée, statuts à jour, badge « Nouveau » sur les documents récents. |
+| Après un ajout | Message flottant « Document ajouté. Il sera interrogeable dans moins d'une minute. » ; le document apparaît en tête, « En préparation ». |
 
 ### Écran 6 — Bibliothèque : mon espace personnel
 
-- **But :** ranger ses dossiers clients à l'abri [PRD CAP-2, UJ-4]. Maquette : [bibliotheque.html](maquettes/bibliotheque.html) (onglet « Mon espace personnel »).
+- **But :** ranger ses dossiers clients à l'abri [PRD CAP-2, UJ-4]. Maquette : [espace-personnel.html](maquettes/espace-personnel.html).
 - **Ses états propres** (en plus des états communs) :
 
 | État de l'espace | Ce qu'on voit |
 |---|---|
 | **À créer** (premier accès) | « Créez votre code personnel ». Explication : « Ce code à 6 chiffres protège vos dossiers clients. Il est **unique, non modifiable et non récupérable**. » Conseil : « Évitez votre date de naissance ou 123456. » 6 cases, puis « Confirmez votre code » (6 cases). Case à cocher « J'ai compris que ce code ne pourra être ni changé ni récupéré » obligatoire. Bouton « Créer mon espace », **inactif tant que les deux codes ne sont pas complets et la case cochée** (la raison est écrite sous le bouton) [PRD INV-24, risques]. Si les deux codes diffèrent : « Les deux codes ne sont pas identiques. » |
-| **Verrouillé** | Grande carte centrée : cadenas violet, « Votre espace personnel est verrouillé », « Saisissez votre code à 6 chiffres. », les 6 cases, bouton « Ouvrir mon espace », lien « Code oublié ? ». Aucun titre ni nombre de documents personnels n'est visible [PRD INV-5]. |
+| **Verrouillé** | La **fenêtre du code** s'ouvre par-dessus l'onglet, dont le contenu reste masqué (blocs hachurés vides) : cadenas ambre, « Votre espace personnel est verrouillé », « Saisissez votre code à 6 chiffres pour l'ouvrir. », les 6 cases, rappel « Code unique, non modifiable et non récupérable », bouton « Ouvrir mon espace », lien « Code oublié ? ». Aucun titre ni nombre de documents personnels n'est visible [PRD INV-5]. |
 | Vérification | Les cases sont bloquées, « Vérification… ». |
 | **Code faux** | Cases en rouge, secousse légère (supprimée si animations réduites), « Code incorrect. Il vous reste {n} essais. » Les cases se vident, focus sur la première [PRD INV-8]. |
-| **Vérification impossible** | Le serveur ne répond pas : « Impossible de vérifier votre code. Réessayez. » Les cases gardent le code. **Cet échec ne compte pas comme un essai raté** [Décision]. |
-| **Bloqué** (5 erreurs) | « Trop d'essais. Votre espace est bloqué jusqu'à {heure} (15 minutes). » Cases désactivées. Le lien « Code oublié ? » reste disponible [PRD INV-8]. |
-| **Ouvert — complet** | Bandeau violet : « 🔓 Espace ouvert · Il se verrouille après 15 minutes sans activité. » + « Verrouiller maintenant ». Puis la liste de ses documents personnels (même présentation que les partagés, avec badge « 🔒 Personnel »), recherche et filtres, « + Ajouter un dossier client » [PRD INV-7]. |
+| **Vérification impossible** | Le serveur ne répond pas : « Impossible de vérifier votre code. Réessayez. » + bouton « Réessayer ». Les cases gardent le code. **Cet échec ne compte pas comme un essai raté** [Décision]. |
+| **Bloqué** (5 erreurs) | « Trop d'essais. Réessayez dans 14:59 » (compte à rebours) et « Votre espace est bloqué jusqu'à {heure}. » Cases et bouton désactivés. Le lien « Code oublié ? » reste disponible [PRD INV-8]. |
+| **Ouvert — complet** | Bandeau vert : « 🔓 Espace ouvert · il se verrouille après 15 minutes sans activité. » + « Verrouiller maintenant ». Puis la liste de ses documents personnels (même présentation que les partagés, bord ambre pâle, badge « 🔒 Personnel »), recherche et filtres, « + Ajouter un dossier client » [PRD INV-7]. |
 | **Ouvert — vide** | « Votre espace est prêt. Ajoutez votre premier dossier client : il ne sera visible que par vous. » + « Ajouter un dossier client ». |
 | **Code oublié** | Fenêtre : « Code oublié ? Votre espace actuel va être **archivé** (pas supprimé). Vous créerez un nouvel espace vide avec un nouveau code. Pendant 30 jours, vous pourrez rouvrir l'ancien espace en saisissant l'ancien code. Ensuite, il sera supprimé définitivement. » Boutons « Archiver et créer un nouvel espace » / « Annuler » [PRD INV-9, INV-29]. *Construit à la fin d'E01, si le temps le permet.* |
 | **Code oublié — avant l'archivage** | Tant que l'archivage n'est pas construit [Décision du 2026-12-21, PRD INV-9] : fenêtre « Code oublié ? Votre code ne peut pas être récupéré. Votre espace reste verrouillé et vos documents ne sont pas perdus. Vous pouvez continuer à utiliser la bibliothèque partagée et l'assistant. » Bouton « J'ai compris ». Rien n'est supprimé. |
@@ -294,12 +320,13 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 ### Écran 7 — Document
 
 - **But :** lire un document et vérifier une source [PRD UJ-1]. Maquette : [basse fidélité](maquettes/ecrans-secondaires.html#document).
+- **Deux façons de lire [Décision, fusion] :** le **volet de lecture** pour une lecture rapide sans quitter la page (depuis une source, la bibliothèque ou le tableau de bord), et cette **page complète**, qui a sa propre adresse (partage d'un lien, retour du navigateur, modification). Le volet mène à la page par « Ouvrir la page du document ». Arrivé depuis une source citée, la page défile jusqu'au passage utilisé, surligné ([S1](#touches-signature)).
 - **Contenu :** fil d'Ariane (« Bibliothèque › Facturation ») ; titre ; badges catégorie, « 🔒 Personnel » s'il y a lieu, statut ; auteur, date d'ajout, « Modifié par {nom} le {date} » s'il y a lieu (utile quand l'administratrice modifie le document d'un collègue [PRD UJ-5]), format ; mots-clés ; encadré **« Résumé en 3 points »** (si le document fait plus de 300 mots) [PRD CAP-5] ; le contenu complet (texte affiché dans la page ; pour un PDF, le texte extrait + « Télécharger le PDF ») ; actions : « Demander à l'assistant » (ouvre l'Assistant avec la question « À propos de « {titre} » : » pré-remplie [Décision]), et pour qui a le droit : « Modifier », « Supprimer ».
 
 | État | Ce qu'on voit |
 |---|---|
 | Chargement | Squelette du titre et de 8 lignes de texte. |
-| En préparation | Bandeau ambre : « Préparation en cours… Ce document sera interrogeable par l'assistant dans moins d'une minute. » Le contenu est déjà lisible [PRD OKR-5]. |
+| En préparation | Bandeau gris-bleu : « Préparation en cours… Ce document sera interrogeable par l'assistant dans moins d'une minute. » Le contenu est déjà lisible [PRD OKR-5]. |
 | Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). |
 | Introuvable / interdit | Page « Ce contenu n'existe pas ou ne vous est pas accessible. » |
 | Personnel, espace verrouillé | Redirection vers la saisie du code, puis retour au document. |
@@ -366,9 +393,9 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 ## Interactions
 
-- **Clavier :** tout se fait au clavier. Tab avance dans l'ordre de lecture ; Échap ferme la fenêtre ou le panneau ouvert ; Entrée envoie une question, Maj + Entrée va à la ligne. Un lien « Aller au contenu » apparaît au premier Tab.
-- **Souris :** survol = indication seulement (jamais d'action cachée qui n'apparaît qu'au survol : le menu « ⋯ » est toujours visible).
-- **Doigt :** zones de 44 × 44 px minimum ; aucun geste obligatoire (pas de « glisser pour supprimer »).
+- **Clavier :** tout se fait au clavier. Tab avance dans l'ordre de lecture ; Échap ferme la fenêtre, le volet ou la palette ouverte ; Entrée envoie une question, Maj + Entrée va à la ligne ; Ctrl + K ouvre la palette de recherche ([S4](#touches-signature)). Un lien « Aller au contenu » apparaît au premier Tab.
+- **Souris :** survol = indication seulement (jamais d'action cachée qui n'apparaît qu'au survol : les boutons Modifier et Supprimer sont toujours visibles).
+- **Doigt :** zones de 44 × 44 px minimum sur téléphone ; aucun geste obligatoire (pas de « glisser pour supprimer »).
 - **Retour du navigateur :** fonctionne partout (chaque écran et chaque conversation a son adresse).
 - **Interdits partout :** défilement infini (on utilise « Afficher plus »), fenêtre par-dessus une fenêtre, action qui ne marche qu'au survol, copier-coller bloqué dans un champ, délai qui coupe sans prévenir.
 
@@ -379,16 +406,17 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Règle | Application dans NexaMind AI |
 |---|---|
 | Contrastes (1.4.3, 1.4.11) | Tous les couples de couleurs de [DESIGN.md](DESIGN.md#colors) sont calculés : 4,5 pour 1 minimum pour le texte, 3 pour 1 pour les contours et icônes. |
-| Couleur jamais seule (1.4.1) | « 🔒 Personnel », « ✓ Prêt », « ⚠ Erreur » : toujours icône + mot. |
+| Couleur jamais seule (1.4.1) | « 🌐 Partagé », « 🔒 Personnel », pastille + « Prêt », « Erreur » : toujours icône ou pastille + mot. Les couleurs vives (vert, rouge) ne servent qu'aux pastilles ; le mot est écrit en teinte foncée. |
 | Agrandissement et redistribution (1.4.4, 1.4.10) | Zoom à 200 % sans perte ; aucune barre de défilement horizontale à 320 px de large. |
-| Clavier et focus visible (2.1.1, 2.4.7, 2.4.11) | Tout est utilisable au clavier ; anneau de focus visible et jamais caché sous la barre de menu fixe. |
+| Clavier et focus visible (2.1.1, 2.4.7, 2.4.11) | Tout est utilisable au clavier ; anneau de focus indigo visible et jamais caché sous la barre du haut fixe (téléphone). Volet de menu fermé : retiré du parcours au clavier. |
 | Délais réglables (2.2.1) | Avertissement 1 minute avant le verrouillage automatique de l'espace, avec « Rester ouvert ». |
-| Taille des cibles (2.5.8) | 44 × 44 px minimum. |
+| Taille des cibles (2.5.8) | 40 px de haut minimum sur ordinateur, 44 × 44 px sur téléphone (la norme demande 24 px). |
+| Raccourcis clavier (2.1.4) | Le seul raccourci, Ctrl + K, utilise deux touches : il ne se déclenche pas par erreur en tapant. |
 | Authentification accessible (3.3.8) | Copier-coller et gestionnaires de mots de passe autorisés pour le mot de passe et le code. |
 | Libellés et erreurs (3.3.1, 3.3.2, 3.3.3) | Libellé visible sur chaque champ ; erreurs écrites, reliées au champ, avec la solution. |
 | Langue (3.1.1) | Page déclarée en français (`lang="fr"`). |
 | Titres et repères (1.3.1, 2.4.2, 2.4.6) | Un titre de page unique par écran (« Assistant — NexaMind AI ») ; titres hiérarchisés ; zones repérées (menu, contenu principal). |
-| Annonces dynamiques (4.1.3) | Réponse de l'assistant, nombre de résultats, messages flottants, compte à rebours : annoncés aux lecteurs d'écran sans déplacer le focus. |
+| Annonces dynamiques (4.1.3) | Réponse de l'assistant, nombre de résultats, messages flottants, compte à rebours, minutes restantes du coffre : annoncés aux lecteurs d'écran sans déplacer le focus. |
 | Mouvements (2.3.3) | Animations coupées si l'utilisateur a choisi « réduire les animations » dans son système. |
 | Fenêtres | Le focus entre dans la fenêtre, y reste, et revient au bouton d'origine à la fermeture. |
 
@@ -398,9 +426,9 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 | Largeur | Nom | Comportement |
 |---|---|---|
-| ≥ 1024 px | Ordinateur | Menu horizontal. Tableau de bord en 2 colonnes. Assistant avec historique à gauche. Tableaux d'administration. |
-| 768 – 1023 px | Tablette | Menu ☰ à droite. Tableau de bord en 2 colonnes pour les chiffres, 1 colonne pour les listes. Assistant : historique dans un panneau. |
-| < 768 px | Téléphone | Menu ☰ à droite. Une colonne. Barre de question collée en bas de l'Assistant (au-dessus du clavier). Filtres de la Bibliothèque derrière un bouton « Filtres ». Tableaux transformés en cartes. Fenêtres en plein écran depuis le bas. |
+| ≥ 1024 px | Ordinateur | Barre latérale fixe à gauche. Tableau de bord en 2 colonnes. Assistant avec historique à droite. Volet de lecture de 480 px. Tableaux d'administration. |
+| 768 – 1023 px | Tablette | Barre latérale rangée derrière le ☰ à droite. Tableau de bord en 2 colonnes pour les chiffres, 1 colonne pour les listes. Assistant : historique dans un volet. |
+| < 768 px | Téléphone | Barre latérale rangée derrière le ☰ à droite. Une colonne. Volet de lecture en plein écran. Barre de question collée en bas de l'Assistant (au-dessus du clavier). Filtres de la Bibliothèque derrière un bouton « Filtres ». Tableaux transformés en cartes. Fenêtres en plein écran depuis le bas. |
 
 Téléphone : consultation, questions, ouverture de l'espace et ajout d'un texte collé sont confortables ; l'ajout de fichiers marche aussi, mais l'usage principal reste l'ordinateur [Décision].
 
@@ -423,7 +451,7 @@ Les personnages viennent du PRD.
 1. Léa est connectée ; elle tape dans la barre du **Tableau de bord** : « Comment facture-t-on un client indépendant ? » puis Entrée.
 2. L'**Assistant** ouvre une nouvelle conversation ; « Je cherche dans les documents… » puis la réponse en 4 étapes.
 3. Sous la réponse, la source « Procédure de facturation des indépendants » (catégorie Facturation).
-4. **Moment clé :** elle clique la source, le **Document** s'ouvre dans un nouvel onglet, le résumé en 3 points confirme la réponse ; elle répond au client sans le faire attendre.
+4. **Moment clé :** elle clique la source ; le **volet de lecture** s'ouvre sur le passage utilisé, surligné, sous le résumé en 3 points : la réponse est confirmée en deux secondes, et elle répond au client sans le faire attendre.
 
 Échec : rien trouvé → « Je n'ai pas trouvé cette information… » + lien vers la Bibliothèque.
 
@@ -451,12 +479,12 @@ Les personnages viennent du PRD.
 
 ### Parcours 4 — Léa range un dossier client dans son espace personnel (UJ-4)
 
-1. Indicateur « 🔒 Créer mon espace » → **Espace personnel**, état « À créer ».
+1. Coffre de la barre latérale « Créer mon espace » → **Espace personnel**, état « À créer ».
 2. Elle choisit son code, le confirme, coche « J'ai compris… » → « Créer mon espace ». Espace ouvert, vide.
 3. « + Ajouter un dossier client » → fichier « Dossier client Dupont.pdf », visibilité Personnel déjà choisie → « Ajouter le document ».
 4. À l'**Assistant** : « Quel est le budget du client Dupont ? » → réponse avec la source « 🔒 Personnel ».
 5. Pendant ce temps, Karim pose la même question : « Je n'ai pas trouvé cette information… » [PRD OKR-4].
-6. Léa part en réunion. Après 14 minutes sans activité, l'avertissement s'affiche ; sans réponse, l'espace se verrouille ; l'indicateur passe à « 🔒 Espace verrouillé ».
+6. Léa part en réunion. Après 14 minutes sans activité, l'avertissement s'affiche ; sans réponse, l'espace se verrouille ; le coffre passe à « 🔒 Espace perso verrouillé ».
 7. **Moment clé :** à son retour, elle saisit son code et retrouve tout ; personne d'autre n'a rien vu.
 
 Échec : 5 codes faux → bloqué 15 minutes, avec l'heure de déblocage affichée.
@@ -473,7 +501,7 @@ Ce parcours suppose l'archivage, construit à la fin d'E01 si le temps le permet
 
 ### Parcours 6 — Sophie, administratrice, entretient la plateforme (UJ-5)
 
-1. Sophie se connecte ; le menu affiche « Administration ».
+1. Sophie se connecte ; la barre latérale affiche « Administration ».
 2. **Ajouter un document** : « Procédure d'accueil des clients 2027 », partagé, catégorie « Procédures ».
 3. **Administration › Documents partagés** : elle repère l'ancienne procédure (ajoutée par un collaborateur) → « ⋯ › Supprimer » → confirmation.
 4. Elle filtre par catégorie, trouve un document mal classé → « Changer de catégorie ».
@@ -501,18 +529,19 @@ Ce parcours suppose l'archivage, construit à la fin d'E01 si le temps le permet
 
 ## Maquettes
 
-Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [maquettes/index.html](maquettes/index.html). Elles servent à **voir** ; ce document et [DESIGN.md](DESIGN.md) restent la référence.
+Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [maquettes/index.html](maquettes/index.html). Elles servent à **voir** ; ce document et [DESIGN.md](DESIGN.md) restent la référence. Chaque maquette haute fidélité a, en haut, un outil pour changer d'état, de rôle, d'état de l'espace et passer de l'ordinateur au téléphone ; Ctrl + K y ouvre la palette.
 
 | Maquette | Fidélité | Ce qu'on peut tester |
 |---|---|---|
-| [Tableau de bord](maquettes/tableau-de-bord.html) | Haute | États complet / vide (nouvel utilisateur) / chargement / erreur ; collaborateur ou administrateur ; ordinateur ou téléphone ; menu ☰ |
-| [Assistant](maquettes/assistant.html) | Haute | Complet (avec source 🔒 Personnel) / vide / chargement / réponse interrompue / « je ne trouve pas » / erreur ; espace ouvert ou verrouillé ; ordinateur ou téléphone |
-| [Bibliothèque et espace personnel](maquettes/bibliotheque.html) | Haute | Onglets partagés / personnel ; états de la liste ; états de l'espace (à créer, verrouillé, code faux, bloqué, ouvert, vide) ; avertissement de verrouillage ; ordinateur ou téléphone |
-| [Écrans secondaires](maquettes/ecrans-secondaires.html) | Basse | Connexion, inscription, mot de passe oublié (2 étapes), document, ajout d'un document, administration |
+| [Tableau de bord](maquettes/tableau-de-bord.html) | Haute | Complet / nouvel utilisateur (Premiers pas) / chargement / erreur ; espace verrouillé, ouvert (coffre à minuterie) ou à créer ; collaborateur ou administrateur ; ordinateur ou téléphone |
+| [Assistant](maquettes/assistant.html) | Haute | Réponse avec ligne de preuve et sources / recherche (constellation) / réponse interrompue / rien trouvé / réponse personnelle masquée / panne / chargement / nouvelle conversation ; volet de lecture avec passage surligné (source partagée ou personnelle) ; historique liste, chargement, vide, erreur ; espace ouvert ou verrouillé ; volet d'historique sur téléphone |
+| [Bibliothèque](maquettes/bibliotheque.html) | Haute | Complet / résultats de recherche / aucun résultat / chargement / erreur / document ajouté ; volet de lecture ; collaborateur ou administrateur |
+| [Espace personnel](maquettes/espace-personnel.html) | Haute | À créer, verrouillé, code faux, vérification impossible, bloqué, code oublié (avant et avec l'archivage), ouvert, ouvert vide, avertissement avant verrouillage, espace archivé |
+| [Écrans secondaires](maquettes/ecrans-secondaires.html) | Basse | Connexion, inscription, mot de passe oublié (2 étapes), document, ajout d'un document, administration (avec la barre latérale) |
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7).
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -535,14 +564,20 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D17 | Mot de passe oublié : lien par e-mail seul, sans numéro de mobile (PRD v1.7, INV-30). Remplace la double vérification e-mail + SMS de la v1.6 | [Mot de passe oublié](#écran-10--mot-de-passe-oublié), [Inscription](#écran-2--inscription) |
 | D18 | Code oublié : tant que l'archivage n'est pas construit (fin d'E01, si le temps le permet), un message explique que le code ne peut pas être récupéré ; rien n'est supprimé (PRD v1.7, INV-9) | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel), [Parcours 5](#parcours-5--léa-a-oublié-son-code) |
 | D19 | PDF : texte extrait dans le navigateur avant l'envoi ; un PDF sans texte est signalé tout de suite (PRD v1.7, OQ-3) | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
+| D20 | Barre latérale à gauche avec le coffre personnel et le profil, à la place du menu horizontal ; ☰ à droite sur tablette et téléphone | [Navigation](#navigation) |
+| D21 | Historique de l'assistant en colonne à droite du chat (comme les maquettes du formateur) | [Assistant](#écran-4--assistant) |
+| D22 | Apparence de la version B : blanc et indigo ; bleu + globe pour le partagé, **ambre réservé au personnel** ; « En préparation » en gris-bleu neutre | [DESIGN.md](DESIGN.md#colors) |
+| D23 | Texte de l'interface en 14 px, texte de lecture (réponses, documents) en 15 px | [DESIGN.md](DESIGN.md#typography) |
+| D24 | Une source ou un titre de document ouvre d'abord le volet de lecture ; la page complète reste accessible par « Ouvrir la page du document » | [Composants](#composants--comportements), [Document](#écran-7--document) |
+| D25 | La saisie du code se fait dans une fenêtre, par-dessus le contenu masqué ; la création du code reste une carte dans la page | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 
 ## Vérification BMAD
 
-Contrôle du 2026-12-21, refait après la révision du planning (PRD v1.7) : chaque fonctionnalité du PRD a un écran et au moins un parcours.
+Contrôle du 2026-12-21, refait après la révision du planning (PRD v1.7) puis après la fusion des versions A et B : chaque fonctionnalité du PRD a un écran et au moins un parcours.
 
 | Fonctionnalité | Écran(s) | Parcours |
 |---|---|---|
-| CAP-1 Compte sécurisé | [Connexion](#écran-1--connexion), [Inscription](#écran-2--inscription), [Mot de passe oublié](#écran-10--mot-de-passe-oublié), menu « Se déconnecter » | Parcours 0, 2, 8 |
+| CAP-1 Compte sécurisé | [Connexion](#écran-1--connexion), [Inscription](#écran-2--inscription), [Mot de passe oublié](#écran-10--mot-de-passe-oublié), bouton « Se déconnecter » de la barre latérale | Parcours 0, 2, 8 |
 | CAP-2 Espace personnel protégé | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) | Parcours 4, 5 |
 | CAP-3 Ajout de contenus | [Ajout](#écran-8--ajouter-ou-modifier-un-document) | Parcours 3, 4, 6 |
 | CAP-4 Organisation et gestion | [Bibliothèque](#écran-5--bibliothèque--documents-partagés), [Document](#écran-7--document), [Ajout](#écran-8--ajouter-ou-modifier-un-document) | Parcours 3, 6, 7 |
@@ -570,4 +605,5 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 |---|---|---|---|
 | **Espace archivé** : peut-on déplacer un document de l'espace archivé vers le nouvel espace ? | Non dans le MVP : consultation seule | Porteur de projet | Avant E02 |
 | **Arrêter une réponse** en cours d'écriture : utile pour le MVP ? | Oui, bouton « Arrêter » (simple à faire) | Document d'architecture | Avant E04 |
+| **Touches signature** : lesquelles garder ? | Toutes (chacune est petite) ; si le temps manque, garder S1, S2, S3 et S6, et faire S4, S5 et S7 en dernier | Porteur de projet | Avant E01 |
 | **Service d'envoi des e-mails** (PRD OQ-5) : l'offre gratuite de Supabase Auth suffit-elle ? | Oui pour le MVP (peu d'utilisateurs) ; sinon, un service d'e-mails externe | Document d'architecture | Avant E01 |

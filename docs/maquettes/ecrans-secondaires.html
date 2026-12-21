@@ -10,7 +10,7 @@
 <style>
 /* Basse fidélité : seul l'emplacement des éléments compte. Couleurs et formes définitives : DESIGN.md.
    Contenu et états : EXPERIENCE.md (écrans 1, 2, 7, 8 et 9). */
-:root{color-scheme:light;--ink:#2B2F36;--gris:#6B717B;--trait:#9AA0A8;--fond:#F4F5F6;--l:#D5D8DC;--note:#0E7471}
+:root{color-scheme:light;--ink:#2B2F36;--gris:#6B717B;--trait:#9AA0A8;--fond:#F4F5F6;--l:#D5D8DC;--note:#4F46E5}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:#E9EBEE;color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
@@ -20,7 +20,7 @@ a{color:var(--note)}
 .haut-in{max-width:1240px;margin:0 auto;padding:20px 16px;display:grid;gap:8px}
 .haut h1{margin:0;font-size:28px;line-height:1.15}
 .haut p{margin:0;color:#C9CDD3;max-width:75ch}
-.haut a{color:#9EE7DF}
+.haut a{color:#C7D2FE}
 .sommaire{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #D5D8DC}
 .sommaire-in{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
 .sommaire a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
@@ -34,6 +34,13 @@ section h2{margin:0 0 4px;font-size:24px}
 .notes li{display:flex;gap:10px}
 .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--note);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
 /* Vocabulaire fil de fer */
+.wf.ls{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.wside{background:#EEF0F3;border-right:1.5px solid var(--trait);padding:10px 8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.wside .x{background:#fff;border-radius:4px;padding:2px 8px;font-weight:600;margin-bottom:6px}
+.wl{display:block;padding:4px 6px;border-radius:4px}
+.wl.on{background:#fff;font-weight:700;box-shadow:inset 3px 0 0 #555B64}
+.wcoffre{margin-top:auto;border:1.5px dashed var(--trait);border-radius:6px;padding:6px;background:#fff}
+
 .wf{background:#fff;border:2px solid var(--trait);border-radius:10px;overflow:hidden;font-size:14px;position:relative}
 .wf.tel{border-radius:24px;border-width:6px;border-color:#2B2F36}
 .wb{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;background:#C8CCD2}
@@ -66,7 +73,7 @@ section h2{margin:0 0 4px;font-size:24px}
 .deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .etape{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
 .etape>b{width:22px;height:22px;border-radius:50%;border:1.5px solid #555B64;display:grid;place-items:center;font-size:12px}
-@media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.duo .tel{max-width:300px}}
+@media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.duo .tel{max-width:300px}.wf.ls{grid-template-columns:minmax(0,1fr)}.wside{display:none}}
 @media (max-width:560px){.trois,.deux{grid-template-columns:minmax(0,1fr)}.col2{grid-template-columns:minmax(0,1fr)}.haut h1{font-size:24px}}
 </style>
 </head>
@@ -75,7 +82,7 @@ section h2{margin:0 0 4px;font-size:24px}
   <div class="haut-in">
     <p><a href="index.html">← Toutes les maquettes</a></p>
     <h1>Écrans secondaires — maquettes basse fidélité</h1>
-    <p>Des blocs gris qui montrent seulement <strong>où</strong> se trouvent les éléments. Les couleurs, la police et les formes définitives sont dans DESIGN.md ; le contenu exact et les états (vide, chargement, erreur, complet) sont dans EXPERIENCE.md. Les numéros renvoient aux notes sous chaque écran.</p>
+    <p>Des blocs gris qui montrent seulement <strong>où</strong> se trouvent les éléments. La barre latérale à gauche est celle des maquettes haute fidélité. Les couleurs, la police et les formes définitives sont dans DESIGN.md ; le contenu exact et les états (vide, chargement, erreur, complet) sont dans EXPERIENCE.md. Les numéros renvoient aux notes sous chaque écran.</p>
   </div>
 </header>
 <nav class="sommaire" aria-label="Écrans">
@@ -229,8 +236,8 @@ section h2{margin:0 0 4px;font-size:24px}
   <div class="duo">
     <div>
       <p class="legende">Ordinateur</p>
-      <div class="wf">
-        <div class="wb"><span class="x">Logo</span><span class="x">Tableau de bord · Assistant · Bibliothèque</span><span class="d"><span class="x">🔒</span><span class="x">Avatar</span></span></div>
+      <div class="wf ls">
+        <div class="wside"><span class="x">◆ NexaMind AI</span><span class="wl">Tableau de bord</span><span class="wl on">Bibliothèque</span><span class="wl">Assistant IA</span><span class="wl" style="border:1.5px solid var(--trait)">Rechercher… Ctrl K</span><span class="wcoffre">🔒 Coffre perso</span><span class="wl">Avatar · Nom · rôle</span></div>
         <div class="wc" style="max-width:760px;margin:0 auto;padding:24px 16px">
           <span style="font-size:12px">Bibliothèque › Facturation</span>
           <div class="rang" style="justify-content:space-between">
@@ -262,8 +269,8 @@ section h2{margin:0 0 4px;font-size:24px}
     </div>
   </div>
   <ul class="notes">
-    <li><span class="n">1</span>Affiché seulement si le document dépasse 300 mots (CAP-5).</li>
-    <li><span class="n">2</span>Texte complet. En préparation : bandeau ambre « Préparation en cours… » au-dessus ; en erreur : bandeau rouge avec « Réessayer ».</li>
+    <li><span class="n">1</span>Affiché seulement si le document dépasse 300 mots (CAP-5). Arrivé depuis une source citée par l'assistant, la page défile jusqu'au passage utilisé, surligné en indigo pâle (touche signature S1).</li>
+    <li><span class="n">2</span>Texte complet. En préparation : bandeau gris-bleu « Préparation en cours… » au-dessus ; en erreur : bandeau rouge avec « Réessayer ».</li>
     <li><span class="n">3</span>Ouvre l'assistant avec la question « À propos de « {titre} » : » déjà écrite.</li>
     <li><span class="n">4</span>Modifier et Supprimer n'existent que pour l'auteur et l'administrateur.</li>
   </ul>
@@ -276,8 +283,8 @@ section h2{margin:0 0 4px;font-size:24px}
   <div class="duo">
     <div>
       <p class="legende">Ordinateur (une seule page, étapes les unes sous les autres)</p>
-      <div class="wf">
-        <div class="wb"><span class="x">Logo</span><span class="x">Tableau de bord · Assistant · Bibliothèque</span><span class="d"><span class="x">🔒</span><span class="x">Avatar</span></span></div>
+      <div class="wf ls">
+        <div class="wside"><span class="x">◆ NexaMind AI</span><span class="wl">Tableau de bord</span><span class="wl on">Bibliothèque</span><span class="wl">Assistant IA</span><span class="wl" style="border:1.5px solid var(--trait)">Rechercher… Ctrl K</span><span class="wcoffre">🔒 Coffre perso</span><span class="wl">Avatar · Nom · rôle</span></div>
         <div class="wc" style="max-width:760px;margin:0 auto;padding:24px 16px;gap:18px">
           <span class="t" style="font-size:20px">Ajouter un document</span>
           <div class="etape"><b>1</b><div class="f" style="gap:8px">
@@ -340,8 +347,8 @@ section h2{margin:0 0 4px;font-size:24px}
   <div class="duo">
     <div>
       <p class="legende">Ordinateur — onglet « Documents partagés »</p>
-      <div class="wf">
-        <div class="wb"><span class="x">Logo</span><span class="x">Tableau de bord · Assistant · Bibliothèque · <u>Administration</u></span><span class="d"><span class="x">🔒</span><span class="x">Avatar</span></span></div>
+      <div class="wf ls">
+        <div class="wside"><span class="x">◆ NexaMind AI</span><span class="wl">Tableau de bord</span><span class="wl">Bibliothèque</span><span class="wl">Assistant IA</span><span class="wl on">Administration</span><span class="wl" style="border:1.5px solid var(--trait)">Rechercher… Ctrl K</span><span class="wcoffre">🔒 Coffre perso</span><span class="wl">Avatar · Nom · rôle</span></div>
         <div class="wc" style="padding:24px">
           <span class="t" style="font-size:20px">Administration</span>
           <div class="tab"><span class="on">Documents partagés</span><span>Catégories <span class="n">2</span></span><span>Utilisateurs <span class="n">3</span></span></div>

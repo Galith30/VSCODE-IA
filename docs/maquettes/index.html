@@ -4,44 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maquettes UX — NexaMind AI</title>
-<meta name="claude:search" content="Sommaire des maquettes UX de NexaMind AI, une plateforme interne de connaissances avec assistant IA. La page mène aux maquettes haute fidélité du tableau de bord, de l'assistant et de la bibliothèque avec l'espace personnel, et aux maquettes basse fidélité des écrans secondaires. Elle montre aussi la palette bleu nuit, turquoise et violet et la police Inter.">
+<meta name="claude:search" content="Sommaire des maquettes UX de NexaMind AI, une plateforme interne de connaissances avec assistant IA, version finale qui fusionne les versions A et B : barre latérale à gauche, style blanc et indigo, ambre réservé à l'espace personnel. Mène aux maquettes haute fidélité du tableau de bord, de l'assistant, de la bibliothèque et de l'espace personnel, et aux écrans secondaires en basse fidélité. Présente les 7 touches signature, la palette et la police Inter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--nuit:#14213D;--primary:#1E3A5F;--accent:#2EC4B6;--accent-strong:#0E7471;--accent-soft:#E3F4F2;--bg:#F7F6F2;--text:#1A2233;--muted:#545C6B;--border:#E2E0D8;--personal:#5B3E96;--personal-soft:#EFE9F8}
+:root{color-scheme:light;--bg:#F8FAFC;--text:#0F172A;--muted:#475569;--border:#E2E8F0;--primary:#4F46E5;--soft:#EEF2FF;--ai-border:#C7D2FE;--toast:#1E1B4B}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--accent-strong)}
-:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-.tete{background:var(--nuit);color:#fff}
-.tete-in{max-width:1240px;margin:0 auto;padding:40px 16px 48px;display:grid;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--primary)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tete{background:var(--toast);color:#fff}
+.tete-in{max-width:1100px;margin:0 auto;padding:40px 20px 56px;display:grid;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
 .sym{width:36px;height:36px;border-radius:9px;background:var(--primary);display:grid;place-items:center}
-.sym svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round}
-h1{margin:8px 0 0;font-size:44px;line-height:1.05;letter-spacing:-.02em}
-.tete p{margin:0;color:#C9D3E3;max-width:62ch;font-size:17px}
-main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
-.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:-24px}
-.carte{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;display:grid;gap:8px;text-decoration:none;color:var(--text);box-shadow:0 2px 8px rgba(20,33,61,.08)}
-.carte:hover{border-color:var(--accent-strong)}
-.carte h2{margin:0;font-size:20px}
-.carte p{margin:0;color:var(--muted);font-size:15px}
-.tag{justify-self:start;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong)}
-.tag.bas{background:#ECEDEF;color:#3A3F48}
-.carte .go{font-weight:600;color:var(--accent-strong)}
-h3{font-size:20px;margin:48px 0 16px}
+.sym svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+h1{margin:8px 0 0;font-size:40px;line-height:1.1;letter-spacing:-.02em}
+.tete p{margin:0;color:#E0E7FF;max-width:66ch;font-size:16px}
+main{max-width:1100px;margin:0 auto;padding:0 20px 64px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:-28px}
+.carte{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:grid;gap:6px;align-content:start;text-decoration:none;color:var(--text);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.carte:hover{border-color:var(--ai-border);background:var(--soft)}
+.carte h2{margin:0;font-size:18px;color:var(--primary)}
+.carte p{margin:0;color:var(--muted);font-size:14px}
+.tag{justify-self:start;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--primary)}
+.tag.bas{background:#F1F5F9;color:#334155}
+h3{font-size:20px;margin:44px 0 6px;letter-spacing:-.01em}
+.chapo{margin:0 0 16px;color:var(--muted);max-width:75ch}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.s{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.s .num{grid-row:span 2;width:34px;height:34px;border-radius:9px;background:#FFEDD5;color:#7C2D12;border:1px dashed #FB923C;display:grid;place-items:center;font-weight:700;font-size:13px}
+.s b{font-size:15px}
+.s p{margin:0;color:var(--muted);font-size:14px}
+.s a{font-size:13px}
 .palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .coul{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#fff}
-.coul div{height:72px}
+.coul div{height:64px}
 .coul p{margin:0;padding:10px 12px;font-size:14px;line-height:1.4}
 .coul b{display:block}
 .typo{background:#fff;border:1px solid var(--border);border-radius:12px;padding:24px;display:grid;gap:10px}
-.typo .d{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
-.typo .h{font-size:20px;font-weight:600}
-.typo .c{font-size:14px;color:var(--muted)}
-.mode{margin-top:32px;font-size:15px;color:var(--muted)}
+.typo .d{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.3}
+.typo .h{font-size:18px;font-weight:600}
+.typo .r{font-size:15px;line-height:1.65}
+.typo .c{font-size:12px;color:var(--muted);font-weight:500}
+.mode{margin-top:32px;font-size:14px;color:var(--muted)}
 .mode code{background:#fff;border:1px solid var(--border);border-radius:6px;padding:1px 6px}
-@media (max-width:600px){h1{font-size:32px}}
+@media (max-width:600px){h1{font-size:30px}}
 </style>
 </head>
 <body>
@@ -49,56 +56,58 @@ h3{font-size:20px;margin:48px 0 16px}
   <div class="tete-in">
     <div class="logo"><span class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="12" cy="20" r="1.6"/><path d="M6.4 7l3.2 3M17.6 7l-3.2 3M12 15v3.4"/></svg></span>NexaMind AI</div>
     <h1>Maquettes de l'expérience utilisateur</h1>
-    <p>Trois écrans clés en haute fidélité, à tester dans tous leurs états, et les écrans secondaires en basse fidélité. Chaque maquette a, en haut, un petit outil pour changer d'état et passer de l'ordinateur au téléphone.</p>
+    <p>Version finale du 21 décembre : l'apparence de la version B (barre latérale à gauche, blanc et indigo) et le contenu complet de la version A (tous les écrans, tous les états, l'accessibilité). Chaque maquette a, en haut, un petit outil pour changer d'état et passer de l'ordinateur au téléphone. Personnes et documents fictifs.</p>
   </div>
 </header>
 <main>
   <div class="cartes">
-    <a class="carte" href="tableau-de-bord.html">
-      <span class="tag">Haute fidélité</span>
-      <h2>Tableau de bord</h2>
-      <p>L'accueil après connexion : poser une question, voir les nouveautés, l'état de l'espace personnel.</p>
-      <span class="go">Ouvrir →</span>
-    </a>
-    <a class="carte" href="assistant.html">
-      <span class="tag">Haute fidélité</span>
-      <h2>Assistant</h2>
-      <p>Les réponses sourcées, la source « 🔒 Personnel », l'historique, le cas « je ne trouve pas » et la panne.</p>
-      <span class="go">Ouvrir →</span>
-    </a>
-    <a class="carte" href="bibliotheque.html">
-      <span class="tag">Haute fidélité</span>
-      <h2>Bibliothèque et espace personnel</h2>
-      <p>Recherche par le sens, filtres, droits ; création du code, verrouillage, blocage, code oublié.</p>
-      <span class="go">Ouvrir →</span>
-    </a>
-    <a class="carte" href="ecrans-secondaires.html">
-      <span class="tag bas">Basse fidélité</span>
-      <h2>Écrans secondaires</h2>
-      <p>Connexion, inscription, mot de passe oublié, document, ajout d'un document avec résumé, administration.</p>
-      <span class="go">Ouvrir →</span>
-    </a>
+    <a class="carte" href="tableau-de-bord.html"><span class="tag">Haute fidélité</span><h2>Tableau de bord</h2>
+      <p>Question directe, nouveautés depuis la dernière visite, chiffres clés, conversations à reprendre, Premiers pas pour un nouvel utilisateur.</p></a>
+    <a class="carte" href="assistant.html"><span class="tag">Haute fidélité</span><h2>Assistant IA</h2>
+      <p>Historique à droite, périmètre interrogé, ligne de preuve, sources en pilules, passage surligné, rien trouvé, réponse masquée, panne.</p></a>
+    <a class="carte" href="bibliotheque.html"><span class="tag">Haute fidélité</span><h2>Bibliothèque</h2>
+      <p>Recherche par le sens avec extraits, filtres, droits Modifier / Supprimer, volet de lecture, document ajouté.</p></a>
+    <a class="carte" href="espace-personnel.html"><span class="tag">Haute fidélité</span><h2>Espace personnel</h2>
+      <p>Création du code, fenêtre du code, code faux, blocage, code oublié, avertissement avant verrouillage, espace archivé.</p></a>
+    <a class="carte" href="ecrans-secondaires.html"><span class="tag bas">Basse fidélité</span><h2>Écrans secondaires</h2>
+      <p>Connexion, inscription, mot de passe oublié, page d'un document, ajout d'un document, administration.</p></a>
+  </div>
+
+  <h3>Les 7 touches signature</h3>
+  <p class="chapo">De petits détails pour que NexaMind AI ne ressemble pas aux autres projets. Ils servent tous la même idée : <b>prouver d'où viennent les réponses et protéger le privé</b>. Dans les maquettes, la plupart portent une étiquette orange en pointillés (S1, S2…). Ce sont des propositions, à valider.</p>
+  <div class="sig">
+    <div class="s"><span class="num">S1</span><b>Passage surligné</b><p>En ouvrant une source, le volet défile jusqu'au passage utilisé par l'assistant, surligné. <a href="assistant.html?volet=partage">Voir</a></p></div>
+    <div class="s"><span class="num">S2</span><b>Ligne de preuve</b><p>« Fondée sur 3 passages de 2 documents · mis à jour il y a 4 jours » sous chaque réponse. <a href="assistant.html">Voir</a></p></div>
+    <div class="s"><span class="num">S3</span><b>Coffre à minuterie</b><p>Espace ouvert : un anneau ambre se vide en 15 minutes dans la barre latérale. <a href="tableau-de-bord.html?espace=ouvert">Voir</a></p></div>
+    <div class="s"><span class="num">S4</span><b>Ctrl + K</b><p>Depuis n'importe quelle page, une palette pour poser une question ou retrouver un document. Essayez Ctrl + K dans une maquette.</p></div>
+    <div class="s"><span class="num">S5</span><b>Premiers pas</b><p>3 étapes à cocher pour un nouvel utilisateur, pour réussir en moins de 3 minutes. <a href="tableau-de-bord.html?etat=vide">Voir</a></p></div>
+    <div class="s"><span class="num">S6</span><b>Nouveau depuis votre visite</b><p>« 3 nouveaux documents depuis votre dernière visite » et un badge « Nouveau ». <a href="tableau-de-bord.html">Voir</a></p></div>
+    <div class="s"><span class="num">S7</span><b>Constellation vivante</b><p>Le symbole de l'IA est une constellation ; pendant la recherche, ses points s'allument un à un. <a href="assistant.html?conv=recherche">Voir</a></p></div>
   </div>
 
   <h3>La palette</h3>
+  <p class="chapo">Bleu + globe pour ce qui est partagé, ambre + cadenas pour ce qui est personnel : la couleur n'est jamais seule.</p>
   <div class="palette">
-    <div class="coul"><div style="background:#14213D"></div><p><b>Bleu nuit</b>Barre de menu, boutons principaux</p></div>
-    <div class="coul"><div style="background:#2EC4B6"></div><p><b>Turquoise</b>Repère actif, sources de l'IA</p></div>
-    <div class="coul"><div style="background:#5B3E96"></div><p><b>Violet</b>Réservé à l'espace personnel</p></div>
-    <div class="coul"><div style="background:#F7F6F2"></div><p><b>Blanc cassé</b>Fond des pages</p></div>
-    <div class="coul"><div style="background:#1A2233"></div><p><b>Presque noir</b>Texte</p></div>
-    <div class="coul"><div style="background:#B42318"></div><p><b>Rouge</b>Erreurs, suppression</p></div>
+    <div class="coul"><div style="background:#4F46E5"></div><p><b>Indigo</b>Actions, lien actif, IA</p></div>
+    <div class="coul"><div style="background:#1D4ED8"></div><p><b>Bleu</b>Documents partagés</p></div>
+    <div class="coul"><div style="background:#B45309"></div><p><b>Ambre</b>Réservé à l'espace personnel</p></div>
+    <div class="coul"><div style="background:#64748B"></div><p><b>Gris-bleu</b>« En préparation », contours des champs</p></div>
+    <div class="coul"><div style="background:#047857"></div><p><b>Vert</b>« Prêt », espace ouvert</p></div>
+    <div class="coul"><div style="background:#B91C1C"></div><p><b>Rouge</b>Erreurs, suppression</p></div>
+    <div class="coul"><div style="background:#F8FAFC"></div><p><b>Gris très clair</b>Fond des pages</p></div>
+    <div class="coul"><div style="background:#0F172A"></div><p><b>Presque noir</b>Texte</p></div>
   </div>
 
   <h3>La police : Inter</h3>
   <div class="typo">
     <span class="d">Bonjour Léa</span>
     <span class="h">Derniers documents partagés</span>
-    <span>Texte courant en 16 px : lisible sur écran comme sur téléphone, même longtemps.</span>
-    <span class="c">Petit texte en 14 px : dates, auteurs, aides. Jamais plus petit.</span>
+    <span class="r">Texte de lecture en 15 px : les réponses de l'assistant et le contenu des documents.</span>
+    <span>Texte de l'interface en 14 px : listes, champs, boutons.</span>
+    <span class="c">Badges et dates en 12 px. Jamais pour un texte à lire.</span>
   </div>
 
-  <p class="mode">Toutes les couleurs respectent la norme d'accessibilité WCAG 2.2 AA (contrastes calculés). Les règles complètes sont dans <code>docs/DESIGN.md</code> et <code>docs/EXPERIENCE.md</code> : en cas de désaccord avec une maquette, ce sont eux qui ont raison.</p>
+  <p class="mode">Toutes les couleurs respectent la norme d'accessibilité WCAG 2.2 AA (contrastes calculés). Les règles complètes sont dans <code>docs/DESIGN.md</code> et <code>docs/EXPERIENCE.md</code> : en cas de désaccord avec une maquette, ce sont eux qui ont raison. Les versions A et B d'origine restent dans l'historique Git.</p>
 </main>
 </body>
 </html>
