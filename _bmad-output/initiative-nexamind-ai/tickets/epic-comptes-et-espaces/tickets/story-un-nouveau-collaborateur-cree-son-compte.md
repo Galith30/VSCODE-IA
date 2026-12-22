@@ -43,7 +43,7 @@ Un visiteur s'inscrit et arrive sur un accueil provisoire à son nom, avec le r�
 | INV-21 | Un visiteur sans session lit la table des profils | Aucune ligne reçue | Test automatique |
 | E01-REQ-03 | E-mail déjà inscrit | « Cette adresse e-mail a déjà un compte. » sous le champ ; saisie conservée, sauf le mot de passe | Essai à l'écran |
 | E01-REQ-03 | Mot de passe de 7 caractères, à l'écran puis envoyé directement à Supabase | Message sous le champ ; aucun compte créé dans les deux cas | Essai à l'écran et test automatique |
-| E01-REQ-03 | Nom vide ou e-mail mal écrit | Message sous le champ, relié au champ pour un lecteur d'écran | Essai avec NVDA |
+| E01-REQ-03 | Nom vide ou e-mail mal écrit | Message sous le champ, relié au champ pour un lecteur d'écran | Essai à l'écran et relecture du code ; NVDA à la fin du sprint |
 | E01-REQ-01 | Réseau coupé pendant l'envoi | Message d'erreur avec quoi faire ; saisie conservée | Essai à l'écran |
 | E01-REQ-04 | Compte « Karim Benali » | « Bonjour Karim » et badge « Collaborateur » | Essai à l'écran |
 | E01-REQ-04 | Accueil ouvert sans session | Aucun nom ni rôle affiché ; lien vers l'inscription | Fenêtre privée |

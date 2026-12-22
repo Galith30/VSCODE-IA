@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.2.0
+version: 1.3.0
 status: final
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,6 +11,7 @@ sources:
   - DESIGN.md
   - "Atelier architecture avec le porteur de projet, 2026-12-22"
   - "Découpage du lot E01 validé par le porteur de projet, 2026-12-22 : compte administrateur, documents personnels, mise en ligne en E02"
+  - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : epics.md (ordre E01, E02, E05, E03, E04)"
   - "Code existant : package.json, next.config.ts, src/proxy.ts, src/lib/supabase/"
   - "Documentation Next.js 16.5.3 installée : node_modules/next/dist/docs/"
   - "Pages officielles de Supabase, Vercel, Gemini et Resend, consultées le 2026-12-22 (voir « Sources vérifiées »)"
@@ -20,9 +21,9 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) et aligné sur le découpage du lot E01 (version 1.2).
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3).
 
-**D'où vient chaque choix ?** **[Imposé]** par la formation · **[PRD]** repris du [PRD v1.10](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
+**D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.11](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
 ## Sommaire
 
@@ -76,24 +77,26 @@ NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle 
 
 ## Outils choisis
 
+**Pourquoi ces outils ?** Next.js, Supabase, pgvector, Gemini et Vercel sont des choix du porteur de projet [Décision] : stack autorisée par l'[énoncé](enonce-challenge.md), Next.js et Supabase étant aussi les outils travaillés dans la formation. La « stack » est l'ensemble des outils techniques.
+
 | Outil | Version | À quoi il sert | Pourquoi lui |
 |---|---|---|---|
-| **Next.js** [Imposé] | 16.5.3, installée | Les écrans et le serveur | Un seul projet contient tout, donc moins de choses à relier. |
+| **Next.js** [Décision] | 16.5.3, installée | Les écrans et le serveur | Un seul projet contient tout, donc moins de choses à relier. |
 | **React** | 19.3.1, installée | Construire les écrans | Il est fourni avec Next.js. |
 | **TypeScript** | 5, installée | Le langage du code | Il signale beaucoup d'erreurs avant de lancer l'application. |
 | **Tailwind CSS** | 4, installée | L'apparence | Il reprend directement les couleurs de [DESIGN.md](DESIGN.md). |
-| **Supabase** [Imposé] | Service en ligne | Comptes, base, fichiers | Trois besoins couverts par un seul service gratuit au départ. |
+| **Supabase** [Décision] | Service en ligne | Comptes, base, fichiers | Trois besoins couverts par un seul service gratuit au départ. |
 | **@supabase/ssr** et **supabase-js** | 0.12.7 et 2.120.1, installées | Relier Next.js à Supabase | Ce sont les outils officiels, déjà en place. |
-| **pgvector** [Imposé] | Extension de Supabase | La recherche par le sens | Les vecteurs restent à côté des documents, sous les mêmes règles de sécurité. |
-| **Gemini 3.5 Flash-Lite** [Imposé : Gemini] | `gemini-3.5-flash-lite` | Rédiger réponses et résumés | C'est le moins cher des modèles que Google conseille aux nouveaux projets. |
-| **Gemini Embedding 2** [Imposé : Gemini] | `gemini-embedding-2` | Transformer le sens en nombres | C'est le plus récent, et il comprend plus de 100 langues. |
+| **pgvector** [Décision] | Extension de Supabase | La recherche par le sens | Les vecteurs restent à côté des documents, sous les mêmes règles de sécurité. |
+| **Gemini 3.5 Flash-Lite** [Décision] | `gemini-3.5-flash-lite` | Rédiger réponses et résumés | C'est le moins cher des modèles que Google conseille aux nouveaux projets. |
+| **Gemini Embedding 2** [Décision] | `gemini-embedding-2` | Transformer le sens en nombres | C'est le plus récent, et il comprend plus de 100 langues. |
 | **@google/genai** | 3.12.0, à installer | Appeler Gemini | C'est l'outil officiel de Google, pour les deux modèles. |
 | **pdf.js** (`pdfjs-dist`) [PRD] | 6.5.438, à installer | Lire le texte des PDF dans le navigateur | Le serveur n'a pas à traiter de gros fichiers. |
 | **Zod** | 4.6.7, à installer | Vérifier les données reçues | Une donnée mal formée est refusée avant d'atteindre la base. |
 | **Vitest** | 5.1.2, à installer | Tests automatiques | Il rejoue les tests de confidentialité après chaque changement. |
 | **CLI Supabase** | 3.7.0, à installer | Gérer les migrations | La base peut être reconstruite à l'identique. |
 | **Resend** | Service en ligne | Envoyer les e-mails | 100 e-mails gratuits par jour, et il se branche sur Supabase. |
-| **Vercel** [Imposé] | Offre Hobby | Mettre l'application en ligne | Il est fait par les créateurs de Next.js : presque rien à régler. |
+| **Vercel** [Décision] | Offre Hobby | Mettre l'application en ligne | Il est fait par les créateurs de Next.js : presque rien à régler. |
 
 ## Grandes briques
 
@@ -160,6 +163,8 @@ sequenceDiagram
 ```
 
 ### Trajet 2 — Ajouter un document
+
+**Avant l'IA** (E02 et E05), ce trajet s'arrête à l'enregistrement : ni résumé, ni passages, et le document est aussitôt « Prêt ».
 
 ```mermaid
 sequenceDiagram
@@ -232,7 +237,7 @@ erDiagram
 
 Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout. **Un document personnel est toujours dans « Dossiers clients », et un document partagé jamais** : la base le vérifie (INV-31). Une catégorie ordinaire ne contient donc que des documents partagés, et l'administrateur ne peut pas deviner l'existence d'un document caché.
 
-**Deux dates de visite.** Garder aussi la visite précédente évite que les badges « Nouveau » disparaissent dès la première page ouverte.
+**Deux dates de visite.** Une nouvelle visite commence après 30 minutes sans activité [Décision]. Garder aussi la visite précédente évite que les badges « Nouveau » disparaissent dès la première page ouverte.
 
 **Fichiers :** un seul espace de stockage privé, nommé `documents`. Chaque utilisateur dépose dans son propre dossier. Le téléchargement passe par un lien valable 60 secondes, créé après vérification des droits. **Un fichier suit les droits de son document :** pour un document personnel, il faut donc que l'espace soit ouvert. Un fichier sans document n'est lisible par personne.
 
@@ -259,7 +264,7 @@ Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout. *
 | Lot | Contrôle | Niveau exigé |
 |---|---|---|
 | E03 | 10 recherches de test | Bon document dans les 3 premiers, 8 fois sur 10 |
-| E02, E03, E04 | 10 questions pièges, avec un second compte | 0 fuite, sinon le lot est refusé |
+| E02, E03, E04 | 10 questions pièges, avec un second compte. En E02 et E03, sans assistant, elles sont jouées comme des recherches [Décision]. | 0 fuite, sinon le lot est refusé |
 | E04 | 10 questions de test | 8 bonnes réponses, 1 « je ne trouve pas » au maximum |
 | E04 | 5 questions hors sujet | 5 aveux d'ignorance |
 | E04 | Début de la réponse | Moins de 5 secondes (médiane) |
@@ -296,7 +301,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-5 — La clé secrète Supabase est réservée à une liste fermée
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
-- **Règle :** la clé secrète sert uniquement à : créer, vérifier, ouvrir et fermer l'espace personnel, écrire les passages et le statut d'un document, supprimer un fichier après vérification des droits, compter les demandes de lien, compter l'usage et le coût de l'IA, donner à l'administrateur la liste des utilisateurs avec leur e-mail, charger les données de démonstration. Elle vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Règle :** la clé secrète sert uniquement à : créer, vérifier, ouvrir et fermer l'espace personnel, écrire les passages et le statut d'un document, supprimer un fichier après vérification des droits, compter les demandes de lien, compter l'usage et le coût de l'IA, donner à l'administrateur la liste des utilisateurs avec leur e-mail, charger les données de démonstration. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
 - **Pourquoi :** cette clé ouvre tout ; moins elle sert, moins on se trompe.
 
 ### AD-6 — Les fichiers vont directement du navigateur à Supabase
@@ -310,13 +315,15 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Évite :** des passages périmés qui restent utilisés par l'assistant.
 - **Règle :** enregistrer un nouveau contenu retire aussitôt les anciens passages, augmente la version et met le statut « En préparation ». Le serveur prépare ensuite le document après avoir répondu (fonction `after` de Next.js). Il écrit les passages seulement si la version n'a pas changé.
 - **Suppression :** supprimer un document retire en une seule opération ses passages et les extraits cités dans les conversations, puis son fichier. L'ordre compte : même si l'effacement du fichier échoue, plus personne ne peut le lire, et il sera nettoyé ensuite. « Remplacer le fichier » supprime aussi l'ancien. La source affiche alors « Document supprimé » ; la réponse déjà écrite reste.
+- **Documents ajoutés avant l'IA :** ils sont « Prêt » sans passages. Quand E03 arrive, la migration les met en « Erreur » avec la raison « Ce document n'a pas encore été préparé. », et « Réessayer » les prépare. Aucun nouveau statut n'est créé [Décision]. Les données de démonstration sont rechargées par le script.
 - **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » s'affiche donc « Erreur », avec « Réessayer ».
 - **Pourquoi :** un service spécialisé dans les tâches longues serait excessif pour des documents préparés en quelques secondes.
 
 ### AD-8 — Une seule fonction de recherche
-- **Concerne :** E03, E04 (CAP-7, CAP-8, INV-15, INV-33).
+- **Concerne :** E02, E03, E04 (CAP-7, CAP-8, INV-15, INV-33).
 - **Évite :** deux recherches qui n'appliquent pas les mêmes droits.
 - **Règle :** la Bibliothèque et l'assistant appellent la même fonction de la base, avec une portée (partagés, personnel ou les deux) et des filtres (catégorie, mes documents). Elle s'exécute avec les droits de l'utilisateur. Elle compare tous les passages autorisés, sans index approximatif.
+- **Ordre de construction :** la recherche par mots exacts est livrée en E02 et fonctionne seule jusqu'à E03. Elle devient ensuite la recherche de secours.
 - **Secours :** si Gemini est en panne, ou si une limite d'IA est atteinte, la Bibliothèque cherche les **mots exacts** dans le titre, les mots-clés et le texte. Cette recherche est faite par la base seule, avec les mêmes droits, et ne coûte rien. L'écran le signale. L'assistant, lui, n'a pas de secours : il a besoin de Gemini pour rédiger.
 - **Pourquoi :** avec quelques milliers de passages, la comparaison complète est assez rapide et n'oublie aucun résultat.
 
@@ -327,7 +334,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Pourquoi :** Google recommande 768, 1 536 ou 3 072 ; le plus petit économise la place gratuite.
 
 ### AD-10 — Tout contenu dérivé du personnel reste personnel
-- **Concerne :** E04, E05 (INV-5, INV-14, D1).
+- **Concerne :** E04 (INV-5, INV-14, D1), y compris les conversations du tableau de bord.
 - **Évite :** une fuite par l'historique plutôt que par le document.
 - **Règle :** une réponse est marquée « personnel » si un passage personnel **ou une réponse déjà marquée** a été transmis à l'IA. La RLS masque le texte et les sources de ces réponses quand l'espace est verrouillé. Elles ne sont alors plus transmises à l'IA. L'écran reçoit seulement leur existence, pour afficher « Réponse masquée ».
 - **Pourquoi :** le résumé d'un secret reste un secret.
@@ -336,6 +343,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** E04 (OKR-3, INV-27).
 - **Évite :** un bouton qui cache la réponse pendant que l'IA continue de coûter.
 - **Règle :** l'assistant passe par une adresse serveur dédiée, pas par une action de formulaire. Elle envoie des événements : début, texte, sources, fin, erreur. « Arrêter » coupe la connexion ; le serveur arrête Gemini et enregistre le début du texte avec l'état « interrompue ».
+- **En deux temps :** la première story livre la réponse complète d'un seul coup, déjà par cette adresse ; la suivante ajoute l'écriture au fil de l'eau [Décision]. Rien n'est ainsi à refaire.
 - **Réglage :** l'annulation est à activer dans la configuration Vercel (`supportsCancellation`).
 - **Pourquoi :** la doc Next.js précise que les actions d'un utilisateur passent une par une ; une réponse longue bloquerait les autres boutons.
 
@@ -351,7 +359,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Pourquoi :** Supabase garde la partie sensible, et Resend ne fait que transporter l'e-mail.
 
 ### AD-13 — Des limites par personne et un plafond pour toute l'application
-- **Concerne :** E02, E03, E04 (INV-34).
+- **Concerne :** E03, E04 (INV-34).
 - **Évite :** une facture surprise, ou un crédit vidé par quelques comptes, car l'inscription est ouverte.
 - **Limites par personne et par jour [Décision] :** 30 questions, 20 résumés, 30 préparations de document et 100 recherches par le sens. Un résumé lit seulement les 50 000 premiers caractères (environ 20 pages) ; l'écran le dit si le texte est plus long.
 - **Plafond de l'application :** 1 $ d'IA par jour, tous comptes confondus [Décision].
@@ -559,13 +567,15 @@ tests/                droits, questions pièges, recherche
 | Lot | Apporte aux lots suivants | Décisions à respecter |
 |---|---|---|
 | **E01 — Comptes et espaces** | Session, rôles, espace personnel, fonction « cet espace est-il ouvert ? », codes d'erreur, envoi d'e-mails, compte administrateur de développement | AD-1 à AD-5, AD-12, AD-14 |
-| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, résumés, lien entre document personnel et espace, données de démonstration, mise en ligne | AD-2, AD-3, AD-5 à AD-7, AD-13, AD-14 |
-| **E03 — Recherche** | Passages, vecteurs, fonction de recherche | AD-2, AD-3, AD-5, AD-7 à AD-9, AD-13 |
-| **E04 — Assistant** | Conversations, sources, quota | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
-| **E05 — Tableau de bord** | Accueil et chiffres | AD-2, AD-3, AD-10, AD-14 |
+| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, recherche par mots exacts, lien entre document personnel et espace, données de démonstration, mise en ligne | AD-2, AD-3, AD-5 à AD-8, AD-14 |
+| **E05 — Tableau de bord** | Accueil sans IA, préférences, palette de recherche | AD-2, AD-3, AD-14 |
+| **E03 — Recherche** | Passages, vecteurs, recherche par le sens, limites et plafond d'IA | AD-2, AD-3, AD-5, AD-7 à AD-9, AD-13 |
+| **E04 — Assistant** | Conversations, sources, résumés, parties IA du tableau de bord | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
+
+L'ordre du tableau est l'ordre de construction. À la fin d'E05, l'application fonctionne sans aucune clé Gemini [Décision].
 
 **Trois points à partager entre lots :**
-- E02 pose la version et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt ».
+- E02 pose la version et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt », et l'écran n'affiche pas de statut (voir [EXPERIENCE.md](EXPERIENCE.md#avant-larrivée-de-lia)).
 - E01 donne à chaque espace personnel son identifiant et livre la fonction « cet espace est-il ouvert ? ». E02 crée les documents et relie chaque document personnel à **un** espace précis [Décision]. L'archivage (INV-9, INV-28, INV-29) pourra ainsi s'ajouter sans refaire la base.
 - Quand l'espace est verrouillé, la base répond « 0 document ». L'écran doit donc demander l'état de l'espace, et afficher « — · Verrouillé » plutôt que « 0 ».
 
@@ -581,12 +591,12 @@ Contrôle du 2026-12-22 sur le PRD et l'UX. C'est une relecture des documents : 
 | CAP-2 Espace personnel protégé | 6 Espace personnel, coffre de la barre latérale | Serveur, base | AD-3, AD-4 | E01 |
 | CAP-3 Ajout de contenus | 8 Ajouter ou modifier | Navigateur, fichiers, base | AD-6 | E02 |
 | CAP-4 Organisation et gestion | 5 Bibliothèque, 7 Document, 8 Ajouter ou modifier | Accès aux données, base, fichiers | AD-2, AD-7 | E02 |
-| CAP-5 Résumé automatique | 7 Document, 8 Ajouter ou modifier | Module IA, Gemini | AD-13 | E02 |
+| CAP-5 Résumé automatique | 7 Document, 8 Ajouter ou modifier | Module IA, Gemini | AD-13 | E04 |
 | CAP-6 Préparation pour l'IA | Statuts dans 5, 7 et 9 | Module IA, Gemini, pgvector | AD-7, AD-9, AD-13 | E03 |
-| CAP-7 Recherche | 5 Bibliothèque, 6 Espace personnel, palette Ctrl + K | Base, pgvector, Gemini, mots exacts en secours | AD-8, AD-9, AD-13 | E03 |
+| CAP-7 Recherche | 5 Bibliothèque, 6 Espace personnel, palette Ctrl + K | Base, pgvector, Gemini, mots exacts en secours | AD-8, AD-9, AD-13 | E02 (mots exacts), E03 (sens) |
 | CAP-8 Assistant | 4 Assistant | Module IA, Gemini, base | AD-8 à AD-11, AD-13 | E04 |
 | CAP-9 Historique | 4 Assistant, 3 Tableau de bord | Base | AD-10 | E04 |
-| CAP-10 Tableau de bord | 3 Tableau de bord | Accès aux données, base (`preferences`) | AD-2, AD-14 | E05 |
+| CAP-10 Tableau de bord | 3 Tableau de bord | Accès aux données, base (`preferences`) | AD-2, AD-10, AD-14 | E05 (sans IA), E04 (question et conversations) |
 | CAP-11 Contenu de démonstration | Visible dans 5 | Script de données | AD-5, AD-13 | E02 |
 | CAP-12 Administration | 9 Administration | Accès aux données, base | AD-2, AD-5 | E01, E02 |
 | Accès refusé (INV-1, INV-3) | Page introuvable / accès refusé | Portier, base | AD-2 | E01 |
@@ -624,11 +634,10 @@ Les mesures OKR-1 à OKR-4 sont vérifiées par les contrôles de [Assistant IA]
 |---|---|---|
 | Colonnes exactes et règles RLS détaillées | Chaque lot | Au début du lot |
 | Taille des passages et seuil de ressemblance | E03 | Avec les 10 recherches de test |
-| Consignes données à l'IA, réglage de sa réflexion | E02, E04 | Avec les questions de test |
+| Consignes données à l'IA, réglage de sa réflexion | E04 | Avec les questions de test |
 | Suppression automatique des archives après 30 jours | E01, si le temps le permet | Si l'archivage est construit |
 | Nettoyage des fichiers abandonnés, ou dont l'effacement a échoué | E02 | Si la place gratuite se remplit |
 | Affichage d'une source dont le document a été modifié depuis la réponse | E04 | Au début du lot |
-| Ce qui compte comme une nouvelle visite | E05 | Au début du lot |
 | Index de recherche approximatif | Après le MVP | Si la recherche dépasse 1 seconde |
 
 ## Hypothèses à confirmer
@@ -651,8 +660,10 @@ HA-1 à HA-4, HA-8 et HA-9 ont été validées le 2026-12-22. HA-5 à HA-7 seron
 
 | Question | Proposition | Qui répond | Pour quand |
 |---|---|---|---|
-| Un document d'un espace archivé peut-il être déplacé ? | Non, consultation seule | Porteur de projet | Avant E02 |
-| Combien de demandes par minute votre compte Gemini accepte-t-il ? | Le lire dans Google AI Studio : Google ne publie pas de chiffre général | Porteur de projet | Avant E02, qui utilise déjà Gemini pour les résumés |
+| Que faire si un nouveau code est identique à celui d'un espace archivé ? | À étudier : le refuser révélerait l'ancien code | Porteur de projet | Seulement si l'archivage est construit |
+| Combien de demandes par minute votre compte Gemini accepte-t-il ? | Le lire dans Google AI Studio : Google ne publie pas de chiffre général | Porteur de projet | Avant E03, premier lot qui utilise Gemini |
+
+**Tranchée le 2026-12-22 :** un document d'un espace archivé ne peut pas être déplacé ; l'archive s'ouvre en lecture seule.
 
 ## Sources vérifiées
 

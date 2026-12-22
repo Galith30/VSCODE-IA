@@ -2,7 +2,7 @@
 name: NexaMind AI
 description: "Identité visuelle de NexaMind AI, la plateforme interne de connaissances de NexaWorks avec assistant IA. Application web responsive (Next.js + Tailwind CSS), barre latérale à gauche, style blanc et indigo, conforme WCAG 2.2 niveau AA."
 status: final
-updated: 2026-12-21
+updated: 2026-12-22
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - "Atelier UX avec le porteur de projet, 2026-12-21"
@@ -468,7 +468,7 @@ Hauteur 40 px (44 px sur téléphone), texte 14 px moyen, marge intérieure 14 p
 
 ## Touches signature
 
-Sept petits détails, ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge. **Toutes retenues par le porteur de projet le 2026-12-21.** Chacune est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Leur comportement est décrit dans [EXPERIENCE.md](EXPERIENCE.md#touches-signature).
+Sept petits détails, ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pas aux autres projets du même challenge. **Toutes retenues par le porteur de projet le 2026-12-21** ; S6 est devenue facultative le 2026-12-22. Chacune est simple à construire et sert le but du produit : **prouver d'où viennent les réponses et protéger le privé**. Leur comportement est décrit dans [EXPERIENCE.md](EXPERIENCE.md#touches-signature), avec la version affichée [avant l'arrivée de l'IA](EXPERIENCE.md#avant-larrivée-de-lia).
 
 | # | Nom | Ce qu'on voit | Pourquoi c'est utile |
 |---|---|---|---|
@@ -476,7 +476,7 @@ Sept petits détails, ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble p
 | S2 | **Ligne de preuve** | « ✓ Fondée sur 3 passages de 2 documents · mis à jour il y a 4 jours » sous chaque réponse | Rassure, et montre si l'information risque d'être ancienne (un besoin du collaborateur dans le PRD) |
 | S3 | **Coffre à minuterie** | Dans le coffre ouvert, un anneau ambre se vide en 15 minutes, avec les minutes restantes | Le verrouillage automatique n'est jamais une surprise |
 | S4 | **Ctrl + K** | Depuis n'importe quelle page, Ctrl + K (⌘ + K sur Mac) ouvre une palette pour poser une question ou chercher un document | Le geste rapide des outils modernes (Linear, Notion) |
-| S5 | **Premiers pas** | Sur le tableau de bord d'un nouvel utilisateur, 3 étapes à cocher : poser une question, ouvrir une source, créer son espace | Aide à réussir en moins de 3 minutes (OKR-6) |
+| S5 | **Premiers pas** | Sur le tableau de bord d'un nouvel utilisateur, 3 étapes à cocher : créer son compte, poser une première question, créer son espace personnel | Aide à réussir en moins de 3 minutes (OKR-6) |
 | S6 | **Nouveau depuis votre visite** | « 3 nouveaux documents depuis votre dernière visite » sous le « Bonjour », et un badge « Nouveau » sur ces documents | On voit tout de suite ce qui a changé |
 | S7 | **Constellation vivante** | Le symbole de l'IA est une constellation ; pendant la recherche, ses points s'allument l'un après l'autre (immobiles si les animations sont réduites) | Une identité propre, au lieu des trois petits points habituels |
 

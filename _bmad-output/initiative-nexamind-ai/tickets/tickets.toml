@@ -1,4 +1,4 @@
-# Les cinq lots du PRD v1.10, repris tels quels. L'ordre est l'ordre de construction.
+# Les cinq lots du PRD v1.11. L'ordre des blocs est l'ordre de construction : E01, E02, E05, E03, E04 (validé le 2026-12-22, voir docs/epics.md).
 
 [[epic]]
 id = 1
@@ -12,16 +12,25 @@ okrs = ["OKR-4", "OKR-6"]
 id = 2
 slug = "epic-bibliotheque"
 title = "E02 — Bibliothèque de contenus"
-description = "Les documents sont ajoutés, classés et gérés selon les droits, avec la base de démonstration en place."
-covers = ["CAP-3", "CAP-4", "CAP-5", "CAP-11", "CAP-12"]
-okrs = ["OKR-4", "OKR-5"]
+description = "Les documents sont ajoutés, classés, cherchés par mots exacts et gérés selon les droits, avec la base de démonstration en ligne. Aucune IA."
+covers = ["CAP-3", "CAP-4", "CAP-7", "CAP-11", "CAP-12"]
+okrs = ["OKR-4"]
 after = [{ epic = 1, needs = "l'identité de l'auteur, les rôles et l'état ouvert ou verrouillé de l'espace" }]
+
+[[epic]]
+id = 5
+slug = "epic-tableau-de-bord"
+title = "E05 — Tableau de bord"
+description = "L'accueil montre l'essentiel, et toute l'application fonctionne sans IA."
+covers = ["CAP-10"]
+okrs = ["OKR-6"]
+after = [{ epic = 1, needs = "la session et la page d'accueil provisoire" }, { epic = 2, needs = "le nombre de documents, les plus récents et la recherche par mots exacts" }]
 
 [[epic]]
 id = 3
 slug = "epic-recherche"
 title = "E03 — Recherche intelligente"
-description = "La recherche par le sens trouve le bon document parmi ceux que l'utilisateur a le droit de lire."
+description = "La recherche par le sens trouve le bon document parmi ceux que l'utilisateur a le droit de lire, à un coût limité."
 covers = ["CAP-6", "CAP-7"]
 okrs = ["OKR-1", "OKR-4", "OKR-5"]
 after = [{ epic = 2, needs = "les documents, leur version et leur statut" }]
@@ -30,16 +39,7 @@ after = [{ epic = 2, needs = "les documents, leur version et leur statut" }]
 id = 4
 slug = "epic-assistant"
 title = "E04 — Assistant IA"
-description = "L'assistant répond à partir des documents autorisés, cite ses sources et garde un historique privé."
-covers = ["CAP-8", "CAP-9"]
-okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-6"]
-after = [{ epic = 3, needs = "la recherche des passages autorisés" }]
-
-[[epic]]
-id = 5
-slug = "epic-tableau-de-bord"
-title = "E05 — Tableau de bord"
-description = "Un nouvel utilisateur obtient sa première réponse en moins de 3 minutes, sans aide."
-covers = ["CAP-10"]
-okrs = ["OKR-6"]
-after = [{ epic = 1, needs = "la session et la page d'accueil provisoire" }, { epic = 2, needs = "le nombre de documents et les plus récents" }, { epic = 4, needs = "les conversations et l'accès à l'assistant" }]
+description = "L'assistant répond à partir des documents autorisés, cite ses sources et garde un historique privé ; il propose aussi les résumés et s'ouvre depuis l'accueil."
+covers = ["CAP-5", "CAP-8", "CAP-9", "CAP-10"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-5", "OKR-6"]
+after = [{ epic = 3, needs = "la recherche des passages autorisés et les limites d'IA" }, { epic = 5, needs = "la page d'accueil, qui reçoit la barre de question et les conversations" }]

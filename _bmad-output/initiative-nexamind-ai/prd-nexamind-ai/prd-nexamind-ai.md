@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — PRD du MVP"
 template: prd
-version: 1.10.0
+version: 1.11.0
 status: final
 created: 2026-12-20
 updated: 2026-12-22
@@ -14,6 +14,7 @@ sources:
   - "Décision du porteur de projet, 2026-12-22 : ni SMS ni numéro de mobile dans le MVP (budget 0 €) ; mot de passe oublié par le lien e-mail natif de Supabase Auth"
   - "Architecture validée par le porteur de projet, 2026-12-22 : docs/ARCHITECTURE.md (OQ-1, OQ-4 et OQ-5 tranchées)"
   - "Vérification de l'architecture, 2026-12-22 : INV-31 à INV-34 ajoutées (catégorie des documents personnels, suppression complète, recherche de secours, limites d'IA)"
+  - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : docs/epics.md (IA en dernier, calendrier jusqu'au 25 janvier 2027)"
 ---
 
 # NexaMind AI — PRD du MVP
@@ -137,8 +138,8 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 
 | ID | Mesure | Minimum | Objectif | Excellent | Comment on mesure | Lots |
 |---|---|---|---|---|---|---|
-| **OKR-5 — Contenu vite disponible** | Délai entre l'ajout d'un document et la première réponse qui le cite | < 2 min | < 1 min | < 15 s | Chronomètre sur 3 ajouts | E02, E03 |
-| **OKR-6 — Premier succès rapide** | Temps pour qu'un nouvel utilisateur crée son compte et obtienne sa 1ʳᵉ réponse, sans aide | < 5 min | < 3 min | < 1 min | Test avec une personne qui découvre l'application | E01, E04, E05 |
+| **OKR-5 — Contenu vite disponible** | Délai entre l'ajout d'un document et la première réponse qui le cite | < 2 min | < 1 min | < 15 s | Chronomètre sur 3 ajouts | E03, E04 |
+| **OKR-6 — Premier succès rapide** | Temps pour qu'un nouvel utilisateur crée son compte et obtienne sa 1ʳᵉ réponse, sans aide | < 5 min | < 3 min | < 1 min | Test avec une personne qui découvre l'application | E01, E05, E04 |
 
 **Mesure de contrôle [Décision].** Un assistant qui répondrait toujours « je ne trouve pas » obtiendrait 5/5 à l'honnêteté (OKR-2). Pour éviter ce biais : sur les 10 questions de test, il répond « je ne trouve pas » **au plus 1 fois**.
 
@@ -154,11 +155,11 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 - Administration : l'administrateur gère tous les documents partagés et la liste des catégories [Décision], et consulte la liste des utilisateurs [Décision].
 - Résumé automatique en 3 points clés à l'ajout d'un contenu long, c'est-à-dire de plus de 300 mots [Cadrage] [Décision]. Au-delà de 50 000 caractères, le résumé porte sur le début du document, et l'écran le dit [Décision, 2026-12-22].
 - Préparation pour l'IA : découpage, vectorisation, indexation dans pgvector [Challenge] [Cadrage].
-- Recherche sémantique dans les ressources [Challenge], avec une recherche de secours par mots exacts [Décision, 2026-12-22].
+- Recherche sémantique dans les ressources [Challenge], avec une recherche par mots exacts, construite d'abord, qui sert ensuite de secours [Décision, 2026-12-22].
 - Assistant conversationnel RAG avec sources citées [Challenge] [Cadrage], limité à 30 questions par jour et par personne [Décision, 2026-12-22].
 - Limites d'utilisation de l'IA par personne, et plafond quotidien pour toute l'application (INV-34) [Décision, 2026-12-22].
 - Historique des conversations [Challenge].
-- Tableau de bord : derniers documents, accès rapide à l'assistant, statistiques simples [Challenge] [Cadrage].
+- Tableau de bord : derniers documents, accès rapide à l'assistant, statistiques simples [Challenge] [Cadrage]. Il est livré d'abord sans IA, avec une barre de recherche ; la barre de question et les conversations arrivent avec l'assistant [Décision, 2026-12-22].
 - Plateforme pré-remplie avec 15 à 20 documents fictifs de NexaWorks [Cadrage] [Décision].
 - Trois comptes de démonstration pour le jury : deux collaborateurs, chacun avec un dossier client personnel, et l'administrateur [Décision].
 - Application utilisable sur ordinateur et lisible sur téléphone [Décision].
@@ -183,10 +184,14 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 - Un assistant qui répond avec des connaissances extérieures à la plateforme, comme une recherche sur internet [Décision].
 - Le partage d'un document personnel [Décision].
 
-**Ambition et calendrier.** Le porteur de projet travaille sans équipe, avec un délai de 4 à 5 semaines [Décision]. Avec 5 lots, le MVP est faisable mais serré [Décision]. Si le temps manque :
-- l'archivage de l'espace personnel (INV-9, INV-28, INV-29) peut attendre : il n'est construit à la fin du lot E01 que s'il reste du temps ;
+**Ambition et calendrier.** Le porteur de projet travaille sans équipe. La soutenance a lieu au plus tard le **1er février 2027** ; l'application doit être terminée et testée le **25 janvier** [Décision, 2026-12-22]. Avec 5 lots, le MVP est faisable mais serré [Décision]. Les dates de chaque sprint sont dans [docs/epics.md](../../../docs/epics.md#calendrier).
+
+**L'IA est construite en dernier** [Décision, 2026-12-22] : à la fin du lot E05, l'application fonctionne entièrement sans IA. L'IA commence le 11 janvier, même si le tableau de bord n'est pas complet.
+
+Si le temps manque :
+- l'archivage de l'espace personnel (INV-9, INV-28, INV-29) reste facultatif ;
 - le tableau de bord (E05) peut se réduire à une page d'accueil simple ;
-- le résumé automatique peut passer après l'assistant.
+- le résumé automatique est la première fonction d'IA à reporter.
 
 Les lots E01 à E04 forment le cœur évalué par le jury.
 
@@ -204,7 +209,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-7 — Verrouillage automatique :** SI l'espace personnel reste inactif 15 minutes, ALORS l'application doit le verrouiller. [Décision]
 - **INV-8 — Blocage après erreurs :** SI un utilisateur saisit 5 codes faux de suite, ALORS l'application doit bloquer l'ouverture de son espace personnel pendant 15 minutes. [Décision]
 - **INV-9 — Code oublié :** QUAND un utilisateur déclare avoir oublié son code, l'application doit archiver son espace personnel sans le supprimer, puis lui faire créer un nouvel espace. [Décision] *Construite à la fin du lot E01 si le temps le permet [Décision, 2026-12-21]. Tant qu'elle ne l'est pas, le lien « J'ai oublié mon code » indique que le code ne peut pas être récupéré : l'espace reste verrouillé et rien n'est supprimé [Décision, 2026-12-21].*
-- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace. [Décision] *Construite avec INV-9, à la fin du lot E01 si le temps le permet.*
+- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace en lecture seule : aucun document ne peut en être déplacé. [Décision, 2026-12-22] *Construite avec INV-9, à la fin du lot E01 si le temps le permet.*
 - **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. [Décision] Le délai de 30 jours a été confirmé le 2026-12-20 [Décision]. *Construite avec INV-9, à la fin du lot E01 si le temps le permet.*
 - **INV-24 — Code unique :** L'application doit refuser toute modification du code d'un espace personnel. [Décision]
 - **INV-10 — Modification d'un document partagé :** L'application doit réserver la modification d'un document partagé à son auteur et à l'administrateur. [Décision]
@@ -224,12 +229,12 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-20 — Sources personnelles signalées :** L'assistant doit marquer « 🔒 Personnel » chaque source issue de l'espace personnel. [Décision]
 - **INV-26 — Passages retirés :** QUAND un document est supprimé ou modifié, le moteur de recherche doit retirer ses anciens passages de la base vectorielle. [Décision]
 - **INV-27 — Panne du service d'IA :** SI le service d'IA renvoie une erreur ou ne répond pas en 30 secondes, ALORS l'assistant doit afficher un message d'indisponibilité. [Décision]
-- **INV-33 — Recherche de secours :** SI le service d'IA est en panne ou si une limite d'IA est atteinte, ALORS la bibliothèque doit chercher par mots exacts, avec les mêmes droits de lecture, et le signaler. [Décision, 2026-12-22]
+- **INV-33 — Recherche de secours :** SI le service d'IA est en panne ou si une limite d'IA est atteinte, ALORS la bibliothèque doit chercher par mots exacts, avec les mêmes droits de lecture, et le signaler. [Décision, 2026-12-22] Cette recherche est construite dès le lot E02 ; avant l'IA, c'est la recherche normale, sans message.
 - **INV-34 — Limites d'IA :** L'application doit limiter chaque personne, par jour, à 30 questions, 20 résumés, 30 préparations de document et 100 recherches par le sens. Elle doit aussi arrêter les appels à l'IA pour tous quand le plafond quotidien commun de 1 $ est atteint. Une question fait 2 000 caractères au maximum. Le chargement des données de démonstration n'est pas compté. [Décision, 2026-12-22]
 
 **Sécurité technique**
 - **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4, INV-10 à INV-14 et INV-31 par des règles de sécurité sur les lignes (RLS). [Décision]
-- **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. [Décision] Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
+- **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. [Décision] Seule exception : le chargement des données de démonstration, fictives, lancé à la main [Décision, 2026-12-22]. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
 - **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur. [Décision]
 - **INV-30 — Mot de passe oublié par e-mail :** L'application doit permettre le choix d'un nouveau mot de passe seulement après l'ouverture du lien envoyé par e-mail par Supabase Auth. Ce lien ne sert qu'une fois et expire après un délai court. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24). [Décision, 2026-12-22]
 - **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible. [Décision]
@@ -322,7 +327,7 @@ Les personnes nommées ici sont des exemples fictifs [Décision].
 | Étape | Lot |
 |---|---|
 | Léa colle ses notes brutes de réunion et choisit « partagé » | E02 |
-| L'application propose un résumé en 3 points clés, qu'elle valide | E02 |
+| L'application propose un résumé en 3 points clés, qu'elle valide | E04 |
 | Elle choisit une catégorie et des mots-clés | E02 |
 | Moins d'une minute après, un collègue le retrouve par la recherche ou par l'assistant | E03, E04 |
 
@@ -358,12 +363,12 @@ Une capacité est une fonction durable du produit. Chacune a un **critère de r�
 | **CAP-2 — Espace personnel protégé** | Créer un code unique à 6 chiffres, non modifiable ; ouvrir son espace personnel avec ce code ; verrouillage manuel et automatique ; blocage après 5 erreurs ; code oublié = nouvel espace, l'ancien est archivé 30 jours (en fin d'E01, si le temps le permet) | E01 | OKR-4 | Sans le bon code, l'espace reste fermé et ses documents sont invisibles. Après 5 codes faux, l'espace est bloqué 15 min. Après 15 min sans activité, il se referme. Le code ne peut être ni changé ni récupéré. Une fois l'archivage construit, un espace archivé se rouvre avec son ancien code pendant 30 jours. | [Décision] |
 | **CAP-3 — Ajout de contenus** | Ajouter un fichier PDF, TXT ou Markdown, ou un texte collé, en partagé ou en personnel ; le texte d'un PDF est extrait dans le navigateur | E02 | OKR-5 | Les 4 formats s'ajoutent sans erreur. Un document ajouté apparaît dans la liste en moins de 10 s. | [Challenge] [Cadrage] [Décision] |
 | **CAP-4 — Organisation et gestion** | Classer par catégorie et mots-clés ; consulter, modifier, supprimer ses contenus | E02 | — | Un filtre par catégorie n'affiche que les documents de cette catégorie. Pour un collaborateur, les boutons Modifier et Supprimer n'existent que sur ses propres documents. | [Challenge] [Cadrage] [Décision] |
-| **CAP-5 — Résumé automatique** | Générer un résumé en 3 points clés à l'ajout d'un contenu de plus de 300 mots, à partir des 50 000 premiers caractères au maximum | E02 | — | Sur 5 comptes rendus de test, le résumé fait 3 points et ne contient aucune information absente du texte. Au-delà de 50 000 caractères, l'écran indique que le résumé porte sur le début. | [Cadrage] |
+| **CAP-5 — Résumé automatique** | Générer un résumé en 3 points clés à l'ajout d'un contenu de plus de 300 mots, à partir des 50 000 premiers caractères au maximum | E04 | — | Sur 5 comptes rendus de test, le résumé fait 3 points et ne contient aucune information absente du texte. Au-delà de 50 000 caractères, l'écran indique que le résumé porte sur le début. | [Cadrage] |
 | **CAP-6 — Préparation pour l'IA** | Découper, vectoriser et indexer chaque document | E03 | OKR-1, OKR-5 | Chaque document de démonstration passe à l'état « prêt ». Un document modifié est re-préparé automatiquement. | [Challenge] [Cadrage] |
-| **CAP-7 — Recherche sémantique** | Chercher par le sens dans les documents autorisés, avec filtre par catégorie ; par mots exacts si l'IA est indisponible (INV-33) | E03 | OKR-1, OKR-4 | Une recherche avec des mots absents du titre trouve le bon document dans les 3 premiers résultats, pour 8 recherches de test sur 10. Quand l'IA est coupée, la recherche par mots exacts répond encore. | [Challenge] |
+| **CAP-7 — Recherche sémantique** | Chercher par le sens dans les documents autorisés, avec filtre par catégorie ; par mots exacts avant l'IA, puis si elle est indisponible (INV-33) | E02 (mots exacts), E03 (sens) | OKR-1, OKR-4 | Une recherche avec des mots absents du titre trouve le bon document dans les 3 premiers résultats, pour 8 recherches de test sur 10. Quand l'IA est coupée, la recherche par mots exacts répond encore. | [Challenge] |
 | **CAP-8 — Assistant RAG** | Répondre en langage courant à partir des documents autorisés, avec sources citées et suggestions de lecture | E04 | OKR-1, OKR-2, OKR-3, OKR-4 | Mesuré par les jeux de questions : 8/10 bonnes réponses sourcées, 5/5 aveux d'ignorance, 0 fuite. | [Challenge] [Cadrage] |
 | **CAP-9 — Historique** | Retrouver, rouvrir et poursuivre ses conversations passées | E04 | OKR-6 | Après une déconnexion puis une reconnexion, la conversation de la veille est listée et peut être poursuivie. | [Challenge] |
-| **CAP-10 — Tableau de bord** | Derniers documents, accès rapide à l'assistant, statistiques simples | E05 | OKR-6 | Le tableau de bord affiche les 5 derniers documents partagés, le nombre de documents et de conversations, et un bouton vers l'assistant. | [Challenge] [Cadrage] |
+| **CAP-10 — Tableau de bord** | Derniers documents, accès rapide à l'assistant, statistiques simples | E05 (sans IA), E04 (question et conversations) | OKR-6 | Le tableau de bord affiche les 5 derniers documents partagés, le nombre de documents et de conversations, et un bouton vers l'assistant. | [Challenge] [Cadrage] |
 | **CAP-11 — Contenu de démonstration** | 15 à 20 documents fictifs NexaWorks et 3 comptes de démonstration chargés au démarrage | E02 | OKR-1, OKR-4 | Une base neuve contient 15 à 20 documents partagés, répartis dans au moins 4 catégories. Deux comptes collaborateurs ont chacun un dossier client personnel ; le compte administrateur existe. | [Cadrage] [Décision] |
 | **CAP-12 — Administration** | Rôle administrateur : gérer tous les documents partagés et la liste des catégories, consulter la liste des utilisateurs | E01, E02 | — | Connecté en administrateur, on modifie le document partagé d'un collaborateur. Connecté en collaborateur, ce même bouton n'apparaît pas. | [Décision] |
 
@@ -372,11 +377,12 @@ Une capacité est une fonction durable du produit. Chacune a un **critère de r�
 ```mermaid
 flowchart LR
     E01[E01 Comptes et espaces] --> E02[E02 Bibliothèque de contenus]
-    E02 --> E03[E03 Recherche intelligente]
+    E02 --> E05[E05 Tableau de bord]
+    E05 --> E03[E03 Recherche intelligente]
     E03 --> E04[E04 Assistant IA]
-    E01 --> E05[E05 Tableau de bord]
-    E04 --> E05
 ```
+
+L'ordre est **E01, E02, E05, E03, E04** [Décision, 2026-12-22]. Les codes ne changent pas. Dans [docs/epics.md](../../../docs/epics.md), E03 et E04 forment ensemble l'epic 4, « IA ».
 
 ### E01: Comptes et espaces
 - **Capacités :** CAP-1, CAP-2, CAP-12 (rôles).
@@ -387,34 +393,34 @@ flowchart LR
 - *Mis de côté pour ce lot :* l'inscription est ouverte, car l'entreprise est fictive [Décision]. L'e-mail n'est pas vérifié à l'inscription, mais la réinitialisation du mot de passe n'aboutit que s'il est réel [Décision, 2026-12-22].
 
 ### E02: Bibliothèque de contenus
-- **Capacités :** CAP-3, CAP-4, CAP-5, CAP-11, CAP-12 (gestion par l'administrateur).
-- **Livre :** l'ajout, le classement, la consultation, la modification et la suppression des contenus partagés et personnels, avec le résumé automatique, la base pré-remplie et les droits de l'administrateur.
+- **Capacités :** CAP-3, CAP-4, CAP-7 (mots exacts), CAP-11, CAP-12 (gestion par l'administrateur).
+- **Livre :** l'ajout, le classement, la consultation, la modification et la suppression des contenus partagés et personnels, la recherche par mots exacts, la base pré-remplie, les droits de l'administrateur et la mise en ligne. Aucune IA dans ce lot.
 - **Fini quand :** les 15 à 20 documents et les 3 comptes de démonstration sont en place ; les documents sont visibles et classés ; un document personnel est invisible pour un second compte ; seul l'administrateur modifie le document d'un autre.
-- **OKR :** OKR-4, OKR-5.
+- **OKR :** OKR-4.
 - **Dépend de :** E01 (auteur et espace personnel).
 - *Mis de côté pour ce lot :* les dossiers clients vont dans l'espace personnel et ne peuvent pas être partagés [Décision].
 
+### E05: Tableau de bord
+- **Capacités :** CAP-10 (sans IA).
+- **Livre :** la page d'accueil après connexion, avec une barre de recherche, les derniers documents et des chiffres simples.
+- **Fini quand :** toute l'application fonctionne sans IA, et aucun écran ne parle d'une fonction d'IA absente.
+- **OKR :** OKR-6.
+- **Dépend de :** E01 et E02.
+
 ### E03: Recherche intelligente
-- **Capacités :** CAP-6, CAP-7.
-- **Livre :** la préparation des documents pour l'IA et la recherche par le sens, limitée aux documents autorisés.
+- **Capacités :** CAP-6, CAP-7 (par le sens).
+- **Livre :** la préparation des documents pour l'IA, y compris ceux ajoutés avant elle, les limites d'utilisation (INV-34) et la recherche par le sens, limitée aux documents autorisés.
 - **Fini quand :** 8 recherches de test sur 10 trouvent le bon document dans les 3 premiers résultats ; aucune ne renvoie le document personnel d'un autre.
 - **OKR :** OKR-1, OKR-4, OKR-5.
-- **Dépend de :** E02 (documents).
+- **Dépend de :** E02 (documents). Commence après E05.
 
 ### E04: Assistant IA
-- **Capacités :** CAP-8, CAP-9.
-- **Livre :** le chat qui répond à partir des documents autorisés, avec sources citées, et l'historique privé des conversations.
-- **Fini quand :** les trois jeux de questions atteignent au moins le niveau « objectif ».
-- **OKR :** OKR-1, OKR-2, OKR-3, OKR-4, OKR-6.
-- **Dépend de :** E03 (recherche des passages).
+- **Capacités :** CAP-5, CAP-8, CAP-9, CAP-10 (question et conversations).
+- **Livre :** le chat qui répond à partir des documents autorisés, avec sources citées, l'historique privé des conversations, le résumé automatique et les parties IA du tableau de bord.
+- **Fini quand :** les trois jeux de questions atteignent au moins le niveau « objectif » ; un nouvel utilisateur obtient sa première réponse en moins de 3 minutes, sans aide.
+- **OKR :** OKR-1 à OKR-6.
+- **Dépend de :** E03 (recherche des passages) et E05 (page d'accueil).
 - *Mis de côté pour ce lot :* l'assistant peut utiliser les documents personnels de l'utilisateur quand son espace est ouvert, avec une source marquée « 🔒 Personnel » [Décision].
-
-### E05: Tableau de bord
-- **Capacités :** CAP-10.
-- **Livre :** la page d'accueil après connexion, avec un résumé de l'activité et l'accès rapide à l'assistant.
-- **Fini quand :** un nouvel utilisateur obtient sa première réponse en moins de 3 minutes, sans aide.
-- **OKR :** OKR-6.
-- **Dépend de :** E01 ; E02 et E04 pour les chiffres affichés.
 
 **Premier lot : E01.** Toutes les règles de confidentialité reposent sur l'identité de l'utilisateur. Il faut donc la poser avant tout le reste [Décision].
 
@@ -440,5 +446,5 @@ flowchart LR
 | **L'IA invente une réponse** | Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19) |
 | **Mauvaise lecture des PDF** | Texte extrait dans le navigateur avec pdf.js (OQ-3), ce qui évite les plantages côté serveur ; documents de démonstration en texte simple ou en Markdown ; PDF testés tôt dans E02 |
 | **Coût ou quotas du service d'IA** | 5 $ de crédit prépayé sans recharge automatique ; limites par personne et plafond quotidien pour toute l'application (INV-34), car l'inscription est ouverte ; peu de documents dans le MVP [Décision, 2026-12-22] |
-| **Manque de temps** (sans équipe, 4 à 5 semaines) | Ordre des lots E01 → E04 d'abord ; E05 et le résumé automatique réductibles ; archivage de l'espace personnel en fin d'E01, si le temps le permet |
+| **Manque de temps** (sans équipe, application terminée le 25 janvier 2027) | L'IA, cœur du projet, est construite en dernier : sa date de début, le 11 janvier, ne bouge pas. Si la bibliothèque n'est pas finie le 8 janvier, E05 se réduit à un accueil simple. Le résumé automatique est reporté en premier. Archivage de l'espace personnel seulement en cas d'avance |
 | **Version récente de Next.js** que les assistants IA connaissent mal | Les assistants lisent la documentation installée dans le projet avant de coder (règle déjà écrite dans AGENTS.md) |

@@ -1,0 +1,114 @@
+# Journal de bord — NexaMind AI
+
+Ce journal montre au jury comment j'ai piloté l'IA pour construire NexaMind AI : ce que j'ai demandé, ce que j'ai gardé, corrigé ou refusé, et comment j'ai vérifié.
+
+- **Outils :** Claude (d'après les commits) et la méthode BMAD, qui donne à l'IA des rôles comme chef de produit, designer, architecte ou Product Owner. J'utilise aussi une seconde conversation avec Claude, pour relire les propositions avant de les valider.
+- **Sources :** l'historique Git, les documents du projet, mes propres indications et, pour les étapes 9 et 10, la conversation avec l'IA. Le code entre parenthèses est celui du commit, c'est-à-dire de la version enregistrée dans Git.
+- **« À compléter »** signale une information que ces sources ne donnent pas.
+
+## Où en est le projet ?
+
+Au 22 décembre 2026, la conception est faite. Aucune story n'est encore construite : le projet contient la base Next.js et la connexion à Supabase.
+
+## Étapes passées
+
+### 1. Cadrer le besoin — date à compléter
+
+- **J'ai demandé :** à une IA de cadrer le projet, en lui collant l'énoncé du challenge, comme conseillé dans la formation.
+- **L'IA a proposé :** une [note de cadrage](note-de-cadrage.md.odt) qui sépare ce qui est écrit dans l'énoncé de ses hypothèses.
+- **J'ai corrigé ou refusé :** à compléter.
+- **J'ai vérifié :** à compléter.
+- **Suite :** cette note a servi de contexte pour démarrer le PRD.
+
+### 2. Préparer le projet — 18 décembre 2026
+
+- **J'ai demandé :** à compléter.
+- **L'IA a proposé :** à compléter. Résultat : un projet Next.js relié à Supabase, avec la méthode BMAD (6ddda96), utilisable ensuite dans Claude Code (6947ed9).
+- **J'ai corrigé ou refusé :** à compléter.
+- **J'ai vérifié :** à compléter.
+
+### 3. Définir le produit (PRD) — 20 décembre 2026
+
+- **J'ai demandé :** un PRD à partir du challenge et de ma note de cadrage. Demande exacte : à compléter.
+- **L'IA a proposé :** 12 fonctionnalités, 5 lots et 6 critères de réussite chiffrés (1b26e34).
+- **J'ai corrigé ou refusé :** ma note donnait les mêmes droits à tous. J'ai choisi deux rôles, car si tout le monde modifiait les documents des autres, plus personne ne s'y retrouverait.
+- **J'ai vérifié :** une vérification BMAD a trouvé des contradictions et des oublis, puis le PRD a été corrigé et validé (21e5347).
+
+### 4. Concevoir les écrans — 21 décembre 2026
+
+- **J'ai demandé :** à compléter.
+- **L'IA a proposé :** 10 écrans avec leurs états, 9 parcours et des maquettes. Un mot de passe oublié demandait un e-mail et un SMS (7342854).
+- **J'ai corrigé ou refusé :** le SMS a été retiré le même jour, lors de la révision du planning ; le lendemain, j'ai confirmé ce choix pour garder un budget de 0 €. L'archivage de l'espace personnel est devenu facultatif, pour gagner du temps (ab8805e).
+- **J'ai vérifié :** chaque fonctionnalité a un écran et un parcours, et les contrastes de couleurs ont été calculés.
+
+### 5. Rendre le PRD lisible en PDF — 21 décembre 2026
+
+- **J'ai demandé :** à compléter.
+- **L'IA a proposé :** des règles d'impression et un PDF au format A4 (6cea933).
+- **J'ai corrigé ou refusé :** le cadenas en couleur empêchait l'affichage correct du PDF dans certaines visionneuses, dont celle de VS Code. Il est maintenant imprimé en noir (346b2ea).
+- **J'ai vérifié :** à compléter.
+
+### 6. Comparer deux versions des écrans — 21 décembre 2026
+
+- **J'ai demandé :** une version B, à partir de mes textes, pour la comparer à la première (8778de1).
+- **L'IA a proposé :** la version B, puis une fusion des deux avec 7 petits détails distinctifs, les « touches signature » (603b589).
+- **J'ai corrigé ou refusé :** j'ai gardé l'apparence de B et le contenu de A. Le menu à gauche et l'historique à droite suivent les maquettes du formateur. L'ambre est réservé aux données personnelles.
+- **J'ai vérifié :** j'ai imposé 4 contraintes (couleurs de confidentialité, tous les états, boutons interdits absents, ordinateur et téléphone). Elles ont été contrôlées dans les maquettes (698e8c3).
+
+### 7. Choisir l'architecture — 22 décembre 2026
+
+- **J'ai demandé :** que chaque fonctionnalité et chaque écran aient leur brique, avec les coûts et ce qui serait difficile à changer.
+- **L'IA a proposé :** une seule application Next.js, avec Supabase, Gemini, Resend et Vercel, pour environ 5 $ au départ (5837e40).
+- **J'ai corrigé ou refusé :** après relecture, j'ai ajouté un plafond d'IA pour toute l'application, un message quand le résumé est partiel, et l'effacement des brouillons à la déconnexion. J'ai ensuite validé un plafond d'IA de 1 $ par jour et des questions de 2 000 caractères au maximum (36e29bd).
+- **J'ai vérifié :** une vérification BMAD a conduit à ajouter 4 règles, dont la suppression complète des fichiers et la limite du coût de l'IA (fcb4234).
+
+### 8. Découper le premier lot — 22 décembre 2026
+
+- **J'ai demandé :** de petites tâches pour le lot « Comptes et espaces ».
+- **L'IA a proposé :** 8 tâches et une neuvième facultative (bc43be4), puis la fiche détaillée de la première (8c42d28).
+- **J'ai corrigé ou refusé :** j'ai fait aligner l'architecture, puis arrêté la construction de la tâche 1 pour terminer le découpage complet. J'avais validé le découpage et trois détails de la première fiche.
+- **J'ai vérifié :** les 49 exigences ont chacune leur tâche, et la base Supabase était toujours vide. J'ai aussi fait vérifier chez Resend le domaine qui enverra les e-mails (31bb8bc).
+
+### 9. Découper tout le projet en sprints — 22 décembre 2026
+
+- **J'ai demandé :** des epics, des stories et des sprints pour tout le projet, avec l'IA en dernier et une application qui fonctionne d'abord sans elle.
+- **L'IA a proposé :** 4 epics et 10 sprints. Elle m'a prévenue que placer l'IA en dernier est risqué, car c'est le cœur du challenge.
+- **J'ai corrigé ou refusé :**
+  - le calendrier : d'abord sans date, puis terminé le 25 janvier, pour garder une semaine de tests et de répétitions ;
+  - deux stories sont devenues facultatives, et la première story de l'assistant a été coupée en deux ;
+  - le test avec lecteur d'écran se fait une fois par sprint, et non à chaque story ;
+  - **j'ai refusé** que l'application rejette un code identique à celui d'un ancien espace, car ce refus révélerait l'ancien code.
+- **J'ai vérifié :** j'ai fait contrôler que chaque fonctionnalité, règle et objectif du PRD a une story, et que l'ordre des lots est cohérent.
+
+### 10. Comparer le plan à l'énoncé — 22 décembre 2026
+
+- **J'ai demandé :** d'enregistrer l'énoncé, de contrôler la couverture et de créer ce journal.
+- **L'IA a proposé :** un tableau de couverture dans [epics.md](epics.md#vérification-de-la-couverture) et ce journal.
+- **J'ai corrigé ou refusé :** les outils sont présentés comme mes choix.
+- **J'ai vérifié :** une seconde relecture a comparé l'énoncé aux stories, sans trouver de manque.
+
+## Étapes à venir
+
+Les dates sont celles du [calendrier conseillé](epics.md#calendrier). Le résultat réel de chaque sprint reste **à compléter**.
+
+| Sprint | Fin prévue | Ce qui est prévu | Comment je vérifierai |
+|---|---|---|---|
+| 1 | 27 décembre | Comptes, connexion, menu, liste des utilisateurs | Inscription, connexion et refus d'accès dans le navigateur |
+| 2 | 30 décembre | Espace personnel et mot de passe oublié | Deux navigateurs, 5 codes faux, e-mail reçu |
+| 3 | 3 janvier | Ajout et lecture de documents | Texte collé, TXT, Markdown et PDF, puis fichiers refusés |
+| 4 | 5 janvier | Modification, suppression, dossiers personnels | Un second compte ne voit pas mes dossiers |
+| 5 | 8 janvier | Recherche par mots exacts, administration, mise en ligne | Comptes de démonstration à l'adresse en ligne |
+| 6 | 10 janvier | Tableau de bord | Parcours complet, sans aucune IA |
+| 7 | 13 janvier | Préparation des documents et recherche par le sens | 10 recherches de test, 0 fuite |
+| 8 | 18 janvier | Assistant avec sources | Questions connues et questions hors sujet |
+| 9 | 20 janvier | Historique, dossiers personnels, résumés | Même question avec deux comptes |
+| 10 | 22 janvier | Assistant depuis l'accueil, contrôle de qualité | 25 questions de contrôle |
+| Tests et répétitions | 26 au 31 janvier | Tests en ligne, démonstration, répétitions | Essai par une personne qui découvre l'application |
+
+## Stories réalisées
+
+À la fin de chaque story, on ajoute une ligne à ce tableau. Une phrase courte par case suffit.
+
+| Date | Story | J'ai demandé | L'IA a proposé | J'ai corrigé ou refusé, et pourquoi | J'ai vérifié |
+|---|---|---|---|---|---|
+| à compléter | 1.1 — Créer son compte | à compléter | à compléter | à compléter | à compléter |

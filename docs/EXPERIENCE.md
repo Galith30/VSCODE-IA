@@ -11,6 +11,7 @@ sources:
   - "Fusion des versions A et B, validée par le porteur de projet le 2026-12-21 : apparence de B, contenu de A, historique à droite, ambre réservé au personnel"
   - "Architecture validée, 2026-12-22 (ARCHITECTURE.md) : limite de questions, taille des textes, code par appareil"
   - "Vérification de l'architecture, 2026-12-22 (PRD v1.10) : recherche par mots exacts, limites et plafond d'IA, documents supprimés, brouillons"
+  - "Découpage en epics et sprints validé, 2026-12-22 (epics.md, PRD v1.11) : application complète sans IA, puis IA en dernier"
 ---
 
 # NexaMind AI — Expérience utilisateur (EXPERIENCE.md)
@@ -26,6 +27,7 @@ sources:
 - [Mots utiles](#mots-utiles)
 - [Fondations](#fondations)
 - [Contraintes impératives](#contraintes-impératives) — quatre règles à vérifier dans le code produit
+- [Avant l'arrivée de l'IA](#avant-larrivée-de-lia) — ce que montrent les écrans en attendant
 - [Architecture de l'information](#architecture-de-linformation) — la liste des écrans et leur adresse
 - [Navigation](#navigation) — le menu
 - [Ton et rédaction](#ton-et-rédaction) — comment l'application parle
@@ -72,7 +74,7 @@ sources:
 
 ## Contraintes impératives
 
-Exigées par le porteur de projet le 2026-12-21. Elles s'appliquent **à tout le code produit** (maquettes aujourd'hui, application ensuite) : un écran qui ne les respecte pas n'est pas terminé. Chaque lot de développement les vérifie avant d'être accepté.
+Exigées par le porteur de projet le 2026-12-21. Elles s'appliquent **à tout le code produit** (maquettes aujourd'hui, application ensuite) : un écran qui ne les respecte pas n'est pas terminé. Chaque lot de développement les vérifie avant d'être accepté. Seul le bandeau « Hors connexion » est facultatif [Décision du 2026-12-22].
 
 | # | Contrainte | Où | Comment la vérifier |
 |---|---|---|---|
@@ -80,6 +82,28 @@ Exigées par le porteur de projet le 2026-12-21. Elles s'appliquent **à tout le
 | C2 | **Tous les états de chaque écran** : vide, chargement, erreur et complet, tels que décrits dans [Écrans](#écrans) et [États communs](#états-communs). **Fenêtre du code à 6 chiffres** : 5 essais au maximum puis blocage de 15 minutes [PRD INV-8], message « Il vous reste {n} essais », et rappel « Code unique, non modifiable et non récupérable » dans la fenêtre comme à la création [PRD INV-24]. | Tous les écrans ; [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) | Pour chaque écran, provoquer les 4 états (base vide, réseau ralenti, serveur coupé, données normales). Saisir 5 codes faux : l'ouverture est bloquée 15 minutes, compte à rebours visible ; le blocage tient même après un rechargement de la page (il est compté par le serveur, INV-25). |
 | C3 | **Boutons Modifier et Supprimer masqués** sur un document partagé si la personne connectée n'est **ni son auteur, ni administrateur** [PRD INV-10, INV-11]. Masqués veut dire absents de la page (pas grisés, pas cachés au survol). Le serveur et la base refusent aussi l'action (INV-21). | Bibliothèque, volet et page du document, tableau de bord | Se connecter en collaborateur : les boutons n'apparaissent que sur ses propres documents. Appeler directement l'adresse de modification d'un document d'un collègue : refus. Se connecter en administrateur : les boutons sont sur tous les documents partagés. |
 | C4 | **Lisible sur ordinateur et sur téléphone** : barre latérale à gauche sur ordinateur, ☰ à droite sous 1024 px, une colonne sous 768 px, **aucun défilement horizontal à 320 px**, zoom à 200 % sans perte, cibles de 44 × 44 px au doigt. | Tous les écrans | Tester chaque écran à 1280, 768, 390 et 320 px de large, puis à 200 % de zoom. Dans les maquettes : options « Ordinateur », « Téléphone » et « Petit téléphone (320 px) » de l'outil. |
+
+## Avant l'arrivée de l'IA
+
+L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce document décrit l'application **finale**. Jusqu'à l'arrivée de l'IA, le tableau ci-dessous remplace les passages concernés [Décision du 2026-12-22].
+
+**Règle :** aucun bouton, lien ou texte ne parle d'une fonction d'IA absente.
+
+| Endroit | Ce qu'on voit en attendant l'IA |
+|---|---|
+| Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. |
+| Menu | Pas de lien « Assistant IA ». |
+| Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
+| Premiers pas ([S5](#touches-signature)) | La deuxième étape est « Ouvrir un document ». Elle devient « Poser une première question » avec l'assistant. |
+| Bibliothèque et espace personnel | Champ « Rechercher un mot… ». Recherche par mots exacts, sans message de secours ni mention de « pertinence ». Pas de lien vers l'assistant. |
+| Document et volet de lecture | Ni statut, ni résumé, ni « Demander à l'assistant ». |
+| Ajouter ou modifier | Pas d'étape « Résumé ». Après l'ajout : « Document ajouté. » |
+| Supprimer | « Supprimer « {titre} » ? Il disparaîtra de la bibliothèque, avec son fichier. Cette action est définitive. » |
+| Code oublié, avant l'archivage | « … Vous pouvez continuer à utiliser la bibliothèque partagée. » |
+| Administration | Ni colonne ni filtre « Statut ». |
+| Palette ([S4](#touches-signature)) | Champ « Rechercher un document… » et les 3 derniers documents ouverts, sans question suggérée. |
+
+**Quand l'IA arrive :** les documents ajoutés avant elle affichent « Erreur », avec « Ce document n'a pas encore été préparé. » et « Réessayer ». Pour un document personnel, l'espace doit être ouvert.
 
 ## Architecture de l'information
 
@@ -192,8 +216,8 @@ Sept petits détails ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pa
 | S2 | **Ligne de preuve** | Sous chaque réponse : « ✓ Fondée sur {n} passages de {m} documents · mis à jour il y a {durée} » (date de la dernière modification du plus ancien document cité). Les documents supprimés ne comptent plus pour la date ; si tous le sont, la partie « mis à jour » disparaît. Ligne absente si l'assistant n'a rien trouvé. | Réponses sourcées (CAP-8), crainte d'une information obsolète |
 | S3 | **Coffre à minuterie** | Espace ouvert : un anneau se vide en 15 minutes dans le coffre, avec les minutes restantes. Toute activité le remplit à nouveau. À 1 minute, l'avertissement s'affiche (D2). | Verrouillage automatique (INV-7, INV-25) |
 | S4 | **Ctrl + K** | Depuis n'importe quel écran connecté, Ctrl + K (⌘ + K sur Mac), ou le bouton « Rechercher… » de la barre latérale, ouvre une palette : un champ « Posez une question ou cherchez un document… », 2 questions suggérées et les 3 derniers documents ouverts, propres au compte et effacés à la déconnexion volontaire (un document personnel n'y apparaît que si l'espace est ouvert). Entrée pose la question à l'assistant ; ↑ ↓ choisissent ; Échap ferme et rend le focus. Raccourci à deux touches (règle WCAG 2.1.4 respectée). | Assistant (CAP-8), recherche (CAP-7) |
-| S5 | **Premiers pas** | Nouvel utilisateur : sur le Tableau de bord, une carte « Vos premiers pas » avec 3 étapes à cocher (créer son compte ✓, poser une première question, créer son espace personnel) et une barre de progression. Elle disparaît une fois les 3 étapes faites, ou si on la ferme. | Premier succès en moins de 3 minutes (OKR-6) |
-| S6 | **Nouveau depuis votre visite** | Sous « Bonjour Léa » : « {n} nouveaux documents depuis votre dernière visite » (lien vers la liste) ; un badge « Nouveau » sur ces documents dans le Tableau de bord et la Bibliothèque. Masqué s'il n'y a rien de nouveau. | Tableau de bord (CAP-10) |
+| S5 | **Premiers pas** | Nouvel utilisateur : sur le Tableau de bord, une carte « Vos premiers pas » avec 3 étapes à cocher (créer son compte ✓, poser une première question, créer son espace personnel ; [avant l'IA](#avant-larrivée-de-lia), la deuxième est « Ouvrir un document ») et une barre de progression. Elle disparaît une fois les 3 étapes faites, ou si on la ferme. | Premier succès en moins de 3 minutes (OKR-6) |
+| S6 | **Nouveau depuis votre visite** | *Facultatif [Décision du 2026-12-22].* Une nouvelle visite commence après 30 minutes sans activité. Sous « Bonjour Léa » : « {n} nouveaux documents depuis votre dernière visite » (lien vers la liste) ; un badge « Nouveau » sur ces documents dans le Tableau de bord et la Bibliothèque. Masqué s'il n'y a rien de nouveau. | Tableau de bord (CAP-10) |
 | S7 | **Constellation vivante** | Le symbole de l'IA est une constellation de 4 points. Pendant « Je cherche dans les documents… », ses points s'allument l'un après l'autre, à la place des trois petits points habituels. Immobile si l'utilisateur a demandé de réduire les animations. | Identité visuelle |
 
 ## États communs
@@ -206,7 +230,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Chargement** (plus de 300 ms) | Squelettes qui reprennent la forme du contenu attendu. Le titre de la page et la barre latérale restent visibles. Annonce « Chargement… » pour les lecteurs d'écran. |
 | **Vide** | Icône, titre, une phrase d'explication, **une** action principale. Jamais une page blanche. |
 | **Erreur de chargement** | Encadré rouge dans la zone concernée : « Impossible de charger {quoi}. Vérifiez votre connexion puis réessayez. » + bouton « Réessayer ». Le reste de la page continue de fonctionner. |
-| **Hors connexion** | Bandeau gris en haut du contenu : « Vous êtes hors connexion. Vos actions reprendront dès le retour du réseau. » Les boutons d'envoi sont désactivés avec cette raison. |
+| **Hors connexion** | *Facultatif [Décision du 2026-12-22] : sans lui, chaque écran garde son erreur et « Réessayer ».* Bandeau gris en haut du contenu : « Vous êtes hors connexion. Vos actions reprendront dès le retour du réseau. » Les boutons d'envoi sont désactivés avec cette raison. |
 | **Erreur de formulaire** | Message sous chaque champ fautif + résumé en haut du formulaire (« 2 champs à corriger ») qui reçoit le focus, avec des liens vers les champs. |
 | **Accès refusé** | Pour un document partagé d'un autre : le bouton n'existe simplement pas. Pour une adresse interdite tapée à la main (le document personnel d'un autre, `/admin` pour un collaborateur) : page « Ce contenu n'existe pas ou ne vous est pas accessible. » + « Retour à l'accueil ». On ne révèle jamais qu'un document personnel existe [PRD INV-3]. |
 | **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. Il est lié au compte : une autre personne qui se connecte ensuite ne le voit pas. |
@@ -327,7 +351,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Ouvert — vide** | « Votre espace est prêt. Ajoutez votre premier dossier client : il ne sera visible que par vous. » + « Ajouter un dossier client ». |
 | **Code oublié** | Fenêtre : « Code oublié ? Votre espace actuel va être **archivé** (pas supprimé). Vous créerez un nouvel espace vide avec un nouveau code. Pendant 30 jours, vous pourrez rouvrir l'ancien espace en saisissant l'ancien code. Ensuite, il sera supprimé définitivement. » Boutons « Archiver et créer un nouvel espace » / « Annuler » [PRD INV-9, INV-29]. *Construit à la fin d'E01, si le temps le permet.* |
 | **Code oublié — avant l'archivage** | Tant que l'archivage n'est pas construit [Décision du 2026-12-21, PRD INV-9] : fenêtre « Code oublié ? Votre code ne peut pas être récupéré. Votre espace reste verrouillé et vos documents ne sont pas perdus. Vous pouvez continuer à utiliser la bibliothèque partagée et l'assistant. » Bouton « J'ai compris ». Rien n'est supprimé. |
-| **Espace archivé ouvert** *(avec l'archivage)* | Si l'utilisateur saisit le code d'un espace archivé, celui-ci s'ouvre [PRD INV-28], avec un bandeau ambre : « Vous consultez un espace archivé. Il sera supprimé définitivement le {date}. » |
+| **Espace archivé ouvert** *(avec l'archivage)* | Si l'utilisateur saisit le code d'un espace archivé, celui-ci s'ouvre [PRD INV-28], avec un bandeau ambre : « Vous consultez un espace archivé, en lecture seule. Il sera supprimé définitivement le {date}. » Aucun document ne peut être ajouté, modifié ou déplacé. |
 | Archive expirée *(avec l'archivage)* | Le code d'un espace archivé déjà supprimé (plus de 30 jours) est traité comme un code incorrect : « Code incorrect. Il vous reste {n} essais. » [PRD INV-29]. |
 
 - **Règle du verrouillage :** l'inactivité se mesure sur le serveur [PRD INV-25] ; l'avertissement 1 minute avant est décrit dans [Composants](#composants--comportements). Au verrouillage, tout document personnel affiché est masqué immédiatement et l'écran revient à « Verrouillé ».
@@ -345,7 +369,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 |---|---|
 | Chargement | Squelette du titre et de 8 lignes de texte. |
 | En préparation | Bandeau gris-bleu : « Préparation en cours… Ce document sera interrogeable par l'assistant dans moins d'une minute. » Le contenu est déjà lisible [PRD OKR-5]. |
-| Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). Si une limite d'IA est atteinte : « La limite de préparations est atteinte pour aujourd'hui. Votre document est enregistré et lisible, mais l'assistant ne peut pas encore l'utiliser. Réessayez demain. » |
+| Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). Si une limite d'IA est atteinte : « La limite de préparations est atteinte pour aujourd'hui. Votre document est enregistré et lisible, mais l'assistant ne peut pas encore l'utiliser. Réessayez demain. » Si le document a été ajouté avant l'IA : « Ce document n'a pas encore été préparé. » + « Réessayer ». |
 | Introuvable / interdit | Page « Ce contenu n'existe pas ou ne vous est pas accessible. » |
 | Personnel, espace verrouillé | Redirection vers la saisie du code, puis retour au document. |
 | Complet | Comme décrit ci-dessus. |
@@ -438,7 +462,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Mouvements (2.3.3) | Animations coupées si l'utilisateur a choisi « réduire les animations » dans son système. |
 | Fenêtres | Le focus entre dans la fenêtre, y reste, et revient au bouton d'origine à la fermeture. |
 
-**Vérification :** chaque lot est testé au clavier seul, avec un lecteur d'écran (NVDA sur Windows, gratuit) et un outil automatique (Lighthouse ou axe, intégrés au navigateur) [Décision].
+**Vérification [Décision du 2026-12-22] :** chaque story est testée au clavier seul. Le lecteur d'écran (NVDA sur Windows, gratuit) est utilisé une fois à la fin de chaque sprint, et un outil automatique (Lighthouse ou axe, intégrés au navigateur) à la fin de chaque lot.
 
 ## Responsive
 
@@ -559,7 +583,7 @@ Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [ma
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D38 de sa vérification, validées le 2026-12-22.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D38 de sa vérification, validées le 2026-12-22. D39 à D43 viennent du découpage en epics, validé le même jour.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -574,7 +598,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D9 | « Demander à l'assistant » depuis un document pré-remplit la question | [Document](#écran-7--document) |
 | D10 | Pas de suppression ni de renommage des conversations dans le MVP | [Assistant](#écran-4--assistant) |
 | D11 | Brouillon de question conservé si la session expire | [États communs](#états-communs) |
-| D12 | Tests d'accessibilité au clavier, avec NVDA et avec Lighthouse ou axe, à chaque lot | [Accessibilité](#accessibilité) |
+| D12 | Tests d'accessibilité : clavier à chaque story, NVDA à la fin de chaque sprint, Lighthouse ou axe à chaque lot (cadence revue le 2026-12-22) | [Accessibilité](#accessibilité) |
 | D13 | Catégorie « Dossiers clients » créée d'office, réservée aux documents personnels, présélectionnée (rendue obligatoire par D32) | [Ajout](#écran-8--ajouter-ou-modifier-un-document), [Administration](#écran-9--administration) |
 | D14 | Activité = clic, frappe ou défilement, signalés au serveur au plus une fois par minute | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D15 | Recherche séparée par onglet ; seul l'assistant mélange partagé et personnel | [Composants](#composants--comportements) |
@@ -588,7 +612,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D23 | Texte de l'interface en 14 px, texte de lecture (réponses, documents) en 15 px | [DESIGN.md](DESIGN.md#typography) |
 | D24 | Une source ou un titre de document ouvre d'abord le volet de lecture ; la page complète reste accessible par « Ouvrir la page du document » | [Composants](#composants--comportements), [Document](#écran-7--document) |
 | D25 | La saisie du code se fait dans une fenêtre, par-dessus le contenu masqué ; la création du code reste une carte dans la page | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
-| D26 | Les 7 touches signature S1 à S7 sont toutes retenues | [Touches signature](#touches-signature) |
+| D26 | Les 7 touches signature S1 à S7 sont toutes retenues (S6 devient facultative : D40) | [Touches signature](#touches-signature) |
 | D27 | Quatre contraintes impératives (C1 à C4) sont vérifiées dans tout le code produit avant d'accepter un lot | [Contraintes impératives](#contraintes-impératives) |
 | D28 | 30 questions par jour et par personne, avec un message quand la limite est atteinte | [Assistant](#écran-4--assistant) |
 | D29 | Texte d'un document limité à 500 000 caractères, avec un message au-delà | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
@@ -601,6 +625,11 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D36 | Une source supprimée affiche « Document supprimé » ; la réponse reste (PRD INV-32) | [Composants](#composants--comportements) |
 | D37 | Brouillon et derniers documents ouverts liés au compte, effacés à la déconnexion volontaire ; si la session expire, le brouillon est conservé | [États communs](#états-communs) |
 | D38 | Une question fait 2 000 caractères au maximum, avec un message au-delà | [Composants](#composants--comportements) |
+| D39 | L'application est d'abord complète sans IA ; les écrans ont une version en attendant | [Avant l'arrivée de l'IA](#avant-larrivée-de-lia) |
+| D40 | Les nouveautés (S6), le bandeau hors connexion et l'accès à l'assistant depuis la palette, un document ou une recherche sont facultatifs | [Touches signature](#touches-signature), [États communs](#états-communs) |
+| D41 | Une nouvelle visite commence après 30 minutes sans activité | [Touches signature](#touches-signature) |
+| D42 | Un espace archivé s'ouvre en lecture seule ; aucun document ne peut être déplacé | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
+| D43 | Un document ajouté avant l'IA se prépare avec « Réessayer », sans nouveau statut | [Document](#écran-7--document) |
 
 ## Vérification BMAD
 
@@ -636,4 +665,4 @@ Aucune hypothèse ne reste ouverte. H1 et H2 sont gardées ici pour mémoire.
 
 | Question | Proposition | Qui tranche | Pour quand |
 |---|---|---|---|
-| **Espace archivé** : peut-on déplacer un document de l'espace archivé vers le nouvel espace ? | Non dans le MVP : consultation seule | Porteur de projet | Avant E02 |
+| **Code identique** : que faire si un nouveau code est identique à celui d'un espace archivé ? | À étudier : le refuser révélerait l'ancien code | Porteur de projet | Seulement si l'archivage est construit |

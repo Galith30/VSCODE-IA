@@ -49,8 +49,8 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur.
 - **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible.
 - **INV-24 — Code unique :** L'application doit refuser toute modification du code d'un espace personnel.
-- **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
-- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace.
+- **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. Seule exception : le chargement des données de démonstration, fictives, lancé à la main. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
+- **INV-28 — Ancien espace retrouvé :** QUAND un utilisateur saisit le code d'un de ses espaces archivés, l'application doit rouvrir cet espace en lecture seule : aucun document ne peut en être déplacé.
 - **INV-29 — Fin de l'archive :** QUAND un espace archivé atteint 30 jours, l'application doit le supprimer avec ses documents. Le délai de 30 jours a été confirmé le 2026-12-20.
 - **INV-30 — Mot de passe oublié par e-mail :** L'application doit permettre le choix d'un nouveau mot de passe seulement après l'ouverture du lien envoyé par e-mail par Supabase Auth. Ce lien ne sert qu'une fois et expire après un délai court. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24).
 
@@ -103,7 +103,7 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - **E01-REQ-45 — Trop de demandes:** SI une adresse reçoit une quatrième demande dans l'heure, ALORS le serveur doit refuser et afficher l'attente restante.
 - **E01-REQ-46 — Tout refermer:** QUAND le mot de passe change, le serveur doit fermer toutes les sessions et toutes les ouvertures d'espace de l'utilisateur.
 - **E01-REQ-47 — Archivage:** QUAND l'utilisateur confirme avoir oublié son code, le serveur doit archiver son espace, puis lui faire créer un nouvel espace.
-- **E01-REQ-48 — Réouverture d'une archive:** QUAND l'utilisateur saisit le code d'un espace archivé, le serveur doit rouvrir cet espace en indiquant sa date de suppression.
+- **E01-REQ-48 — Réouverture d'une archive:** QUAND l'utilisateur saisit le code d'un espace archivé, le serveur doit rouvrir cet espace en lecture seule, en indiquant sa date de suppression.
 - **E01-REQ-49 — Fin de l'archive:** QUAND une archive atteint 30 jours, la base doit la supprimer avec ses documents.
 
 ## Story Coverage Matrix
@@ -125,7 +125,7 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - Deux comptes collaborateurs et un compte administrateur existent dans le projet de développement.
 - Chacun ouvre son propre espace avec son code ; aucun n'ouvre ni ne lit celui d'un autre, même en interrogeant la base directement (OKR-4).
 - Un mot de passe oublié se change avec le lien reçu par e-mail, et seulement ainsi (INV-30).
-- Les contraintes C1 à C4 d'EXPERIENCE.md sont vérifiées sur chaque écran du lot, au clavier et avec NVDA.
+- Les contraintes C1 à C4 d'EXPERIENCE.md sont vérifiées sur chaque écran du lot : au clavier à chaque tâche, avec NVDA une fois à la fin de chaque sprint.
 - La tâche 9 est faite, ou reportée par une décision datée.
 
 ## Boundaries
@@ -155,5 +155,7 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - Decision: 2026-12-22 — validé par le porteur de projet : la mise en ligne sur Vercel et le second projet Supabase se font en E02, avec les données de démonstration.
 - Decision: 2026-12-22 — validé par le porteur de projet : le menu montre seulement les pages déjà construites ; ses liens apparaissent au fil des lots.
 - Assumption: le compteur d'essais revient à zéro après un bon code ou à la fin du blocage.
-- Open question: (porteur de projet, avant la tâche 9) que faire si le nouveau code choisi est identique à celui d'un espace archivé ?
+- Decision: 2026-12-22 — validé par le porteur de projet : un espace archivé s'ouvre en lecture seule ; aucun document ne peut en être déplacé.
+- Decision: 2026-12-22 — validé par le porteur de projet : le test avec NVDA se fait une fois à la fin de chaque sprint ; le clavier et les tests de sécurité restent à chaque tâche.
+- Open question: (porteur de projet, seulement si la tâche 9 est construite) que faire si le nouveau code choisi est identique à celui d'un espace archivé ? Le refuser révélerait l'ancien code.
 - Assumption: la tâche 9 modifiera d'abord AD-5, dont la liste fermée n'autorise ni l'archivage ni la suppression d'un espace.
