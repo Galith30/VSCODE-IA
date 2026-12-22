@@ -118,7 +118,7 @@ refine = true
 id = 8
 type = "story"
 title = "Un utilisateur choisit un nouveau mot de passe par e-mail"
-description = "Une personne qui a oublié son mot de passe en choisit un autre grâce au lien reçu, et tout ce qui était ouvert se referme. Le porteur de projet crée le compte Resend, ajoute les lignes DNS chez OVH et approuve les réglages Supabase."
+description = "Une personne qui a oublié son mot de passe en choisit un autre grâce au lien reçu, et tout ce qui était ouvert se referme. Le porteur de projet crée la clé Resend et approuve les réglages Supabase."
 verify = "L'e-mail arrive sur une adresse extérieure à l'équipe Supabase ; le lien marche une seule fois, et un second navigateur connecté est déconnecté."
 covers = ["E01-REQ-41", "E01-REQ-42", "E01-REQ-43", "E01-REQ-44", "E01-REQ-45", "E01-REQ-46"]
 okrs = []
@@ -127,7 +127,8 @@ context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs
 after = [6]
 hitl = true
 risk = "high"
-references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-10--mot-de-passe-oublié", "design — docs/maquettes/ecrans-secondaires.html#mot-de-passe", "architecture — docs/ARCHITECTURE.md (AD-5, AD-12)"]
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-10--mot-de-passe-oublié", "design — docs/maquettes/ecrans-secondaires.html#mot-de-passe", "architecture — docs/ARCHITECTURE.md (AD-5, AD-12, Hébergement et coûts)"]
+notes = ["2026-12-22 — déjà fait par le porteur de projet : le domaine envoi.kerynovia.com est vérifié chez Resend (région Irlande, eu-west-1) et les lignes DNS sont en place chez OVH, DMARC compris.", "Reste à faire dans cette tâche : créer la clé Resend, puis régler l'envoi des e-mails dans Supabase, avec l'accord du porteur de projet."]
 refine = true
 
 [[entry]]

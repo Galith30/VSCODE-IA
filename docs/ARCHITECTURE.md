@@ -450,7 +450,8 @@ La mise en ligne sur Vercel et la création du second projet Supabase se font en
 
 Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite de Supabase permet deux projets.
 
-- **Nom de domaine :** `kerynovia.com` suffit. Il n'a pas besoin d'hébergement : on ajoute seulement des lignes DNS chez OVH, où le porteur de projet a accès à la zone DNS, pour Vercel et pour Resend. Les e-mails partent d'un sous-domaine, par exemple `envoi.kerynovia.com`.
+- **Nom de domaine :** `kerynovia.com` suffit. Il n'a pas besoin d'hébergement : on ajoute seulement des lignes DNS chez OVH, où le porteur de projet a accès à la zone DNS, pour Vercel et pour Resend. Les e-mails partent du sous-domaine `envoi.kerynovia.com`.
+- **Resend (état au 2026-12-22) :** le domaine `envoi.kerynovia.com` est vérifié, dans la région Irlande (`eu-west-1`), et ses lignes DNS sont en place chez OVH, DMARC compris. Il reste, dans la tâche 8 du lot E01, à créer la clé Resend et à régler l'envoi des e-mails dans Supabase.
 - **Région :** Vercel s'exécute aux États-Unis par défaut. La base Supabase de développement est à Francfort (`eu-central-1`) : on choisit donc Francfort (`fra1`) dans Vercel, et la même région pour la base de démonstration, pour réduire l'attente.
 - **Durée :** Vercel accepte jusqu'à 300 secondes par demande en offre Hobby ; l'assistant est limité à 60.
 
@@ -464,7 +465,7 @@ Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite
 | Vérification de l'e-mail à l'inscription | Désactivée (H1) | E01 |
 | Durée du lien envoyé par e-mail | 30 minutes | E01 |
 | Longueur minimale du mot de passe | 8 caractères | E01 |
-| Envoi des e-mails (SMTP) | Resend, depuis `envoi.kerynovia.com` | E01 |
+| Envoi des e-mails (SMTP) | Resend, depuis `envoi.kerynovia.com` (domaine vérifié ; clé et réglage à faire en tâche 8) | E01 |
 | Texte de l'e-mail | En français, avec un lien vers notre page « Nouveau mot de passe » | E01 |
 | Adresses de retour autorisées | Celles de notre application seulement | E01 |
 | Extension `pgvector` | Activée par migration | E03 |
