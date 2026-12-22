@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.1.0
+version: 1.2.0
 status: final
 created: 2026-12-22
 updated: 2026-12-22
@@ -10,6 +10,7 @@ sources:
   - EXPERIENCE.md
   - DESIGN.md
   - "Atelier architecture avec le porteur de projet, 2026-12-22"
+  - "Découpage du lot E01 validé par le porteur de projet, 2026-12-22 : compte administrateur, documents personnels, mise en ligne en E02"
   - "Code existant : package.json, next.config.ts, src/proxy.ts, src/lib/supabase/"
   - "Documentation Next.js 16.5.3 installée : node_modules/next/dist/docs/"
   - "Pages officielles de Supabase, Vercel, Gemini et Resend, consultées le 2026-12-22 (voir « Sources vérifiées »)"
@@ -19,7 +20,7 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1).
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) et aligné sur le découpage du lot E01 (version 1.2).
 
 **D'où vient chaque choix ?** **[Imposé]** par la formation · **[PRD]** repris du [PRD v1.10](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
@@ -373,7 +374,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### Comptes
 - Supabase Auth gère les comptes, avec un mot de passe de 8 caractères minimum [PRD, D5].
 - Un nouveau compte est toujours **collaborateur**. Le rôle est écrit par la base, jamais lu dans les données envoyées par l'utilisateur (INV-13).
-- L'administrateur est créé avec les données de démonstration.
+- Le compte administrateur de **développement** est créé en E01, par une opération lancée à la main avec l'accord du porteur de projet. Celui de la **démonstration** est créé en E02, avec les données de démonstration [Décision].
 - L'adresse e-mail n'est pas vérifiée à l'inscription [Décision, H1].
 - Le portier renvoie un visiteur vers `/connexion`, puis vers la page demandée. Seule une adresse **interne** est acceptée pour ce retour.
 - Chaque page et chaque action revérifie la session. La doc Next.js 16 déconseille de compter sur le portier seul.
@@ -445,6 +446,8 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 | **Développement** | Votre ordinateur | Projet existant | Construire et tester |
 | **Démonstration** | Vercel, `nexamind.kerynovia.com` [Décision] | Second projet gratuit [Décision] | Jury |
 
+La mise en ligne sur Vercel et la création du second projet Supabase se font en **E02**, avec les données de démonstration [Décision]. En E01, tout se vérifie sur l'ordinateur de développement.
+
 Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite de Supabase permet deux projets.
 
 - **Nom de domaine :** `kerynovia.com` suffit. Il n'a pas besoin d'hébergement : on ajoute seulement des lignes DNS chez OVH, où le porteur de projet a accès à la zone DNS, pour Vercel et pour Resend. Les e-mails partent d'un sous-domaine, par exemple `envoi.kerynovia.com`.
@@ -453,7 +456,7 @@ Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite
 
 ### Réglages à faire dans chaque projet Supabase
 
-À faire dans le projet de développement puis dans celui de démonstration, **toujours avec l'accord du porteur de projet**.
+À faire dans le projet de développement puis dans celui de démonstration, **toujours avec l'accord du porteur de projet**. La colonne « Lot » vaut pour le projet de développement ; en démonstration, les réglages d'E01 se refont en E02.
 
 | Réglage | Valeur | Lot |
 |---|---|---|
@@ -554,15 +557,15 @@ tests/                droits, questions pièges, recherche
 
 | Lot | Apporte aux lots suivants | Décisions à respecter |
 |---|---|---|
-| **E01 — Comptes et espaces** | Session, rôles, espace personnel, fonction « cet espace est-il ouvert ? », codes d'erreur, envoi d'e-mails | AD-1 à AD-5, AD-12, AD-14 |
-| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, résumés, données de démonstration | AD-2, AD-3, AD-5 à AD-7, AD-13, AD-14 |
+| **E01 — Comptes et espaces** | Session, rôles, espace personnel, fonction « cet espace est-il ouvert ? », codes d'erreur, envoi d'e-mails, compte administrateur de développement | AD-1 à AD-5, AD-12, AD-14 |
+| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, résumés, lien entre document personnel et espace, données de démonstration, mise en ligne | AD-2, AD-3, AD-5 à AD-7, AD-13, AD-14 |
 | **E03 — Recherche** | Passages, vecteurs, fonction de recherche | AD-2, AD-3, AD-5, AD-7 à AD-9, AD-13 |
 | **E04 — Assistant** | Conversations, sources, quota | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
 | **E05 — Tableau de bord** | Accueil et chiffres | AD-2, AD-3, AD-10, AD-14 |
 
 **Trois points à partager entre lots :**
 - E02 pose la version et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt ».
-- E01 relie déjà chaque document personnel à **un** espace précis. L'archivage (INV-9, INV-28, INV-29) pourra ainsi s'ajouter sans refaire la base.
+- E01 donne à chaque espace personnel son identifiant et livre la fonction « cet espace est-il ouvert ? ». E02 crée les documents et relie chaque document personnel à **un** espace précis [Décision]. L'archivage (INV-9, INV-28, INV-29) pourra ainsi s'ajouter sans refaire la base.
 - Quand l'espace est verrouillé, la base répond « 0 document ». L'écran doit donc demander l'état de l'espace, et afficher « — · Verrouillé » plutôt que « 0 ».
 
 ## Vérification BMAD

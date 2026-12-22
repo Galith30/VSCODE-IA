@@ -1,0 +1,45 @@
+# Les cinq lots du PRD v1.10, repris tels quels. L'ordre est l'ordre de construction.
+
+[[epic]]
+id = 1
+slug = "epic-comptes-et-espaces"
+title = "E01 — Comptes et espaces"
+description = "Chacun a un compte, un rôle et son propre espace personnel, que personne d'autre ne peut ouvrir."
+covers = ["CAP-1", "CAP-2", "CAP-12"]
+okrs = ["OKR-4", "OKR-6"]
+
+[[epic]]
+id = 2
+slug = "epic-bibliotheque"
+title = "E02 — Bibliothèque de contenus"
+description = "Les documents sont ajoutés, classés et gérés selon les droits, avec la base de démonstration en place."
+covers = ["CAP-3", "CAP-4", "CAP-5", "CAP-11", "CAP-12"]
+okrs = ["OKR-4", "OKR-5"]
+after = [{ epic = 1, needs = "l'identité de l'auteur, les rôles et l'état ouvert ou verrouillé de l'espace" }]
+
+[[epic]]
+id = 3
+slug = "epic-recherche"
+title = "E03 — Recherche intelligente"
+description = "La recherche par le sens trouve le bon document parmi ceux que l'utilisateur a le droit de lire."
+covers = ["CAP-6", "CAP-7"]
+okrs = ["OKR-1", "OKR-4", "OKR-5"]
+after = [{ epic = 2, needs = "les documents, leur version et leur statut" }]
+
+[[epic]]
+id = 4
+slug = "epic-assistant"
+title = "E04 — Assistant IA"
+description = "L'assistant répond à partir des documents autorisés, cite ses sources et garde un historique privé."
+covers = ["CAP-8", "CAP-9"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-6"]
+after = [{ epic = 3, needs = "la recherche des passages autorisés" }]
+
+[[epic]]
+id = 5
+slug = "epic-tableau-de-bord"
+title = "E05 — Tableau de bord"
+description = "Un nouvel utilisateur obtient sa première réponse en moins de 3 minutes, sans aide."
+covers = ["CAP-10"]
+okrs = ["OKR-6"]
+after = [{ epic = 1, needs = "la session et la page d'accueil provisoire" }, { epic = 2, needs = "le nombre de documents et les plus récents" }, { epic = 4, needs = "les conversations et l'accès à l'assistant" }]

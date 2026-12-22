@@ -1,0 +1,147 @@
+# E01 — Comptes et espaces : découpage validé par le porteur de projet le 2026-12-22.
+# L'ordre est l'ordre de construction. La tâche 9 est facultative.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Un nouveau collaborateur crée son compte"
+description = "Un visiteur s'inscrit et arrive sur un accueil provisoire à son nom, avec le rôle collaborateur. Le porteur de projet approuve d'abord les réglages Supabase et la création de la table des profils."
+verify = "Une personne crée un compte en moins d'une minute et lit « Bonjour » avec son prénom ; une inscription qui réclame le rôle administrateur donne quand même un collaborateur."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05"]
+okrs = ["OKR-6"]
+invariants = ["INV-13", "INV-21", "INV-23"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/ecrans-secondaires.html"]
+after = []
+hitl = true
+risk = "medium"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-2--inscription", "design — docs/maquettes/ecrans-secondaires.html#inscription", "architecture — docs/ARCHITECTURE.md (AD-1, AD-2, AD-14)"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Un utilisateur se connecte et les pages sont protégées"
+description = "Un utilisateur se connecte et retrouve la page qu'il demandait ; un visiteur ne voit que la connexion et l'inscription."
+verify = "Dans une fenêtre privée, l'adresse de l'accueil mène à la connexion, puis revient à l'accueil après le bon mot de passe ; un mauvais mot de passe est refusé."
+covers = ["E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12"]
+okrs = []
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/ecrans-secondaires.html"]
+after = [1]
+hitl = false
+risk = "high"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-1--connexion", "design — docs/maquettes/ecrans-secondaires.html#connexion", "architecture — docs/ARCHITECTURE.md (Règles communes, Comptes)"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Un utilisateur se repère dans le menu et se déconnecte"
+description = "Un utilisateur connecté navigue avec la barre latérale, sur ordinateur comme sur téléphone, et se déconnecte. Une adresse inconnue affiche une page claire."
+verify = "À 1280, 768, 390 et 320 px, le menu s'ouvre à la souris et au clavier ; après la déconnexion, le bouton Retour ne montre plus de page protégée."
+covers = ["E01-REQ-13", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17"]
+okrs = []
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/tableau-de-bord.html"]
+after = [2]
+hitl = false
+risk = "low"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#navigation", "design — docs/EXPERIENCE.md#états-communs", "design — docs/maquettes/tableau-de-bord.html"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "L'administrateur consulte la liste des utilisateurs"
+description = "L'administrateur voit la liste des comptes, et un collaborateur ne peut pas l'atteindre. Le porteur de projet crée le compte administrateur de développement et fournit la clé secrète Supabase."
+verify = "En administrateur, la liste montre chaque compte ; en collaborateur, le lien est absent et l'adresse tapée à la main affiche la page introuvable."
+covers = ["E01-REQ-18", "E01-REQ-19", "E01-REQ-20", "E01-REQ-21"]
+okrs = []
+invariants = ["INV-12", "INV-13", "INV-21", "INV-22"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/ecrans-secondaires.html"]
+after = [3]
+hitl = true
+risk = "high"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-9--administration", "design — docs/maquettes/ecrans-secondaires.html#admin", "architecture — docs/ARCHITECTURE.md (AD-2, AD-5)"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Un utilisateur crée son espace personnel"
+description = "Un utilisateur choisit un code à 6 chiffres définitif et obtient son espace ouvert et vide. Le porteur de projet approuve les nouvelles tables et ajoute le secret du serveur."
+verify = "L'espace se crée avec deux codes identiques ; un second compte et l'administrateur, qui interrogent la base directement, n'en voient rien."
+covers = ["E01-REQ-22", "E01-REQ-23", "E01-REQ-24", "E01-REQ-25", "E01-REQ-26"]
+okrs = ["OKR-4"]
+invariants = ["INV-12", "INV-21", "INV-22", "INV-23", "INV-24"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/espace-personnel.html"]
+after = [4]
+hitl = true
+risk = "high"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-6--bibliothèque--mon-espace-personnel", "design — docs/EXPERIENCE.md#navigation", "design — docs/maquettes/espace-personnel.html", "architecture — docs/ARCHITECTURE.md (AD-3, AD-4, AD-5)"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Un utilisateur ouvre et verrouille son espace avec son code"
+description = "Un utilisateur ouvre son espace avec son code, sur chaque appareil, et le verrouille quand il veut. Le porteur de projet approuve la migration qui compte les essais et bloque après 5 erreurs."
+verify = "Avec deux navigateurs, ouvrir dans l'un laisse l'autre verrouillé ; 5 codes faux bloquent les deux pendant 15 minutes, même après rechargement."
+covers = ["E01-REQ-27", "E01-REQ-28", "E01-REQ-29", "E01-REQ-30", "E01-REQ-31", "E01-REQ-32", "E01-REQ-33", "E01-REQ-34", "E01-REQ-35"]
+okrs = ["OKR-4"]
+invariants = ["INV-5", "INV-6", "INV-8", "INV-9", "INV-24", "INV-25"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/espace-personnel.html"]
+after = [5]
+hitl = true
+risk = "high"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-6--bibliothèque--mon-espace-personnel", "design — docs/EXPERIENCE.md#navigation", "design — docs/maquettes/espace-personnel.html", "architecture — docs/ARCHITECTURE.md (AD-3, AD-4)"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "L'espace se referme après 15 minutes sans activité"
+description = "Un espace oublié ouvert se verrouille tout seul, après un avertissement une minute avant. Le porteur de projet approuve la migration du délai."
+verify = "Sans toucher l'écran, l'avertissement arrive à 14 minutes et le verrouillage à 15 ; avec « Rester ouvert », le délai repart."
+covers = ["E01-REQ-36", "E01-REQ-37", "E01-REQ-38", "E01-REQ-39", "E01-REQ-40"]
+okrs = []
+invariants = ["INV-5", "INV-7", "INV-25"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/espace-personnel.html"]
+after = [6]
+hitl = true
+risk = "high"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-6--bibliothèque--mon-espace-personnel", "design — docs/EXPERIENCE.md#composants--comportements", "design — docs/EXPERIENCE.md#touches-signature", "design — docs/maquettes/espace-personnel.html", "architecture — docs/ARCHITECTURE.md (AD-3)"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Un utilisateur choisit un nouveau mot de passe par e-mail"
+description = "Une personne qui a oublié son mot de passe en choisit un autre grâce au lien reçu, et tout ce qui était ouvert se referme. Le porteur de projet crée le compte Resend, ajoute les lignes DNS chez OVH et approuve les réglages Supabase."
+verify = "L'e-mail arrive sur une adresse extérieure à l'équipe Supabase ; le lien marche une seule fois, et un second navigateur connecté est déconnecté."
+covers = ["E01-REQ-41", "E01-REQ-42", "E01-REQ-43", "E01-REQ-44", "E01-REQ-45", "E01-REQ-46"]
+okrs = []
+invariants = ["INV-22", "INV-23", "INV-24", "INV-30"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/ecrans-secondaires.html"]
+after = [6]
+hitl = true
+risk = "high"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-10--mot-de-passe-oublié", "design — docs/maquettes/ecrans-secondaires.html#mot-de-passe", "architecture — docs/ARCHITECTURE.md (AD-5, AD-12)"]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Un code oublié n'oblige plus à perdre son espace"
+description = "En option, si le temps le permet : l'ancien espace est archivé 30 jours et un nouveau prend sa place. Le porteur de projet approuve la migration et la suppression automatique."
+verify = "Après « Code oublié ? », l'ancien code rouvre l'archive avec sa date de fin ; une archive de plus de 30 jours a disparu."
+covers = ["E01-REQ-47", "E01-REQ-48", "E01-REQ-49"]
+okrs = []
+invariants = ["INV-9", "INV-28", "INV-29"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md", "docs/maquettes/espace-personnel.html"]
+after = [7]
+hitl = true
+risk = "high"
+unknown = "Que faire si le nouveau code choisi est identique à celui d'un espace archivé ?"
+references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-6--bibliothèque--mon-espace-personnel", "design — docs/EXPERIENCE.md#parcours-5--léa-a-oublié-son-code", "design — docs/maquettes/espace-personnel.html", "architecture — docs/ARCHITECTURE.md (AD-4, AD-5)"]
+refine = true
