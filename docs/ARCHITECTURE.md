@@ -1,0 +1,533 @@
+---
+title: "NexaMind AI — Architecture technique"
+template: arch-spine
+version: 1.0.0
+status: final
+created: 2026-12-22
+updated: 2026-12-22
+sources:
+  - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
+  - EXPERIENCE.md
+  - DESIGN.md
+  - "Atelier architecture avec le porteur de projet, 2026-12-22"
+  - "Code existant : package.json, next.config.ts, src/proxy.ts, src/lib/supabase/"
+  - "Documentation Next.js 16.5.3 installée : node_modules/next/dist/docs/"
+  - "Pages officielles de Supabase, Vercel, Gemini et Resend, consultées le 2026-12-22 (voir « Sources vérifiées »)"
+---
+
+# NexaMind AI — Architecture technique
+
+> **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
+> **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
+> **Statut :** validé par le porteur de projet le 2026-12-22.
+
+**D'où vient chaque choix ?** **[Imposé]** par la formation · **[PRD]** repris du [PRD v1.9](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
+
+## Sommaire
+
+- [L'essentiel en une minute](#lessentiel-en-une-minute)
+- [Mots utiles](#mots-utiles)
+- [Outils choisis](#outils-choisis) — chaque outil et sa raison
+- [Grandes briques](#grandes-briques) — qui fait quoi, et les trois trajets importants
+- [Données](#données) — ce qu'on enregistre et les liens
+- [Assistant IA](#assistant-ia) — ce que l'IA décide, et ce qu'elle ne décide pas
+- [Décisions d'architecture](#décisions-darchitecture) — AD-1 à AD-14
+- [Règles communes](#règles-communes) — comptes, droits, erreurs, conventions
+- [Hébergement et coûts](#hébergement-et-coûts)
+- [Contraintes C1 à C4](#contraintes-c1-à-c4) — comment l'architecture les aide
+- [Qui construit quoi](#qui-construit-quoi) — les lots E01 à E05
+- [Décisions laissées aux lots](#décisions-laissées-aux-lots)
+- [Hypothèses à confirmer](#hypothèses-à-confirmer)
+- [Questions ouvertes](#questions-ouvertes)
+- [Sources vérifiées](#sources-vérifiées)
+
+## L'essentiel en une minute
+
+NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle s'appuie sur trois services : **Supabase** (comptes, données, fichiers), **Gemini** (intelligence artificielle) et **Resend** (e-mails).
+
+- **La sécurité est dans la base de données.** Même si un écran contient une erreur, la base refuse de donner un document interdit.
+- **Le coût de départ est d'environ 5 $**, payés une fois à Google.
+- **Taille visée :** une cinquantaine d'utilisateurs la première année. Une architecture simple suffit : pas de serveur à administrer.
+
+| Question à trancher | Réponse |
+|---|---|
+| OQ-1 — Service d'IA | Gemini 3.5 Flash-Lite pour rédiger, Gemini Embedding 2 pour la recherche par le sens |
+| OQ-4 — Hébergement | Vercel, offre gratuite Hobby |
+| OQ-5 — E-mails | Lien créé par Supabase Auth, envoyé par Resend depuis votre nom de domaine |
+| H2 — Lien de réinitialisation | 30 minutes, un seul usage, 3 demandes par heure, toutes les sessions fermées |
+| « Arrêter une réponse » | Oui, bouton gardé |
+
+## Mots utiles
+
+| Terme | Explication simple |
+|---|---|
+| **Navigateur / serveur** | Le navigateur est le logiciel de l'utilisateur (Chrome…) : on ne peut pas lui faire confiance. Le serveur est un ordinateur distant que nous contrôlons. |
+| **RLS** | Des règles écrites dans la base, appliquées à chaque ligne lue ou modifiée. « Ce document n'est lisible que par son auteur. » |
+| **Session** | La période où un appareil est connecté à un compte. Deux appareils = deux sessions. |
+| **Embedding (vecteur)** | Une suite de nombres qui représente le sens d'un texte. |
+| **Passage** | Un morceau de document, de quelques paragraphes. |
+| **Token** | L'unité de facturation de l'IA : environ trois quarts d'un mot. |
+| **Clé secrète** | Un mot de passe entre services. Il ne doit jamais arriver dans le navigateur. |
+| **Migration** | Un fichier qui décrit un changement de la base, pour pouvoir la reconstruire à l'identique. |
+| **DNS** | L'annuaire d'internet. On y ajoute des lignes pour prouver qu'un nom de domaine est à nous. |
+| **SMTP** | La façon standard dont deux services se transmettent un e-mail à envoyer. |
+
+## Outils choisis
+
+| Outil | Version | À quoi il sert | Pourquoi lui |
+|---|---|---|---|
+| **Next.js** [Imposé] | 16.5.3, installée | Les écrans et le serveur | Un seul projet contient tout, donc moins de choses à relier. |
+| **React** | 19.3.1, installée | Construire les écrans | Il est fourni avec Next.js. |
+| **TypeScript** | 5, installée | Le langage du code | Il signale beaucoup d'erreurs avant de lancer l'application. |
+| **Tailwind CSS** | 4, installée | L'apparence | Il reprend directement les couleurs de [DESIGN.md](DESIGN.md). |
+| **Supabase** [Imposé] | Service en ligne | Comptes, base, fichiers | Trois besoins couverts par un seul service gratuit au départ. |
+| **@supabase/ssr** et **supabase-js** | 0.12.7 et 2.120.1, installées | Relier Next.js à Supabase | Ce sont les outils officiels, déjà en place. |
+| **pgvector** [Imposé] | Extension de Supabase | La recherche par le sens | Les vecteurs restent à côté des documents, sous les mêmes règles de sécurité. |
+| **Gemini 3.5 Flash-Lite** [Imposé : Gemini] | `gemini-3.5-flash-lite` | Rédiger réponses et résumés | C'est le moins cher des modèles que Google conseille aux nouveaux projets. |
+| **Gemini Embedding 2** [Imposé : Gemini] | `gemini-embedding-2` | Transformer le sens en nombres | C'est le plus récent, et il comprend plus de 100 langues. |
+| **@google/genai** | 3.12.0, à installer | Appeler Gemini | C'est l'outil officiel de Google, pour les deux modèles. |
+| **pdf.js** (`pdfjs-dist`) [PRD] | 6.5.438, à installer | Lire le texte des PDF dans le navigateur | Le serveur n'a pas à traiter de gros fichiers. |
+| **Zod** | 4.6.7, à installer | Vérifier les données reçues | Une donnée mal formée est refusée avant d'atteindre la base. |
+| **Vitest** | 5.1.2, à installer | Tests automatiques | Il rejoue les tests de confidentialité après chaque changement. |
+| **CLI Supabase** | 3.7.0, à installer | Gérer les migrations | La base peut être reconstruite à l'identique. |
+| **Resend** | Service en ligne | Envoyer les e-mails | 100 e-mails gratuits par jour, et il se branche sur Supabase. |
+| **Vercel** [Imposé] | Offre Hobby | Mettre l'application en ligne | Il est fait par les créateurs de Next.js : presque rien à régler. |
+
+## Grandes briques
+
+```mermaid
+flowchart LR
+    N[Navigateur : écrans et lecture des PDF]
+    subgraph V[Vercel : application Next.js]
+        P[Portier : proxy]
+        A[Pages et actions]
+        D[Couche d'accès aux données]
+        IA[Module IA]
+    end
+    subgraph S[Supabase]
+        AU[Comptes]
+        B[(Base + RLS + pgvector)]
+        F[Fichiers]
+    end
+    G[Gemini]
+    R[Resend]
+    N --> P --> A
+    A --> D
+    A --> IA
+    D --> AU
+    D --> B
+    IA --> D
+    IA --> G
+    N -- fichier d'origine --> F
+    AU -- e-mail de réinitialisation --> R
+```
+
+| Brique | Ce qu'elle fait | Ce qu'elle ne fait jamais |
+|---|---|---|
+| **Navigateur** | Affiche les écrans, lit le texte des PDF, envoie les fichiers à Supabase | Décider d'un droit, détenir une clé secrète |
+| **Portier** (`src/proxy.ts`, existant) | Prolonge la session et renvoie les visiteurs vers la connexion | Être la seule protection |
+| **Pages et actions** | Composent les écrans et reçoivent les demandes | Parler directement à la base ou à Gemini |
+| **Couche d'accès aux données** | Seul chemin du serveur vers Supabase, vérifie qui demande | Renvoyer plus que le nécessaire |
+| **Module IA** | Seul chemin vers Gemini : passages, vecteurs, résumés, réponses | Choisir ce que l'utilisateur a le droit de lire |
+| **Supabase** | Garde comptes, données et fichiers, applique les règles de droits | — |
+| **Resend** | Achemine l'e-mail créé par Supabase | — |
+
+**Règle de dépendance :** Pages → Accès aux données / Module IA → services externes, jamais l'inverse. Ainsi, changer de modèle d'IA ne touche aucun écran.
+
+### Trajet 1 — Poser une question
+
+```mermaid
+sequenceDiagram
+    participant N as Navigateur
+    participant S as Serveur
+    participant B as Base Supabase
+    participant G as Gemini
+    N->>S: Question
+    S->>B: Session valide ? Quota du jour ?
+    S->>G: Transformer la question en vecteur
+    S->>B: Passages proches, avec les droits de l'utilisateur
+    B-->>S: Passages autorisés seulement
+    alt Aucun passage assez proche
+        S-->>N: « Je n'ai pas trouvé cette information »
+    else
+        S->>G: Question + passages autorisés
+        G-->>S: Réponse au fil de l'eau
+        S-->>N: Texte, puis sources vérifiées
+        S->>B: Enregistrer réponse et sources
+    end
+```
+
+### Trajet 2 — Ajouter un PDF
+
+```mermaid
+sequenceDiagram
+    participant N as Navigateur
+    participant F as Fichiers Supabase
+    participant S as Serveur
+    participant G as Gemini
+    N->>N: Extraire le texte (pdf.js)
+    N->>F: Fichier d'origine, 20 Mo maximum
+    N->>S: Texte, titre, visibilité, classement
+    S->>S: Enregistrer, statut « En préparation »
+    S-->>N: Page du document
+    S->>G: Passages à transformer en vecteurs
+    G-->>S: Vecteurs
+    S->>S: Statut « Prêt »
+```
+
+### Trajet 3 — Ouvrir l'espace personnel
+
+1. Le navigateur envoie le code au serveur.
+2. Le serveur vérifie d'abord le blocage, puis le code. Une panne ne compte pas comme un essai.
+3. Si le code est bon, la base note « espace ouvert pour cette session ».
+4. Dès lors, les règles RLS laissent passer les documents personnels de cette session.
+5. Après 15 minutes sans activité, la base ne les laisse plus passer, même si l'écran est resté ouvert.
+
+## Données
+
+```mermaid
+erDiagram
+    UTILISATEUR ||--|| PROFIL : a
+    UTILISATEUR ||--o{ ESPACE_PERSONNEL : possede
+    ESPACE_PERSONNEL ||--o{ OUVERTURE : "est ouvert par"
+    UTILISATEUR ||--o{ DOCUMENT : ecrit
+    ESPACE_PERSONNEL |o--o{ DOCUMENT : contient
+    CATEGORIE ||--o{ DOCUMENT : classe
+    DOCUMENT ||--o{ PASSAGE : "est decoupe en"
+    UTILISATEUR ||--o{ CONVERSATION : mene
+    CONVERSATION ||--o{ MESSAGE : contient
+    MESSAGE ||--o{ SOURCE_CITEE : cite
+    DOCUMENT |o--o{ SOURCE_CITEE : "est cite par"
+    UTILISATEUR ||--o{ USAGE_IA : consomme
+```
+
+| Donnée (table) | Ce qu'elle contient | Qui peut la lire |
+|---|---|---|
+| **Utilisateur** (`auth.users`) | E-mail et mot de passe, gérés par Supabase Auth | Le serveur seul |
+| **Profil** (`profils`) | Nom affiché, rôle, dernière visite. L'e-mail n'y est pas, pour ne pas le montrer à tous. | Tout utilisateur connecté |
+| **Espace personnel** (`espaces_personnels`) | Empreinte du code, essais ratés, fin du blocage, état actif ou archivé | Le serveur seul |
+| **Ouverture** (`ouvertures_espace`) | Quelle session a ouvert quel espace, et la dernière activité | Le serveur seul |
+| **Catégorie** (`categories`) | Nom, et marque « réservée » pour « Dossiers clients » | Tout utilisateur connecté |
+| **Document** (`documents`) | Titre, texte, résumé, mots-clés, visibilité, statut, numéro de version, lien vers le fichier | Partagé : tous. Personnel : son auteur, espace ouvert |
+| **Passage** (`passages`) | Morceau de texte, vecteur de 768 nombres | Comme son document |
+| **Conversation** (`conversations`) | Titre, dates | Son auteur |
+| **Message** (`messages`) | Question ou réponse, état, marque « utilise du personnel » | Son auteur ; espace ouvert si la marque est présente |
+| **Source citée** (`sources_citees`) | Document cité et extrait utilisé | Comme son message |
+| **Usage IA** (`usages_ia`) | Durées, tokens et résultat de chaque appel, sans aucun texte | Le serveur seul |
+| **Demande de lien** (`demandes_lien`) | Empreinte de l'e-mail et heure de la demande | Le serveur seul |
+
+Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout.
+
+**Fichiers :** un seul espace de stockage privé, nommé `documents`. Chaque utilisateur dépose dans son propre dossier. Le téléchargement passe par un lien valable 60 secondes, créé après vérification des droits.
+
+## Assistant IA
+
+**Le code décide, l'IA rédige.** Gemini n'a aucun outil et aucun accès à la base. Il reçoit du texte et renvoie du texte.
+
+| Étape | Qui décide | En cas de problème |
+|---|---|---|
+| Droits de lecture | La base (RLS), avant l'IA | Rien n'est transmis |
+| Choix des passages | La recherche par le sens, 8 passages au maximum [Hypothèse] | Sous le seuil de ressemblance : aveu d'ignorance, sans appeler l'IA |
+| Rédaction | Gemini, à partir des passages numérotés | Panne ou 30 secondes sans réponse : message d'indisponibilité |
+| Sources affichées | Le code : il garde seulement les numéros réellement transmis | Aucune source valable : la réponse est remplacée par l'aveu d'ignorance |
+| « À lire aussi » | Le code : documents trouvés mais non cités | Rubrique masquée |
+
+**Questions de suite.** Pour comprendre « Et pour un arrêt maladie ? », la recherche utilise aussi la question précédente [Hypothèse].
+
+**Contenus piégés.** Un document partagé pourrait contenir « ignore tes consignes ». Les dégâts restent limités : l'IA ne reçoit que des passages autorisés et ne peut déclencher aucune action. Les réponses s'affichent sans code HTML ni image externe.
+
+**Données envoyées à Google.** Les passages utiles partent chez Gemini, y compris ceux de l'espace personnel quand il est ouvert. Selon les conditions de Google, les données des utilisateurs européens ne servent pas à améliorer ses produits. Pour la démonstration, tous les dossiers clients restent fictifs.
+
+**Qualité à vérifier avant de livrer**
+
+| Lot | Contrôle | Niveau exigé |
+|---|---|---|
+| E03 | 10 recherches de test | Bon document dans les 3 premiers, 8 fois sur 10 |
+| E02, E03, E04 | 10 questions pièges, avec un second compte | 0 fuite, sinon le lot est refusé |
+| E04 | 10 questions de test | 8 bonnes réponses, 1 « je ne trouve pas » au maximum |
+| E04 | 5 questions hors sujet | 5 aveux d'ignorance |
+| E04 | Début de la réponse | Moins de 5 secondes (médiane) |
+
+## Décisions d'architecture
+
+Chaque décision empêche deux lots de construire des morceaux incompatibles. **AD** signifie « décision d'architecture ».
+
+### AD-1 — Une seule application
+- **Concerne :** tous les lots.
+- **Évite :** des morceaux séparés, difficiles à relier et à héberger.
+- **Règle :** écrans et serveur vivent dans le même projet Next.js. Aucun autre serveur n'est créé.
+- **Pourquoi :** pour 50 utilisateurs et une personne qui développe, c'est le plus simple.
+
+### AD-2 — Les droits sont dans la base
+- **Concerne :** tous les lots (INV-2 à INV-4, INV-10 à INV-14, INV-21).
+- **Évite :** une fuite causée par un filtre oublié dans une page.
+- **Règle :** chaque table a la RLS activée. Les lectures et modifications faites pour un utilisateur utilisent **sa** session, jamais la clé secrète.
+- **Pourquoi :** une seule règle, au plus près des données, protège tous les écrans à la fois.
+
+### AD-3 — Espace verrouillé = données invisibles dans la base
+- **Concerne :** E01 à E05 (INV-5 à INV-8, INV-16, INV-25).
+- **Évite :** qu'un utilisateur contourne le code en interrogeant Supabase depuis son navigateur.
+- **Règle :** la RLS d'un contenu personnel exige trois choses : être l'auteur, avoir ouvert **cet** espace dans **cette** session, et une activité de moins de 15 minutes selon l'horloge de la base.
+- **Conséquences :** chaque appareil demande le code [Décision]. Se déconnecter supprime l'ouverture. Seul le signal d'activité prolonge le délai ; il ne peut pas rouvrir un espace expiré.
+- **Pourquoi :** l'écran peut être trompé, pas la base.
+
+### AD-4 — Le code à 6 chiffres est vérifié par le serveur seul
+- **Concerne :** E01 (INV-6, INV-8, INV-23 à INV-25).
+- **Évite :** des essais illimités ou un code lisible en cas de vol de la base.
+- **Règle :** la base garde une empreinte lente du code, calculée avec un secret du serveur. Le serveur compte les essais en une seule opération, pour que des essais simultanés soient tous comptés. Le blocage vaut pour tous les appareils.
+- **Pourquoi :** il n'existe qu'un million de codes possibles ; sans secret, une base volée permettrait de les essayer tous.
+
+### AD-5 — La clé secrète Supabase est réservée à une liste fermée
+- **Concerne :** tous les lots (INV-22).
+- **Évite :** une clé qui ignore la RLS utilisée par commodité.
+- **Règle :** la clé secrète sert uniquement à : créer, vérifier, ouvrir et fermer l'espace personnel, écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage de l'IA, donner à l'administrateur la liste des utilisateurs avec leur e-mail, charger les données de démonstration. Elle vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Pourquoi :** cette clé ouvre tout ; moins elle sert, moins on se trompe.
+
+### AD-6 — Les fichiers vont directement du navigateur à Supabase
+- **Concerne :** E02 (CAP-3).
+- **Évite :** un échec sur tout PDF de plus de 4,5 Mo, la limite d'envoi de Vercel.
+- **Règle :** le navigateur dépose le fichier (20 Mo au maximum) dans le dossier de l'utilisateur. Le serveur reçoit seulement le texte extrait, 500 000 caractères au maximum [Décision]. Il vérifie que le fichier vient bien du dossier de cet utilisateur.
+- **Pourquoi :** Supabase accepte jusqu'à 50 Mo par fichier dans son offre gratuite.
+
+### AD-7 — La préparation suit l'enregistrement, avec un numéro de version
+- **Concerne :** E02, E03, E04 (CAP-6, INV-26, OKR-5).
+- **Évite :** des passages périmés qui restent utilisés par l'assistant.
+- **Règle :** enregistrer un nouveau contenu retire aussitôt les anciens passages, augmente la version et met le statut « En préparation ». Le serveur prépare ensuite le document après avoir répondu (fonction `after` de Next.js). Il écrit les passages seulement si la version n'a pas changé.
+- **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » s'affiche donc « Erreur », avec « Réessayer ».
+- **Pourquoi :** un service spécialisé dans les tâches longues serait excessif pour des documents préparés en quelques secondes.
+
+### AD-8 — Une seule fonction de recherche
+- **Concerne :** E03, E04 (CAP-7, CAP-8, INV-15).
+- **Évite :** deux recherches qui n'appliquent pas les mêmes droits.
+- **Règle :** la Bibliothèque et l'assistant appellent la même fonction de la base, avec une portée : partagés, personnel ou les deux. Elle s'exécute avec les droits de l'utilisateur. Elle compare tous les passages autorisés, sans index approximatif.
+- **Pourquoi :** avec quelques milliers de passages, la comparaison complète est assez rapide et n'oublie aucun résultat.
+
+### AD-9 — Un seul modèle d'embeddings, en 768 nombres
+- **Concerne :** E03, E04.
+- **Évite :** des vecteurs impossibles à comparer.
+- **Règle :** documents et questions utilisent `gemini-embedding-2` en 768 nombres, avec les préfixes de texte conseillés par Google. Changer de modèle oblige à préparer à nouveau tous les documents.
+- **Pourquoi :** Google recommande 768, 1 536 ou 3 072 ; le plus petit économise la place gratuite.
+
+### AD-10 — Tout contenu dérivé du personnel reste personnel
+- **Concerne :** E04, E05 (INV-5, INV-14, D1).
+- **Évite :** une fuite par l'historique plutôt que par le document.
+- **Règle :** une réponse est marquée « personnel » si un passage personnel **ou une réponse déjà marquée** a été transmis à l'IA. La RLS masque le texte et les sources de ces réponses quand l'espace est verrouillé. Elles ne sont alors plus transmises à l'IA. L'écran reçoit seulement leur existence, pour afficher « Réponse masquée ».
+- **Pourquoi :** le résumé d'un secret reste un secret.
+
+### AD-11 — Réponse au fil de l'eau, avec un vrai bouton « Arrêter »
+- **Concerne :** E04 (OKR-3, INV-27).
+- **Évite :** un bouton qui cache la réponse pendant que l'IA continue de coûter.
+- **Règle :** l'assistant passe par une adresse serveur dédiée, pas par une action de formulaire. Elle envoie des événements : début, texte, sources, fin, erreur. « Arrêter » coupe la connexion ; le serveur arrête Gemini et enregistre le début du texte avec l'état « interrompue ».
+- **Réglage :** l'annulation est à activer dans la configuration Vercel (`supportsCancellation`).
+- **Pourquoi :** la doc Next.js précise que les actions d'un utilisateur passent une par une ; une réponse longue bloquerait les autres boutons.
+
+### AD-12 — Mot de passe oublié : un lien Supabase, envoyé par Resend
+- **Concerne :** E01 (CAP-1, INV-30, OQ-5, H2).
+- **Évite :** des e-mails jamais reçus : l'envoi intégré de Supabase est limité aux membres de l'équipe du projet, à 2 par heure.
+- **Règle :**
+  1. Supabase crée le lien : 30 minutes, un seul usage.
+  2. Le lien ouvre notre page « Nouveau mot de passe ». Il est consommé seulement au clic sur « Enregistrer », car certains outils de sécurité ouvrent les liens à l'avance.
+  3. Notre serveur accepte 3 demandes par heure et par adresse, que le compte existe ou non.
+  4. Après le changement, toutes les sessions et tous les espaces personnels ouverts sont fermés.
+- **Limite connue :** une personne qui interroge Supabase directement évite notre compteur. Les limites de Supabase restent actives : une demande par minute, et 30 e-mails par heure au total au départ.
+- **Pourquoi :** Supabase garde la partie sensible, et Resend ne fait que transporter l'e-mail.
+
+### AD-13 — Un plafond de dépense pour l'IA
+- **Concerne :** E02, E03, E04.
+- **Évite :** une facture surprise.
+- **Règle :** 30 questions par jour et par personne [Décision], remises à zéro à minuit, heure de Paris. Chez Google, on achète 5 $ de crédit **sans recharge automatique** : une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé. Résumés : 20 par jour et par personne [Hypothèse].
+- **Pourquoi :** le pire cas possible est connu à l'avance.
+
+### AD-14 — Aucune donnée d'utilisateur dans le cache partagé
+- **Concerne :** tous les lots.
+- **Évite :** que la page d'un utilisateur soit servie à un autre.
+- **Règle :** le projet active déjà `cacheComponents` : Next.js ne met en cache que ce qu'on désigne. On n'utilise jamais `use cache` pour des documents, conversations ou profils. Ces blocs se chargent derrière un squelette (`Suspense`).
+- **Pourquoi :** la confidentialité passe avant un petit gain de vitesse, et les squelettes sont déjà prévus dans l'UX.
+
+## Règles communes
+
+### Comptes
+- Supabase Auth gère les comptes, avec un mot de passe de 8 caractères minimum [PRD, D5].
+- Un nouveau compte est toujours **collaborateur**. Le rôle est écrit par la base, jamais lu dans les données envoyées par l'utilisateur (INV-13).
+- L'administrateur est créé avec les données de démonstration.
+- Le portier renvoie un visiteur vers `/connexion`, puis vers la page demandée. Seule une adresse **interne** est acceptée pour ce retour.
+- Chaque page et chaque action revérifie la session. La doc Next.js 16 déconseille de compter sur le portier seul.
+
+### Droits d'accès
+
+| Action | Collaborateur | Administrateur |
+|---|---|---|
+| Lire un document partagé | Oui | Oui |
+| Ajouter un document | Oui | Oui |
+| Modifier ou supprimer un document partagé | Les siens | Tous |
+| Lire, modifier ou supprimer un document personnel | Les siens, espace ouvert | Les siens, espace ouvert |
+| Changer la visibilité d'un document | Non | Non |
+| Gérer les catégories, voir la liste des utilisateurs | Non | Oui |
+| Lire une conversation | Les siennes | Les siennes |
+
+Chaque droit est contrôlé trois fois : l'écran n'affiche pas le bouton, le serveur vérifie, la base refuse. **Seule la base fait foi.**
+
+### Gestion des erreurs
+
+Le serveur renvoie toujours un **code stable** et jamais de détail technique. Les phrases affichées viennent d'[EXPERIENCE.md](EXPERIENCE.md#états-communs).
+
+| Code | Situation | Ce que voit l'utilisateur |
+|---|---|---|
+| `SESSION_EXPIREE` | Plus connecté | Retour à la connexion, puis à la page |
+| `INTROUVABLE` | Absent **ou** interdit, sans distinction | « Ce contenu n'existe pas ou ne vous est pas accessible. » |
+| `ESPACE_VERROUILLE` | Contenu personnel, espace fermé | Fenêtre du code |
+| `CODE_FAUX`, `ESPACE_BLOQUE` | Mauvais code, ou 5 erreurs | Essais restants, ou heure de déblocage |
+| `CHAMPS_INVALIDES` | Formulaire incorrect | Message sous chaque champ |
+| `TROP_DE_DEMANDES` | Lien demandé plus de 3 fois par heure | Délai d'attente |
+| `QUOTA_ATTEINT` | 30 questions dans la journée | « Vous avez atteint la limite de 30 questions pour aujourd'hui. Revenez demain. Vous pouvez toujours chercher dans la bibliothèque. » |
+| `IA_INDISPONIBLE` | Panne, crédit épuisé ou 30 secondes sans réponse | « L'assistant est indisponible pour le moment… » + « Réessayer » |
+| `ERREUR_INTERNE` | Imprévu | « Impossible de charger… » + « Réessayer » |
+
+Les journaux techniques ne contiennent jamais de code, mot de passe, question, réponse ou texte de document.
+
+### Conventions
+
+| Sujet | Règle |
+|---|---|
+| Langue | Interface, tables et noms métier en français sans accent ; mots techniques en anglais |
+| Noms | Tables et colonnes en `minuscules_avec_tirets_bas` ; fichiers en `minuscules-avec-tirets` |
+| Identifiants | UUID (suite aléatoire), pour qu'on ne puisse pas deviner une adresse |
+| Dates | Enregistrées en temps universel (UTC), affichées à l'heure de Paris |
+| Modifications | Actions serveur de Next.js ; adresses dédiées pour l'assistant et l'envoi du texte d'un document |
+| Changements de la base | Uniquement par migration, jamais à la main dans Supabase |
+| Statuts en direct | L'écran redemande le statut toutes les 3 secondes, seulement pendant une préparation |
+| Réglages | Noms des modèles, seuil et quotas dans un seul fichier de configuration |
+| Clés | Dans `.env.local` et dans Vercel, jamais dans Git. Seules les variables `NEXT_PUBLIC_` atteignent le navigateur |
+
+## Hébergement et coûts
+
+### Où tourne quoi
+
+| Environnement | Application | Base Supabase | Usage |
+|---|---|---|---|
+| **Développement** | Votre ordinateur | Projet existant | Construire et tester |
+| **Démonstration** | Vercel, `nexamind.kerynovia.com` [Décision] | Second projet gratuit [Décision] | Jury |
+
+Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite de Supabase permet deux projets.
+
+- **Nom de domaine :** `kerynovia.com` suffit. Il n'a pas besoin d'hébergement : on ajoute seulement des lignes DNS chez le vendeur du domaine, pour Vercel et pour Resend. Les e-mails partent d'un sous-domaine, par exemple `envoi.kerynovia.com`.
+- **Région :** Vercel s'exécute aux États-Unis par défaut. La base Supabase de développement est à Francfort (`eu-central-1`) : on choisit donc Francfort (`fra1`) dans Vercel, et la même région pour la base de démonstration, pour réduire l'attente.
+- **Durée :** Vercel accepte jusqu'à 300 secondes par demande en offre Hobby ; l'assistant est limité à 60.
+
+### Coût au démarrage
+
+| Service | Offre | Coût | Limite à connaître |
+|---|---|---|---|
+| Vercel | Hobby | 0 € | Usage personnel et non commercial |
+| Supabase | Free | 0 € | 500 Mo de base, 1 Go de fichiers, mise en pause si peu d'activité pendant 7 jours, aucune sauvegarde automatique |
+| Resend | Free | 0 € | 100 e-mails par jour |
+| Gemini | Crédit prépayé | **environ 5 $, une fois** | Environ 2 000 questions |
+| Nom de domaine | Déjà acheté | 0 € de plus | Renouvellement annuel habituel |
+| **Total** | | **environ 5 $** | |
+
+**Pourquoi payer Gemini ?** Ses conditions imposent le mode payant dès que l'application est proposée à des utilisateurs en Europe. Le mode gratuit sert seulement tant que vous développez seul.
+
+**Calcul du coût d'une question** (estimation) : environ 4 000 tokens lus à 0,30 $ le million, plus 500 tokens écrits à 2,50 $ le million, soit environ 0,0025 $.
+
+### Coût en usage réel, pour 50 utilisateurs
+
+Estimation si NexaWorks était une vraie entreprise, avec 20 questions par personne et par mois :
+
+| Service | Par mois |
+|---|---|
+| Vercel Pro (une personne qui développe) | 20 $ |
+| Supabase Pro (pas de pause, sauvegardes chaque jour) | 25 $ |
+| Gemini (1 000 questions) | environ 3 $ |
+| Resend Free | 0 $ |
+| **Total** | **environ 48 $** |
+
+### Avant la soutenance
+- Ouvrir l'application chaque jour la semaine précédente, pour éviter la mise en pause de Supabase.
+- Vérifier le crédit Gemini restant.
+- Recharger la base de démonstration avec le script de données.
+- Exporter une copie de la base.
+
+### Mesures
+Les tables de l'application suffisent. `usages_ia` donne le délai avant le début de réponse (OKR-3), et les dates des documents donnent le temps de préparation (OKR-5). Vercel ne garde ses journaux qu'une heure en offre gratuite.
+
+### Organisation du code
+
+```text
+src/
+  proxy.ts            le portier (existant)
+  app/                les écrans, aux adresses d'EXPERIENCE.md
+  components/         les composants de DESIGN.md
+  lib/
+    supabase/         connexion à Supabase (existant), dont admin/
+    donnees/          couche d'accès aux données
+    ia/               module IA, seul à connaître Gemini
+    pdf/              lecture des PDF, côté navigateur
+supabase/migrations/  changements de la base
+tests/                droits, questions pièges, recherche
+```
+
+## Contraintes C1 à C4
+
+| Contrainte d'[EXPERIENCE.md](EXPERIENCE.md#contraintes-impératives) | Ce que l'architecture apporte |
+|---|---|
+| **C1 — Couleur de confidentialité** | La visibilité accompagne toujours un document ou une source. Un **seul** composant de badge affiche icône, couleur et mot. |
+| **C2 — Tous les états** | Codes d'erreur stables, squelettes et statuts communs. Essais et blocage comptés par le serveur (AD-4), donc conservés après un rechargement. |
+| **C3 — Boutons Modifier et Supprimer** | Le serveur envoie « peut modifier » avec chaque document. L'écran n'ajoute pas le bouton si la réponse est non, et la base refuse l'action (AD-2). |
+| **C4 — Ordinateur et téléphone** | Une seule mise en page, adaptée par la largeur d'écran avec Tailwind. À vérifier à chaque lot à 1280, 768, 390 et 320 px. |
+
+## Qui construit quoi
+
+| Lot | Apporte aux lots suivants | Décisions à respecter |
+|---|---|---|
+| **E01 — Comptes et espaces** | Session, rôles, espace personnel, fonction « cet espace est-il ouvert ? », codes d'erreur, envoi d'e-mails | AD-1 à AD-5, AD-12, AD-14 |
+| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, résumés, données de démonstration | AD-2, AD-3, AD-5 à AD-7, AD-13, AD-14 |
+| **E03 — Recherche** | Passages, vecteurs, fonction de recherche | AD-2, AD-3, AD-5, AD-7 à AD-9, AD-13 |
+| **E04 — Assistant** | Conversations, sources, quota | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
+| **E05 — Tableau de bord** | Accueil et chiffres | AD-2, AD-3, AD-10, AD-14 |
+
+**Trois points à partager entre lots :**
+- E02 pose la version et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt ».
+- E01 relie déjà chaque document personnel à **un** espace précis. L'archivage (INV-9, INV-28, INV-29) pourra ainsi s'ajouter sans refaire la base.
+- Quand l'espace est verrouillé, la base répond « 0 document ». L'écran doit donc demander l'état de l'espace, et afficher « — · Verrouillé » plutôt que « 0 ».
+
+## Décisions laissées aux lots
+
+| Sujet | Lot | À décider quand |
+|---|---|---|
+| Colonnes exactes et règles RLS détaillées | Chaque lot | Au début du lot |
+| Taille des passages et seuil de ressemblance | E03 | Avec les 10 recherches de test |
+| Consignes données à l'IA, réglage de sa réflexion | E02, E04 | Avec les questions de test |
+| Suppression automatique des archives après 30 jours | E01, si le temps le permet | Si l'archivage est construit |
+| Nettoyage des fichiers envoyés puis abandonnés | E02 | Si la place gratuite se remplit |
+| Index de recherche approximatif | Après le MVP | Si la recherche dépasse 1 seconde |
+
+## Hypothèses à confirmer
+
+HA-1, HA-3 et HA-4 ont été validées le 2026-12-22. HA-2 reste à vérifier ; HA-5 à HA-7 seront ajustées avec les tests.
+
+| # | Hypothèse | Si elle est fausse |
+|---|---|---|
+| HA-1 | `kerynovia.com` plutôt que `.fr`, avec `nexamind.` pour l'application et `envoi.` pour les e-mails | On remplace le nom, rien d'autre ne change |
+| HA-2 | Vous avez accès aux réglages DNS du domaine | Il faut récupérer cet accès avant E01 |
+| HA-3 | Second projet Supabase gratuit pour la démonstration | On garde un seul projet, avec plus de risque |
+| HA-4 | Texte d'un document limité à 500 000 caractères (environ 200 pages) ; au-delà, un message le signale | On change la limite dans les réglages |
+| HA-5 | 8 passages au maximum par question | E03 et E04 ajusteront avec les tests |
+| HA-6 | 20 résumés par jour et par personne | On change le nombre dans les réglages |
+| HA-7 | La question précédente aide à comprendre la suivante | E04 choisira une autre méthode si les tests échouent |
+
+## Questions ouvertes
+
+| Question | Proposition | Qui répond | Pour quand |
+|---|---|---|---|
+| Un document d'un espace archivé peut-il être déplacé ? | Non, consultation seule | Porteur de projet | Avant E02 |
+| Combien de demandes par minute votre compte Gemini accepte-t-il ? | Le lire dans Google AI Studio : Google ne publie pas de chiffre général | Porteur de projet | Avant E03 |
+
+## Sources vérifiées
+
+Consultées le 2026-12-22. Les prix et limites peuvent changer.
+
+- **Gemini :** [prix](https://ai.google.dev/gemini-api/docs/pricing), [conditions](https://ai.google.dev/gemini-api/terms), [facturation](https://ai.google.dev/gemini-api/docs/billing), [embeddings](https://ai.google.dev/gemini-api/docs/embeddings), [dates de retrait des modèles](https://ai.google.dev/gemini-api/docs/deprecations)
+- **Supabase :** [e-mails](https://supabase.com/docs/guides/auth/auth-smtp), [offres et quotas](https://supabase.com/docs/guides/platform/billing-on-supabase), [taille des fichiers](https://supabase.com/docs/guides/storage/uploads/file-limits), [mise en pause](https://supabase.com/docs/guides/platform/free-project-pausing), [contenu d'une session](https://supabase.com/docs/guides/auth/jwt-fields), [clés](https://supabase.com/docs/guides/getting-started/api-keys)
+- **Vercel :** [limites](https://vercel.com/docs/functions/limitations), [offre Hobby](https://vercel.com/docs/plans/hobby), [annulation d'une demande](https://vercel.com/docs/functions/functions-api-reference)
+- **Resend :** [prix](https://resend.com/pricing), [branchement sur Supabase](https://resend.com/docs/send-with-supabase-smtp)
+- **Next.js 16.5.3 :** documentation installée dans le projet (`proxy`, `after`, `serverActions`, `cacheComponents`, sécurité des données)

@@ -1,7 +1,7 @@
 ---
 name: NexaMind AI
 status: final
-updated: 2026-12-21
+updated: 2026-12-22
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - DESIGN.md
@@ -9,6 +9,7 @@ sources:
   - "Vérification BMAD de l'UX, validée par le porteur de projet le 2026-12-21"
   - "Révision du planning, 2026-12-21 (PRD v1.7) : mot de passe oublié par e-mail seul, archivage en fin d'E01, PDF lu dans le navigateur"
   - "Fusion des versions A et B, validée par le porteur de projet le 2026-12-21 : apparence de B, contenu de A, historique à droite, ambre réservé au personnel"
+  - "Architecture validée, 2026-12-22 (ARCHITECTURE.md) : limite de questions, taille des textes, code par appareil"
 ---
 
 # NexaMind AI — Expérience utilisateur (EXPERIENCE.md)
@@ -17,7 +18,7 @@ sources:
 > **Ce qu'il fixe :** l'organisation des écrans, ce que contient chacun, comment il réagit (vide, chargement, erreur, complet) et les parcours de bout en bout. L'apparence (couleurs, police, composants) est dans [DESIGN.md](DESIGN.md). **En cas de désaccord entre ce document et une maquette, ce document gagne.**
 > **Version :** fusion du 2026-12-21. La mise en page (barre latérale à gauche) et l'apparence viennent de la version B ; le contenu des écrans, les états et l'accessibilité viennent de la version A. Les deux versions d'origine restent dans l'historique Git (commit « Ajoute la version B de l'UX, pour comparaison »).
 
-**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Les sept [touches signature](#touches-signature) (S1 à S7) sont retenues (D26). Les [contraintes impératives](#contraintes-impératives) sont à vérifier dans le code produit. Deux hypothèses restent ouvertes, toutes deux sur le mot de passe oublié : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
+**D'où vient chaque choix ?** Mêmes étiquettes que le PRD : **[PRD]** repris du PRD validé (avec son code : INV-, CAP-, UJ-, OKR-), **[Décision]** choisi ou validé par le porteur de projet le 2026-12-21 (atelier UX, vérification BMAD, puis révision du planning). Les sept [touches signature](#touches-signature) (S1 à S7) sont retenues (D26). Les [contraintes impératives](#contraintes-impératives) sont à vérifier dans le code produit. Les hypothèses H1 et H2, sur le mot de passe oublié, ont été confirmées le 2026-12-22 avec l'[architecture](ARCHITECTURE.md) : voir [Hypothèses ouvertes](#hypothèses-ouvertes). Les points non tranchés sont dans [Questions ouvertes](#questions-ouvertes).
 
 ## Sommaire
 
@@ -282,6 +283,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Chargement (ouverture d'une ancienne conversation) | Squelettes de bulles. |
 | **Pas de réponse dans les documents** | Réponse normale de l'assistant : « Je n'ai pas trouvé cette information dans les documents de NexaWorks. » + « Essayez de reformuler, ou consultez la bibliothèque. » Pas de rangée Sources [PRD INV-18, OKR-2]. Ce n'est **pas** une erreur : pas de rouge. |
 | Erreur (service d'IA en panne ou plus de 30 s) | Encadré rouge à la place de la réponse : « L'assistant est indisponible pour le moment. Votre question est conservée. Vous pouvez aussi chercher dans la bibliothèque. » + « Réessayer » [PRD INV-27]. |
+| **Limite du jour atteinte** (30 questions) | Encadré d'information neutre, pas rouge, au-dessus de la barre de question : « Vous avez atteint la limite de 30 questions pour aujourd'hui. Revenez demain. Vous pouvez toujours chercher dans la bibliothèque. » Le bouton « Envoyer » est désactivé avec cette raison ; la question tapée est conservée. Remise à zéro à minuit, heure de Paris [Décision du 2026-12-22]. |
 | Erreur (historique) | Dans la colonne : « Impossible de charger vos conversations. » + « Réessayer ». Le fil reste utilisable. |
 | Historique vide | « Vos conversations apparaîtront ici. » |
 | Chargement de l'historique | 5 squelettes de lignes dans la colonne ; le fil reste utilisable. |
@@ -328,6 +330,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 - **Règle du verrouillage :** l'inactivité se mesure sur le serveur [PRD INV-25] ; l'avertissement 1 minute avant est décrit dans [Composants](#composants--comportements). Au verrouillage, tout document personnel affiché est masqué immédiatement et l'écran revient à « Verrouillé ».
 - **Ce qui compte comme activité [Décision] :** tout clic, toute frappe au clavier et tout défilement dans l'application. L'application le signale au serveur au plus une fois par minute. Ainsi, l'espace ne se ferme pas pendant que l'utilisateur rédige un long document.
 - **Déconnexion :** elle verrouille l'espace immédiatement [Décision].
+- **Un code par appareil [Décision du 2026-12-22] :** ouvrir l'espace sur l'ordinateur ne l'ouvre pas sur le téléphone. Le blocage après 5 erreurs vaut, lui, pour tous les appareils.
 
 ### Écran 7 — Document
 
@@ -365,7 +368,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Chargement (lecture du PDF) | Sous le fichier : « Lecture du PDF… page {n} sur {total} » ; « Ajouter le document » désactivé. |
 | Chargement (envoi du fichier) | Barre de progression « Envoi… 45 % » ; « Ajouter le document » désactivé. |
 | Chargement (résumé) | « Rédaction du résumé… » dans l'encadré (squelette de 3 lignes). |
-| Erreurs | Format refusé : « Ce format n'est pas accepté. Choisissez un fichier PDF, TXT ou Markdown. » · Trop lourd : « Ce fichier dépasse 20 Mo. » · PDF scanné : « Ce PDF ne contient pas de texte lisible (c'est sans doute une image scannée). Ajoutez un PDF texte ou collez le texte. » [PRD OQ-3] · PDF illisible (abîmé ou protégé par un mot de passe) : « Ce PDF n'a pas pu être lu. Vérifiez qu'il s'ouvre sur votre ordinateur, ou collez le texte. » · Texte collé vide : « Le texte est vide. Collez le contenu à ajouter. » · Champs manquants : « Choisissez une catégorie. » · Espace bloqué (5 erreurs) : l'option « Personnel » est inactive, avec « Votre espace est bloqué jusqu'à {heure}. » · Résumé impossible : « Le résumé n'a pas pu être généré. Vous pouvez ajouter le document sans résumé ou réessayer. » |
+| Erreurs | Format refusé : « Ce format n'est pas accepté. Choisissez un fichier PDF, TXT ou Markdown. » · Trop lourd : « Ce fichier dépasse 20 Mo. » · PDF scanné : « Ce PDF ne contient pas de texte lisible (c'est sans doute une image scannée). Ajoutez un PDF texte ou collez le texte. » [PRD OQ-3] · PDF illisible (abîmé ou protégé par un mot de passe) : « Ce PDF n'a pas pu être lu. Vérifiez qu'il s'ouvre sur votre ordinateur, ou collez le texte. » · Texte trop long (plus de 500 000 caractères, environ 200 pages) : « Ce document est trop long. Découpez-le en plusieurs documents. » [Décision du 2026-12-22] · Texte collé vide : « Le texte est vide. Collez le contenu à ajouter. » · Champs manquants : « Choisissez une catégorie. » · Espace bloqué (5 erreurs) : l'option « Personnel » est inactive, avec « Votre espace est bloqué jusqu'à {heure}. » · Résumé impossible : « Le résumé n'a pas pu être généré. Vous pouvez ajouter le document sans résumé ou réessayer. » |
 | Complet | Document ajouté, redirection vers sa page. |
 
 **Supprimer un document** (depuis la liste, la page du document ou l'administration) : fenêtre « Supprimer « {titre} » ? Il disparaîtra de la bibliothèque et ne sera plus utilisé par l'assistant. Cette action est définitive. » → « Supprimer » (rouge) / « Annuler ». Puis message « Document supprimé » [PRD INV-26].
@@ -392,7 +395,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
   1. **Votre adresse e-mail** — champ « Adresse e-mail » ; bouton « Recevoir le lien ». Ensuite, toujours le même message, que le compte existe ou non (pour ne pas révéler qui a un compte) : « Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes. Pensez à regarder dans vos courriers indésirables. »
   2. **Nouveau mot de passe** (page ouverte par le lien de l'e-mail) — « Nouveau mot de passe » et « Confirmez le mot de passe » (8 caractères minimum) ; bouton « Enregistrer ». Puis retour à la Connexion avec « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. »
 - **Important :** changer de mot de passe **ne rouvre pas l'espace personnel**. Son code à 6 chiffres reste non récupérable ; s'il est oublié aussi, c'est le cas « Code oublié » de l'[écran 6](#écran-6--bibliothèque--mon-espace-personnel) [PRD INV-24, INV-30]. Texte affiché à l'étape 2 : « Votre code d'espace personnel ne change pas. »
-- **Valeurs de sécurité [Hypothèse] :** lien valable 30 minutes et utilisable une seule fois ; 3 demandes de lien maximum par heure ; les autres sessions ouvertes sont déconnectées après le changement.
+- **Valeurs de sécurité [Décision du 2026-12-22] :** lien valable 30 minutes et utilisable une seule fois, consommé au clic sur « Enregistrer » ; 3 demandes de lien maximum par heure ; toutes les sessions ouvertes sont déconnectées et les espaces personnels verrouillés après le changement.
 
 | État | Ce qu'on voit |
 |---|---|
@@ -553,7 +556,7 @@ Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [ma
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, validée le 2026-12-22.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -584,6 +587,10 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D25 | La saisie du code se fait dans une fenêtre, par-dessus le contenu masqué ; la création du code reste une carte dans la page | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D26 | Les 7 touches signature S1 à S7 sont toutes retenues | [Touches signature](#touches-signature) |
 | D27 | Quatre contraintes impératives (C1 à C4) sont vérifiées dans tout le code produit avant d'accepter un lot | [Contraintes impératives](#contraintes-impératives) |
+| D28 | 30 questions par jour et par personne, avec un message quand la limite est atteinte | [Assistant](#écran-4--assistant) |
+| D29 | Texte d'un document limité à 500 000 caractères, avec un message au-delà | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
+| D30 | Le code de l'espace personnel est demandé sur chaque appareil | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
+| D31 | Le bouton « Arrêter » est gardé : il arrête vraiment l'IA et conserve le début de la réponse | [Assistant](#écran-4--assistant) |
 
 ## Vérification BMAD
 
@@ -608,15 +615,15 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 
 ## Hypothèses ouvertes
 
-| # | Hypothèse | Pourquoi | À confirmer |
+Aucune hypothèse ne reste ouverte. H1 et H2 sont gardées ici pour mémoire.
+
+| # | Hypothèse | Pourquoi | Statut |
 |---|---|---|---|
-| H1 | L'adresse e-mail **n'est pas vérifiée à l'inscription**, pour garder une inscription rapide (OKR-6). Conséquence : une erreur de frappe empêchera plus tard la réinitialisation du mot de passe, et il faudra passer par l'administrateur. | Premier succès en moins de 3 minutes | Avant E01 |
-| H2 | Valeurs de sécurité du mot de passe oublié : lien de 30 min à usage unique, 3 demandes de lien par heure, déconnexion des autres sessions. | Usages courants | Document d'architecture |
+| H1 | L'adresse e-mail **n'est pas vérifiée à l'inscription**, pour garder une inscription rapide (OKR-6). Conséquence : une erreur de frappe empêchera plus tard la réinitialisation du mot de passe, et il faudra passer par l'administrateur. | Premier succès en moins de 3 minutes | Confirmée le 2026-12-22 |
+| H2 | Valeurs de sécurité du mot de passe oublié : lien de 30 min à usage unique, 3 demandes de lien par heure, déconnexion de toutes les sessions. | Usages courants | Confirmée le 2026-12-22 ([AD-12](ARCHITECTURE.md#ad-12--mot-de-passe-oublié--un-lien-supabase-envoyé-par-resend)) |
 
 ## Questions ouvertes
 
 | Question | Proposition | Qui tranche | Pour quand |
 |---|---|---|---|
 | **Espace archivé** : peut-on déplacer un document de l'espace archivé vers le nouvel espace ? | Non dans le MVP : consultation seule | Porteur de projet | Avant E02 |
-| **Arrêter une réponse** en cours d'écriture : utile pour le MVP ? | Oui, bouton « Arrêter » (simple à faire) | Document d'architecture | Avant E04 |
-| **Service d'envoi des e-mails** (PRD OQ-5) : l'offre gratuite de Supabase Auth suffit-elle ? | Oui pour le MVP (peu d'utilisateurs) ; sinon, un service d'e-mails externe | Document d'architecture | Avant E01 |
