@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.0.0
+version: 1.1.0
 status: final
 created: 2026-12-22
 updated: 2026-12-22
@@ -19,9 +19,9 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22.
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1).
 
-**D'où vient chaque choix ?** **[Imposé]** par la formation · **[PRD]** repris du [PRD v1.9](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
+**D'où vient chaque choix ?** **[Imposé]** par la formation · **[PRD]** repris du [PRD v1.10](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
 ## Sommaire
 
@@ -36,6 +36,7 @@ sources:
 - [Hébergement et coûts](#hébergement-et-coûts)
 - [Contraintes C1 à C4](#contraintes-c1-à-c4) — comment l'architecture les aide
 - [Qui construit quoi](#qui-construit-quoi) — les lots E01 à E05
+- [Vérification BMAD](#vérification-bmad) — chaque fonctionnalité, écran et règle, avec sa brique
 - [Décisions laissées aux lots](#décisions-laissées-aux-lots)
 - [Hypothèses à confirmer](#hypothèses-à-confirmer)
 - [Questions ouvertes](#questions-ouvertes)
@@ -118,13 +119,13 @@ flowchart LR
     D --> B
     IA --> D
     IA --> G
-    N -- fichier d'origine --> F
+    N -- "fichier d'origine" --> F
     AU -- e-mail de réinitialisation --> R
 ```
 
 | Brique | Ce qu'elle fait | Ce qu'elle ne fait jamais |
 |---|---|---|
-| **Navigateur** | Affiche les écrans, lit le texte des PDF, envoie les fichiers à Supabase | Décider d'un droit, détenir une clé secrète |
+| **Navigateur** | Affiche les écrans, lit le texte des PDF, TXT et Markdown, envoie les fichiers à Supabase | Décider d'un droit, détenir une clé secrète |
 | **Portier** (`src/proxy.ts`, existant) | Prolonge la session et renvoie les visiteurs vers la connexion | Être la seule protection |
 | **Pages et actions** | Composent les écrans et reçoivent les demandes | Parler directement à la base ou à Gemini |
 | **Couche d'accès aux données** | Seul chemin du serveur vers Supabase, vérifie qui demande | Renvoyer plus que le nécessaire |
@@ -157,7 +158,7 @@ sequenceDiagram
     end
 ```
 
-### Trajet 2 — Ajouter un PDF
+### Trajet 2 — Ajouter un document
 
 ```mermaid
 sequenceDiagram
@@ -165,15 +166,25 @@ sequenceDiagram
     participant F as Fichiers Supabase
     participant S as Serveur
     participant G as Gemini
-    N->>N: Extraire le texte (pdf.js)
+    N->>N: Lire le texte (pdf.js pour un PDF)
+    opt Plus de 300 mots, si l'utilisateur demande un résumé
+        N->>S: Début du texte, 50 000 caractères maximum
+        S->>G: Rédiger 3 points clés
+        G-->>S: Résumé proposé
+        S-->>N: Résumé à corriger ou valider
+    end
     N->>F: Fichier d'origine, 20 Mo maximum
-    N->>S: Texte, titre, visibilité, classement
+    N->>S: Texte, titre, visibilité, classement, résumé validé
     S->>S: Enregistrer, statut « En préparation »
     S-->>N: Page du document
     S->>G: Passages à transformer en vecteurs
     G-->>S: Vecteurs
     S->>S: Statut « Prêt »
 ```
+
+- **PDF, TXT et Markdown** suivent ce trajet. Seul le PDF a besoin de pdf.js.
+- **Un texte collé** suit le même trajet, sans l'étape du fichier.
+- **Le résumé vient avant l'enregistrement.** Rien n'est encore dans la base à ce moment-là : si l'utilisateur abandonne, il n'en reste rien.
 
 ### Trajet 3 — Ouvrir l'espace personnel
 
@@ -188,6 +199,7 @@ sequenceDiagram
 ```mermaid
 erDiagram
     UTILISATEUR ||--|| PROFIL : a
+    UTILISATEUR ||--|| PREFERENCE : regle
     UTILISATEUR ||--o{ ESPACE_PERSONNEL : possede
     ESPACE_PERSONNEL ||--o{ OUVERTURE : "est ouvert par"
     UTILISATEUR ||--o{ DOCUMENT : ecrit
@@ -204,21 +216,24 @@ erDiagram
 | Donnée (table) | Ce qu'elle contient | Qui peut la lire |
 |---|---|---|
 | **Utilisateur** (`auth.users`) | E-mail et mot de passe, gérés par Supabase Auth | Le serveur seul |
-| **Profil** (`profils`) | Nom affiché, rôle, dernière visite. L'e-mail n'y est pas, pour ne pas le montrer à tous. | Tout utilisateur connecté |
+| **Profil** (`profils`) | Nom affiché, rôle. L'e-mail n'y est pas, pour ne pas le montrer à tous. | Tout utilisateur connecté |
+| **Préférence** (`preferences`) | Visite en cours, visite précédente, carte « Premiers pas » fermée ou non | Son propriétaire |
 | **Espace personnel** (`espaces_personnels`) | Empreinte du code, essais ratés, fin du blocage, état actif ou archivé | Le serveur seul |
 | **Ouverture** (`ouvertures_espace`) | Quelle session a ouvert quel espace, et la dernière activité | Le serveur seul |
 | **Catégorie** (`categories`) | Nom, et marque « réservée » pour « Dossiers clients » | Tout utilisateur connecté |
-| **Document** (`documents`) | Titre, texte, résumé, mots-clés, visibilité, statut, numéro de version, lien vers le fichier | Partagé : tous. Personnel : son auteur, espace ouvert |
+| **Document** (`documents`) | Titre, texte, résumé, catégorie, mots-clés, visibilité, format, lien vers le fichier ; auteur, date d'ajout, « modifié par » et date ; statut, raison d'une erreur, numéro de version | Partagé : tous. Personnel : son auteur, espace ouvert |
 | **Passage** (`passages`) | Morceau de texte, vecteur de 768 nombres | Comme son document |
 | **Conversation** (`conversations`) | Titre, dates | Son auteur |
 | **Message** (`messages`) | Question ou réponse, état, marque « utilise du personnel » | Son auteur ; espace ouvert si la marque est présente |
-| **Source citée** (`sources_citees`) | Document cité et extrait utilisé | Comme son message |
+| **Source citée** (`sources_citees`) | Document cité, sa visibilité et l'extrait utilisé. Si le document est supprimé, l'extrait est effacé (AD-7). | Comme son message |
 | **Usage IA** (`usages_ia`) | Durées, tokens et résultat de chaque appel, sans aucun texte | Le serveur seul |
 | **Demande de lien** (`demandes_lien`) | Empreinte de l'e-mail et heure de la demande | Le serveur seul |
 
-Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout.
+Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout. **Un document personnel est toujours dans « Dossiers clients », et un document partagé jamais** : la base le vérifie (INV-31). Une catégorie ordinaire ne contient donc que des documents partagés, et l'administrateur ne peut pas deviner l'existence d'un document caché.
 
-**Fichiers :** un seul espace de stockage privé, nommé `documents`. Chaque utilisateur dépose dans son propre dossier. Le téléchargement passe par un lien valable 60 secondes, créé après vérification des droits.
+**Deux dates de visite.** Garder aussi la visite précédente évite que les badges « Nouveau » disparaissent dès la première page ouverte.
+
+**Fichiers :** un seul espace de stockage privé, nommé `documents`. Chaque utilisateur dépose dans son propre dossier. Le téléchargement passe par un lien valable 60 secondes, créé après vérification des droits. **Un fichier suit les droits de son document :** pour un document personnel, il faut donc que l'espace soit ouvert. Un fichier sans document n'est lisible par personne.
 
 ## Assistant IA
 
@@ -274,32 +289,34 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-4 — Le code à 6 chiffres est vérifié par le serveur seul
 - **Concerne :** E01 (INV-6, INV-8, INV-23 à INV-25).
 - **Évite :** des essais illimités ou un code lisible en cas de vol de la base.
-- **Règle :** la base garde une empreinte lente du code, calculée avec un secret du serveur. Le serveur compte les essais en une seule opération, pour que des essais simultanés soient tous comptés. Le blocage vaut pour tous les appareils.
+- **Règle :** la base garde une empreinte lente du code, calculée avec un secret du serveur. Le serveur compte les essais en une seule opération, pour que des essais simultanés soient tous comptés. Le blocage vaut pour tous les appareils. Aucune fonction ne permet de changer un code (INV-24).
 - **Pourquoi :** il n'existe qu'un million de codes possibles ; sans secret, une base volée permettrait de les essayer tous.
 
 ### AD-5 — La clé secrète Supabase est réservée à une liste fermée
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
-- **Règle :** la clé secrète sert uniquement à : créer, vérifier, ouvrir et fermer l'espace personnel, écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage de l'IA, donner à l'administrateur la liste des utilisateurs avec leur e-mail, charger les données de démonstration. Elle vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Règle :** la clé secrète sert uniquement à : créer, vérifier, ouvrir et fermer l'espace personnel, écrire les passages et le statut d'un document, supprimer un fichier après vérification des droits, compter les demandes de lien, compter l'usage et le coût de l'IA, donner à l'administrateur la liste des utilisateurs avec leur e-mail, charger les données de démonstration. Elle vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
 - **Pourquoi :** cette clé ouvre tout ; moins elle sert, moins on se trompe.
 
 ### AD-6 — Les fichiers vont directement du navigateur à Supabase
-- **Concerne :** E02 (CAP-3).
+- **Concerne :** E02 (CAP-3, INV-32).
 - **Évite :** un échec sur tout PDF de plus de 4,5 Mo, la limite d'envoi de Vercel.
-- **Règle :** le navigateur dépose le fichier (20 Mo au maximum) dans le dossier de l'utilisateur. Le serveur reçoit seulement le texte extrait, 500 000 caractères au maximum [Décision]. Il vérifie que le fichier vient bien du dossier de cet utilisateur.
+- **Règle :** le navigateur dépose le fichier (20 Mo au maximum) dans le dossier de l'utilisateur. Le serveur reçoit seulement le texte extrait, 500 000 caractères au maximum [Décision]. Il vérifie que le fichier vient bien du dossier de cet utilisateur. Les règles du stockage appliquent au fichier les mêmes droits de lecture qu'à son document.
 - **Pourquoi :** Supabase accepte jusqu'à 50 Mo par fichier dans son offre gratuite.
 
 ### AD-7 — La préparation suit l'enregistrement, avec un numéro de version
-- **Concerne :** E02, E03, E04 (CAP-6, INV-26, OKR-5).
+- **Concerne :** E02, E03, E04 (CAP-6, INV-26, INV-32, OKR-5).
 - **Évite :** des passages périmés qui restent utilisés par l'assistant.
 - **Règle :** enregistrer un nouveau contenu retire aussitôt les anciens passages, augmente la version et met le statut « En préparation ». Le serveur prépare ensuite le document après avoir répondu (fonction `after` de Next.js). Il écrit les passages seulement si la version n'a pas changé.
+- **Suppression :** supprimer un document retire en une seule opération ses passages et les extraits cités dans les conversations, puis son fichier. L'ordre compte : même si l'effacement du fichier échoue, plus personne ne peut le lire, et il sera nettoyé ensuite. « Remplacer le fichier » supprime aussi l'ancien. La source affiche alors « Document supprimé » ; la réponse déjà écrite reste.
 - **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » s'affiche donc « Erreur », avec « Réessayer ».
 - **Pourquoi :** un service spécialisé dans les tâches longues serait excessif pour des documents préparés en quelques secondes.
 
 ### AD-8 — Une seule fonction de recherche
-- **Concerne :** E03, E04 (CAP-7, CAP-8, INV-15).
+- **Concerne :** E03, E04 (CAP-7, CAP-8, INV-15, INV-33).
 - **Évite :** deux recherches qui n'appliquent pas les mêmes droits.
-- **Règle :** la Bibliothèque et l'assistant appellent la même fonction de la base, avec une portée : partagés, personnel ou les deux. Elle s'exécute avec les droits de l'utilisateur. Elle compare tous les passages autorisés, sans index approximatif.
+- **Règle :** la Bibliothèque et l'assistant appellent la même fonction de la base, avec une portée (partagés, personnel ou les deux) et des filtres (catégorie, mes documents). Elle s'exécute avec les droits de l'utilisateur. Elle compare tous les passages autorisés, sans index approximatif.
+- **Secours :** si Gemini est en panne, ou si une limite d'IA est atteinte, la Bibliothèque cherche les **mots exacts** dans le titre, les mots-clés et le texte. Cette recherche est faite par la base seule, avec les mêmes droits, et ne coûte rien. L'écran le signale. L'assistant, lui, n'a pas de secours : il a besoin de Gemini pour rédiger.
 - **Pourquoi :** avec quelques milliers de passages, la comparaison complète est assez rapide et n'oublie aucun résultat.
 
 ### AD-9 — Un seul modèle d'embeddings, en 768 nombres
@@ -332,11 +349,18 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Limite connue :** une personne qui interroge Supabase directement évite notre compteur. Les limites de Supabase restent actives : une demande par minute, et 30 e-mails par heure au total au départ.
 - **Pourquoi :** Supabase garde la partie sensible, et Resend ne fait que transporter l'e-mail.
 
-### AD-13 — Un plafond de dépense pour l'IA
-- **Concerne :** E02, E03, E04.
-- **Évite :** une facture surprise.
-- **Règle :** 30 questions par jour et par personne [Décision], remises à zéro à minuit, heure de Paris. Chez Google, on achète 5 $ de crédit **sans recharge automatique** : une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé. Résumés : 20 par jour et par personne [Hypothèse].
-- **Pourquoi :** le pire cas possible est connu à l'avance.
+### AD-13 — Des limites par personne et un plafond pour toute l'application
+- **Concerne :** E02, E03, E04 (INV-34).
+- **Évite :** une facture surprise, ou un crédit vidé par quelques comptes, car l'inscription est ouverte.
+- **Limites par personne et par jour [Décision] :** 30 questions, 20 résumés, 30 préparations de document et 100 recherches par le sens. Un résumé lit seulement les 50 000 premiers caractères (environ 20 pages) ; l'écran le dit si le texte est plus long.
+- **Plafond de l'application :** 1 $ d'IA par jour, tous comptes confondus [principe : Décision ; montant : Hypothèse HA-8].
+- **Règle :** avant chaque appel, le serveur réserve le coût maximum possible de cet appel, puis le remplace par le coût réel. Si la réserve dépasse le plafond, l'appel ne part pas. Des demandes simultanées ne peuvent donc pas le franchir.
+- **Quand une limite est atteinte :** recherche → mots exacts (AD-8) ; question ou résumé → message ; préparation → le document reste enregistré et lisible, avec le statut « Erreur », la raison et « Réessayer » le lendemain.
+- **Remise à zéro :** à minuit, heure de Paris.
+- **Exception :** le script de démonstration n'est compté dans aucune de ces limites. Il se lance à la main, jamais depuis l'application.
+- **Dernière barrière :** chez Google, on achète 5 $ de crédit **sans recharge automatique**. Une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé.
+- **Limite connue :** en préparant beaucoup de documents énormes, une seule personne peut atteindre le plafond et priver les autres d'IA jusqu'à minuit. La bibliothèque et la recherche par mots exacts continuent de marcher.
+- **Pourquoi :** le pire cas est connu à l'avance ; voir [Pire coût par jour](#pire-coût-par-jour).
 
 ### AD-14 — Aucune donnée d'utilisateur dans le cache partagé
 - **Concerne :** tous les lots.
@@ -350,6 +374,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - Supabase Auth gère les comptes, avec un mot de passe de 8 caractères minimum [PRD, D5].
 - Un nouveau compte est toujours **collaborateur**. Le rôle est écrit par la base, jamais lu dans les données envoyées par l'utilisateur (INV-13).
 - L'administrateur est créé avec les données de démonstration.
+- L'adresse e-mail n'est pas vérifiée à l'inscription [Décision, H1].
 - Le portier renvoie un visiteur vers `/connexion`, puis vers la page demandée. Seule une adresse **interne** est acceptée pour ce retour.
 - Chaque page et chaque action revérifie la session. La doc Next.js 16 déconseille de compter sur le portier seul.
 
@@ -369,7 +394,7 @@ Chaque droit est contrôlé trois fois : l'écran n'affiche pas le bouton, le se
 
 ### Gestion des erreurs
 
-Le serveur renvoie toujours un **code stable** et jamais de détail technique. Les phrases affichées viennent d'[EXPERIENCE.md](EXPERIENCE.md#états-communs).
+Le serveur renvoie toujours un **code stable** et jamais de détail technique. Les phrases affichées viennent d'[EXPERIENCE.md](EXPERIENCE.md#états-communs). Pour la recherche, une limite ou une panne n'est pas une erreur : le serveur renvoie des résultats par mots exacts et le signale.
 
 | Code | Situation | Ce que voit l'utilisateur |
 |---|---|---|
@@ -379,10 +404,22 @@ Le serveur renvoie toujours un **code stable** et jamais de détail technique. L
 | `CODE_FAUX`, `ESPACE_BLOQUE` | Mauvais code, ou 5 erreurs | Essais restants, ou heure de déblocage |
 | `CHAMPS_INVALIDES` | Formulaire incorrect | Message sous chaque champ |
 | `TROP_DE_DEMANDES` | Lien demandé plus de 3 fois par heure | Délai d'attente |
-| `QUOTA_ATTEINT` | 30 questions dans la journée | « Vous avez atteint la limite de 30 questions pour aujourd'hui. Revenez demain. Vous pouvez toujours chercher dans la bibliothèque. » |
+| `QUOTA_ATTEINT` | Limite d'une personne : questions, résumés ou préparations | Le message de la limite concernée, dans EXPERIENCE.md. Exemple : « Vous avez atteint la limite de 30 questions pour aujourd'hui… » |
+| `PLAFOND_ATTEINT` | Plafond quotidien de toute l'application | « L'assistant a atteint sa limite d'utilisation pour aujourd'hui… » |
 | `IA_INDISPONIBLE` | Panne, crédit épuisé ou 30 secondes sans réponse | « L'assistant est indisponible pour le moment… » + « Réessayer » |
 | `ERREUR_INTERNE` | Imprévu | « Impossible de charger… » + « Réessayer » |
 
+### Ce que le navigateur retient
+
+| Donnée | Règle |
+|---|---|
+| Brouillon de question | Lié au compte. Conservé si la session expire et rendu à la **même** personne après sa reconnexion. Effacé à la déconnexion volontaire et à la fermeture de l'onglet. |
+| 3 derniers documents ouverts (Ctrl + K) | Liés au compte. Seuls leurs identifiants sont gardés, jamais les titres : la base redonne les titres autorisés, donc rien de personnel si l'espace est verrouillé. Effacés à la déconnexion volontaire, conservés si la session expire. |
+| Texte d'un document personnel | Jamais enregistré dans le navigateur. Le formulaire en cours reste seulement en mémoire, dans la page ouverte. |
+
+Un autre compte connecté sur le même ordinateur ne voit jamais ces données. La déconnexion volontaire les efface dans tous les onglets.
+
+### Journaux
 Les journaux techniques ne contiennent jamais de code, mot de passe, question, réponse ou texte de document.
 
 ### Conventions
@@ -396,7 +433,7 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 | Modifications | Actions serveur de Next.js ; adresses dédiées pour l'assistant et l'envoi du texte d'un document |
 | Changements de la base | Uniquement par migration, jamais à la main dans Supabase |
 | Statuts en direct | L'écran redemande le statut toutes les 3 secondes, seulement pendant une préparation |
-| Réglages | Noms des modèles, seuil et quotas dans un seul fichier de configuration |
+| Réglages | Noms des modèles, prix, seuil, limites et plafond dans un seul fichier de configuration |
 | Clés | Dans `.env.local` et dans Vercel, jamais dans Git. Seules les variables `NEXT_PUBLIC_` atteignent le navigateur |
 
 ## Hébergement et coûts
@@ -410,9 +447,24 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 
 Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite de Supabase permet deux projets.
 
-- **Nom de domaine :** `kerynovia.com` suffit. Il n'a pas besoin d'hébergement : on ajoute seulement des lignes DNS chez le vendeur du domaine, pour Vercel et pour Resend. Les e-mails partent d'un sous-domaine, par exemple `envoi.kerynovia.com`.
+- **Nom de domaine :** `kerynovia.com` suffit. Il n'a pas besoin d'hébergement : on ajoute seulement des lignes DNS chez OVH, où le porteur de projet a accès à la zone DNS, pour Vercel et pour Resend. Les e-mails partent d'un sous-domaine, par exemple `envoi.kerynovia.com`.
 - **Région :** Vercel s'exécute aux États-Unis par défaut. La base Supabase de développement est à Francfort (`eu-central-1`) : on choisit donc Francfort (`fra1`) dans Vercel, et la même région pour la base de démonstration, pour réduire l'attente.
 - **Durée :** Vercel accepte jusqu'à 300 secondes par demande en offre Hobby ; l'assistant est limité à 60.
+
+### Réglages à faire dans chaque projet Supabase
+
+À faire dans le projet de développement puis dans celui de démonstration, **toujours avec l'accord du porteur de projet**.
+
+| Réglage | Valeur | Lot |
+|---|---|---|
+| Région | Francfort (`eu-central-1`), choisie à la création | E01 |
+| Vérification de l'e-mail à l'inscription | Désactivée (H1) | E01 |
+| Durée du lien envoyé par e-mail | 30 minutes | E01 |
+| Longueur minimale du mot de passe | 8 caractères | E01 |
+| Envoi des e-mails (SMTP) | Resend, depuis `envoi.kerynovia.com` | E01 |
+| Texte de l'e-mail | En français, avec un lien vers notre page « Nouveau mot de passe » | E01 |
+| Adresses de retour autorisées | Celles de notre application seulement | E01 |
+| Extension `pgvector` | Activée par migration | E03 |
 
 ### Coût au démarrage
 
@@ -429,6 +481,28 @@ Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite
 
 **Calcul du coût d'une question** (estimation) : environ 4 000 tokens lus à 0,30 $ le million, plus 500 tokens écrits à 2,50 $ le million, soit environ 0,0025 $.
 
+### Pire coût par jour
+
+Estimation pour **une personne** qui utiliserait toutes ses limites, avec les plus gros textes permis. On compte prudemment 3 caractères par token.
+
+| Usage | Maximum par jour | Coût maximum de l'unité | Par jour |
+|---|---|---|---|
+| Questions | 30 | 0,0055 $ (5 000 tokens lus, 1 500 écrits, plus la recherche) | 0,17 $ |
+| Résumés | 20 | 0,0076 $ (17 000 tokens lus, 1 000 écrits) | 0,15 $ |
+| Préparations | 30 | 0,037 $ (500 000 caractères, avec 10 % de répétition entre passages) | 1,10 $ |
+| Recherches | 100 | 0,00014 $ (700 tokens) | 0,01 $ |
+| **Total pour une personne** | | | **environ 1,43 $** |
+
+| Situation | Pire coût par jour |
+|---|---|
+| 50 personnes, sans plafond commun | environ 72 $, arrêté à 5 $ par le crédit prépayé |
+| **Toute l'application, avec le plafond** | **1 $**, quel que soit le nombre de comptes |
+
+- **Pourquoi 1 $ :** cela permet environ 400 questions ordinaires par jour. L'usage prévu pour 50 personnes est d'environ 50 par jour ouvré.
+- **Dans le pire cas**, le crédit de 5 $ dure au moins 5 jours.
+- **Le script de démonstration** est hors plafond. Pour 15 à 20 documents courts, chaque chargement coûte quelques centimes au maximum.
+- Ces maximums supposent que le serveur limite la taille de chaque appel, dont la question à 2 000 caractères [Hypothèse HA-9].
+
 ### Coût en usage réel, pour 50 utilisateurs
 
 Estimation si NexaWorks était une vraie entreprise, avec 20 questions par personne et par mois :
@@ -443,7 +517,7 @@ Estimation si NexaWorks était une vraie entreprise, avec 20 questions par perso
 
 ### Avant la soutenance
 - Ouvrir l'application chaque jour la semaine précédente, pour éviter la mise en pause de Supabase.
-- Vérifier le crédit Gemini restant.
+- Vérifier le crédit Gemini restant et la consommation du jour ; relever le plafond si besoin.
 - Recharger la base de démonstration avec le script de données.
 - Exporter une copie de la base.
 
@@ -463,6 +537,7 @@ src/
     ia/               module IA, seul à connaître Gemini
     pdf/              lecture des PDF, côté navigateur
 supabase/migrations/  changements de la base
+scripts/              données de démonstration, lancées à la main
 tests/                droits, questions pièges, recherche
 ```
 
@@ -490,6 +565,55 @@ tests/                droits, questions pièges, recherche
 - E01 relie déjà chaque document personnel à **un** espace précis. L'archivage (INV-9, INV-28, INV-29) pourra ainsi s'ajouter sans refaire la base.
 - Quand l'espace est verrouillé, la base répond « 0 document ». L'écran doit donc demander l'état de l'espace, et afficher « — · Verrouillé » plutôt que « 0 ».
 
+## Vérification BMAD
+
+Contrôle du 2026-12-22 sur le PRD et l'UX. C'est une relecture des documents : chaque lot devra encore tester ces points dans l'application.
+
+### Fonctionnalités et écrans
+
+| Fonctionnalité du PRD | Écran de l'UX | Briques | Décisions | Lot |
+|---|---|---|---|---|
+| CAP-1 Compte sécurisé | 1 Connexion, 2 Inscription, 10 Mot de passe oublié | Portier, Supabase Auth, Resend | AD-2, AD-12, AD-14 | E01 |
+| CAP-2 Espace personnel protégé | 6 Espace personnel, coffre de la barre latérale | Serveur, base | AD-3, AD-4 | E01 |
+| CAP-3 Ajout de contenus | 8 Ajouter ou modifier | Navigateur, fichiers, base | AD-6 | E02 |
+| CAP-4 Organisation et gestion | 5 Bibliothèque, 7 Document, 8 Ajouter ou modifier | Accès aux données, base, fichiers | AD-2, AD-7 | E02 |
+| CAP-5 Résumé automatique | 7 Document, 8 Ajouter ou modifier | Module IA, Gemini | AD-13 | E02 |
+| CAP-6 Préparation pour l'IA | Statuts dans 5, 7 et 9 | Module IA, Gemini, pgvector | AD-7, AD-9, AD-13 | E03 |
+| CAP-7 Recherche | 5 Bibliothèque, 6 Espace personnel, palette Ctrl + K | Base, pgvector, Gemini, mots exacts en secours | AD-8, AD-9, AD-13 | E03 |
+| CAP-8 Assistant | 4 Assistant | Module IA, Gemini, base | AD-8 à AD-11, AD-13 | E04 |
+| CAP-9 Historique | 4 Assistant, 3 Tableau de bord | Base | AD-10 | E04 |
+| CAP-10 Tableau de bord | 3 Tableau de bord | Accès aux données, base (`preferences`) | AD-2, AD-14 | E05 |
+| CAP-11 Contenu de démonstration | Visible dans 5 | Script de données | AD-5, AD-13 | E02 |
+| CAP-12 Administration | 9 Administration | Accès aux données, base | AD-2, AD-5 | E01, E02 |
+| Accès refusé (INV-1, INV-3) | Page introuvable / accès refusé | Portier, base | AD-2 | E01 |
+
+### Touches signature
+
+| Touche | Ce qui la rend possible |
+|---|---|
+| S1 Passage surligné, S2 Ligne de preuve | Source citée (extrait) et dates du document |
+| S3 Coffre à minuterie | Table des ouvertures, horloge de la base (AD-3) |
+| S4 Ctrl + K | Identifiants gardés par le navigateur, titres redonnés par la base |
+| S5 Premiers pas, S6 Nouveautés | Table `preferences` |
+| S7 Constellation | Écran seul |
+
+### Règles métier
+
+| Règles | Où elles sont appliquées |
+|---|---|
+| INV-1 | Portier, puis chaque page et chaque action |
+| INV-2 à INV-4, INV-10 à INV-14, INV-21, INV-31 | Base (AD-2) |
+| INV-5 à INV-8, INV-16, INV-24, INV-25 | Base et serveur (AD-3, AD-4, AD-10) |
+| INV-9, INV-28, INV-29 | Prévues dans les données ; construites en fin d'E01 si le temps le permet |
+| INV-15, INV-33 | Fonction de recherche (AD-8) |
+| INV-17 à INV-20, INV-27 | [Assistant IA](#assistant-ia) : passages numérotés, sources vérifiées par le code, aveu d'ignorance, délai de 30 secondes |
+| INV-22, INV-23 | Serveur et Supabase Auth (AD-4, AD-5) |
+| INV-26, INV-32 | Modification et suppression (AD-6, AD-7) |
+| INV-30 | Lien par e-mail (AD-12) |
+| INV-34 | Limites et plafond (AD-13) |
+
+Les mesures OKR-1 à OKR-4 sont vérifiées par les contrôles de [Assistant IA](#assistant-ia). L'OKR-5 se mesure avec les dates des documents, et l'OKR-6 avec une personne qui découvre l'application.
+
 ## Décisions laissées aux lots
 
 | Sujet | Lot | À décider quand |
@@ -498,29 +622,33 @@ tests/                droits, questions pièges, recherche
 | Taille des passages et seuil de ressemblance | E03 | Avec les 10 recherches de test |
 | Consignes données à l'IA, réglage de sa réflexion | E02, E04 | Avec les questions de test |
 | Suppression automatique des archives après 30 jours | E01, si le temps le permet | Si l'archivage est construit |
-| Nettoyage des fichiers envoyés puis abandonnés | E02 | Si la place gratuite se remplit |
+| Nettoyage des fichiers abandonnés, ou dont l'effacement a échoué | E02 | Si la place gratuite se remplit |
+| Affichage d'une source dont le document a été modifié depuis la réponse | E04 | Au début du lot |
+| Ce qui compte comme une nouvelle visite | E05 | Au début du lot |
 | Index de recherche approximatif | Après le MVP | Si la recherche dépasse 1 seconde |
 
 ## Hypothèses à confirmer
 
-HA-1, HA-3 et HA-4 ont été validées le 2026-12-22. HA-2 reste à vérifier ; HA-5 à HA-7 seront ajustées avec les tests.
+HA-1 à HA-4 ont été validées le 2026-12-22. HA-5 à HA-7 seront ajustées avec les tests. HA-8 et HA-9 sont proposées par l'assistant et restent à confirmer.
 
 | # | Hypothèse | Si elle est fausse |
 |---|---|---|
 | HA-1 | `kerynovia.com` plutôt que `.fr`, avec `nexamind.` pour l'application et `envoi.` pour les e-mails | On remplace le nom, rien d'autre ne change |
-| HA-2 | Vous avez accès aux réglages DNS du domaine | Il faut récupérer cet accès avant E01 |
+| HA-2 | Le porteur de projet a accès à la zone DNS de `kerynovia.com`, chez OVH (**confirmée le 2026-12-22**) | Sans cet accès, ni l'adresse de l'application ni les e-mails ne fonctionneraient |
 | HA-3 | Second projet Supabase gratuit pour la démonstration | On garde un seul projet, avec plus de risque |
 | HA-4 | Texte d'un document limité à 500 000 caractères (environ 200 pages) ; au-delà, un message le signale | On change la limite dans les réglages |
 | HA-5 | 8 passages au maximum par question | E03 et E04 ajusteront avec les tests |
 | HA-6 | 20 résumés par jour et par personne | On change le nombre dans les réglages |
 | HA-7 | La question précédente aide à comprendre la suivante | E04 choisira une autre méthode si les tests échouent |
+| HA-8 | Plafond de 1 $ d'IA par jour pour toute l'application | On change le montant dans les réglages |
+| HA-9 | Une question fait 2 000 caractères au maximum | On change la limite, et on recalcule le pire coût |
 
 ## Questions ouvertes
 
 | Question | Proposition | Qui répond | Pour quand |
 |---|---|---|---|
 | Un document d'un espace archivé peut-il être déplacé ? | Non, consultation seule | Porteur de projet | Avant E02 |
-| Combien de demandes par minute votre compte Gemini accepte-t-il ? | Le lire dans Google AI Studio : Google ne publie pas de chiffre général | Porteur de projet | Avant E03 |
+| Combien de demandes par minute votre compte Gemini accepte-t-il ? | Le lire dans Google AI Studio : Google ne publie pas de chiffre général | Porteur de projet | Avant E02, qui utilise déjà Gemini pour les résumés |
 
 ## Sources vérifiées
 

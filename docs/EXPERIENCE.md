@@ -10,6 +10,7 @@ sources:
   - "Révision du planning, 2026-12-21 (PRD v1.7) : mot de passe oublié par e-mail seul, archivage en fin d'E01, PDF lu dans le navigateur"
   - "Fusion des versions A et B, validée par le porteur de projet le 2026-12-21 : apparence de B, contenu de A, historique à droite, ambre réservé au personnel"
   - "Architecture validée, 2026-12-22 (ARCHITECTURE.md) : limite de questions, taille des textes, code par appareil"
+  - "Vérification de l'architecture, 2026-12-22 (PRD v1.10) : recherche par mots exacts, limites et plafond d'IA, documents supprimés, brouillons"
 ---
 
 # NexaMind AI — Expérience utilisateur (EXPERIENCE.md)
@@ -164,15 +165,15 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 
 | Composant | Où | Comportement |
 |---|---|---|
-| **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. La portée est toujours affichée [PRD INV-16] : au Tableau de bord, une ligne sous la barre (« Réponses fondées sur les documents partagés », ou « … et sur votre espace personnel ») ; dans l'Assistant, un bandeau en haut du chat (« 🌐 Interroge : Partagés uniquement » + « Ouvrir mon espace », ou « 🔓 Interroge : Partagés + Espace personnel »). |
+| **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. 2 000 caractères au maximum [Hypothèse HA-9 de l'architecture] : au-delà, « Votre question est trop longue. Raccourcissez-la pour l'envoyer. » Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. La portée est toujours affichée [PRD INV-16] : au Tableau de bord, une ligne sous la barre (« Réponses fondées sur les documents partagés », ou « … et sur votre espace personnel ») ; dans l'Assistant, un bandeau en haut du chat (« 🌐 Interroge : Partagés uniquement » + « Ouvrir mon espace », ou « 🔓 Interroge : Partagés + Espace personnel »). |
 | **Réponse de l'assistant** | Assistant | Le texte s'affiche **au fur et à mesure** de sa rédaction [PRD OKR-3]. Sous la réponse, dans cet ordre : la **ligne de preuve** ([S2](#touches-signature)), « Sources » (1 à 5 pilules de source) puis, si utile, « À lire aussi » (2 ou 3 documents suggérés) [PRD CAP-8]. Bouton « Copier la réponse ». |
-| **Source citée (pilule)** | Assistant | Pilule bleue avec globe (partagée) ou ambre avec cadenas, « Personnel · {titre} » [PRD INV-20]. Clic : ouvre le **volet de lecture** sur le passage cité, surligné ([S1](#touches-signature)), sans quitter la conversation [Décision, fusion]. Si l'espace s'est verrouillé entre-temps, le clic ouvre la fenêtre du code. |
+| **Source citée (pilule)** | Assistant | Pilule bleue avec globe (partagée) ou ambre avec cadenas, « Personnel · {titre} » [PRD INV-20]. Clic : ouvre le **volet de lecture** sur le passage cité, surligné ([S1](#touches-signature)), sans quitter la conversation [Décision, fusion]. Si l'espace s'est verrouillé entre-temps, le clic ouvre la fenêtre du code. Si le document a été **supprimé**, la pilule devient « Document supprimé », garde son icône (globe ou cadenas) et n'est plus cliquable ; la réponse reste affichée [Décision du 2026-12-22, PRD INV-32]. |
 | **Volet de lecture** | Assistant, Bibliothèque, Tableau de bord | Glisse depuis la droite (plein écran sur téléphone). Badges, titre, auteur et date, **résumé en 3 points**, contenu complet, puis « Ouvrir la page du document » (écran 7) et « Demander à l'assistant ». Se ferme par ✕, Échap ou clic sur le voile ; le focus revient à la pilule ou au titre d'origine. |
 | **Palette Ctrl + K** | Partout | Voir [S4](#touches-signature). |
 | **Liste des conversations** | Assistant (colonne de droite) | Groupée par « Aujourd'hui », « Hier », « Cette semaine », « Plus ancien ». Titre = début de la première question (50 caractères). Une conversation qui a utilisé des documents personnels porte un petit cadenas. Conversation active surlignée. Bouton « + Nouvelle conversation » en tête. |
 | **Ligne de document** | Bibliothèque, Administration | Clic sur le titre : ouvre le **volet de lecture**. Boutons « Modifier » et « Supprimer » **présents seulement** pour l'auteur et l'administrateur [PRD INV-10, INV-11]. Badge « Nouveau » sur les documents ajoutés depuis la dernière visite ([S6](#touches-signature)). |
-| **Recherche** | Bibliothèque | **Portée [Décision] :** l'onglet « Documents partagés » cherche seulement dans les documents partagés ; l'onglet « Mon espace » cherche seulement dans les documents personnels (espace ouvert). Seul l'assistant mélange les deux, quand l'espace est ouvert [PRD INV-16]. Champ « Rechercher par le sens… ». La recherche part après Entrée ou clic sur la loupe (pas à chaque lettre). Les résultats sont classés « par pertinence », avec l'extrait le plus proche de la question. ✕ efface et revient à la liste [PRD CAP-7]. |
-| **Filtres** | Bibliothèque | Liste déroulante « Catégorie » et case « Mes documents seulement ». Les filtres s'appliquent aussi aux résultats de recherche. Le nombre de résultats est annoncé aux lecteurs d'écran. |
+| **Recherche** | Bibliothèque | **Portée [Décision] :** l'onglet « Documents partagés » cherche seulement dans les documents partagés ; l'onglet « Mon espace » cherche seulement dans les documents personnels (espace ouvert). Seul l'assistant mélange les deux, quand l'espace est ouvert [PRD INV-16]. Champ « Rechercher par le sens… ». La recherche part après Entrée ou clic sur la loupe (pas à chaque lettre). Les résultats sont classés « par pertinence », avec l'extrait le plus proche de la question. ✕ efface et revient à la liste [PRD CAP-7]. **Secours :** si l'IA est en panne ou si une limite du jour est atteinte, la recherche se fait par mots exacts, avec un message [PRD INV-33]. |
+| **Filtres** | Bibliothèque | Liste déroulante « Catégorie » et case « Mes documents seulement ». Dans l'espace personnel, ces deux filtres sont absents : tous les documents y sont à l'utilisateur et dans « Dossiers clients ». Les filtres s'appliquent aussi aux résultats de recherche. Le nombre de résultats est annoncé aux lecteurs d'écran. |
 | **Cases du code** | Espace personnel | 6 cases, une par chiffre ; le curseur avance tout seul ; Retour arrière recule ; **coller un code de 6 chiffres remplit les 6 cases** (règle WCAG : on ne bloque pas le copier-coller ni les gestionnaires de mots de passe). Validation automatique au 6ᵉ chiffre. Seuls les chiffres sont acceptés (clavier numérique sur téléphone). |
 | **Coffre personnel** | Barre latérale | Voir [Navigation](#navigation). |
 | **Fenêtre du code** | Espace personnel, sources personnelles, ajout d'un document personnel | Fenêtre centrée (en bas de l'écran sur téléphone) : cadenas ambre, « Votre espace personnel est verrouillé », les 6 cases, rappel « Code unique, non modifiable et non récupérable », bouton « Ouvrir mon espace », lien « Code oublié ? ». ✕ referme sans ouvrir. |
@@ -188,9 +189,9 @@ Sept petits détails ajoutés le 2026-12-21 pour que NexaMind AI ne ressemble pa
 | # | Nom | Comportement | Lien avec le PRD |
 |---|---|---|---|
 | S1 | **Passage surligné** | Une source ouverte depuis une réponse ouvre le volet de lecture **déjà défilé jusqu'au passage utilisé**, surligné en indigo pâle avec la mention « Passage utilisé par l'assistant ». Même chose sur la page complète du document (écran 7). | Vérifier une source (UJ-1, INV-19) |
-| S2 | **Ligne de preuve** | Sous chaque réponse : « ✓ Fondée sur {n} passages de {m} documents · mis à jour il y a {durée} » (date de la dernière modification du plus ancien document cité). Absente si l'assistant n'a rien trouvé. | Réponses sourcées (CAP-8), crainte d'une information obsolète |
+| S2 | **Ligne de preuve** | Sous chaque réponse : « ✓ Fondée sur {n} passages de {m} documents · mis à jour il y a {durée} » (date de la dernière modification du plus ancien document cité). Les documents supprimés ne comptent plus pour la date ; si tous le sont, la partie « mis à jour » disparaît. Ligne absente si l'assistant n'a rien trouvé. | Réponses sourcées (CAP-8), crainte d'une information obsolète |
 | S3 | **Coffre à minuterie** | Espace ouvert : un anneau se vide en 15 minutes dans le coffre, avec les minutes restantes. Toute activité le remplit à nouveau. À 1 minute, l'avertissement s'affiche (D2). | Verrouillage automatique (INV-7, INV-25) |
-| S4 | **Ctrl + K** | Depuis n'importe quel écran connecté, Ctrl + K (⌘ + K sur Mac), ou le bouton « Rechercher… » de la barre latérale, ouvre une palette : un champ « Posez une question ou cherchez un document… », 2 questions suggérées et les 3 derniers documents ouverts. Entrée pose la question à l'assistant ; ↑ ↓ choisissent ; Échap ferme et rend le focus. Raccourci à deux touches (règle WCAG 2.1.4 respectée). | Assistant (CAP-8), recherche (CAP-7) |
+| S4 | **Ctrl + K** | Depuis n'importe quel écran connecté, Ctrl + K (⌘ + K sur Mac), ou le bouton « Rechercher… » de la barre latérale, ouvre une palette : un champ « Posez une question ou cherchez un document… », 2 questions suggérées et les 3 derniers documents ouverts, propres au compte et effacés à la déconnexion volontaire (un document personnel n'y apparaît que si l'espace est ouvert). Entrée pose la question à l'assistant ; ↑ ↓ choisissent ; Échap ferme et rend le focus. Raccourci à deux touches (règle WCAG 2.1.4 respectée). | Assistant (CAP-8), recherche (CAP-7) |
 | S5 | **Premiers pas** | Nouvel utilisateur : sur le Tableau de bord, une carte « Vos premiers pas » avec 3 étapes à cocher (créer son compte ✓, poser une première question, créer son espace personnel) et une barre de progression. Elle disparaît une fois les 3 étapes faites, ou si on la ferme. | Premier succès en moins de 3 minutes (OKR-6) |
 | S6 | **Nouveau depuis votre visite** | Sous « Bonjour Léa » : « {n} nouveaux documents depuis votre dernière visite » (lien vers la liste) ; un badge « Nouveau » sur ces documents dans le Tableau de bord et la Bibliothèque. Masqué s'il n'y a rien de nouveau. | Tableau de bord (CAP-10) |
 | S7 | **Constellation vivante** | Le symbole de l'IA est une constellation de 4 points. Pendant « Je cherche dans les documents… », ses points s'allument l'un après l'autre, à la place des trois petits points habituels. Immobile si l'utilisateur a demandé de réduire les animations. | Identité visuelle |
@@ -208,8 +209,8 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Hors connexion** | Bandeau gris en haut du contenu : « Vous êtes hors connexion. Vos actions reprendront dès le retour du réseau. » Les boutons d'envoi sont désactivés avec cette raison. |
 | **Erreur de formulaire** | Message sous chaque champ fautif + résumé en haut du formulaire (« 2 champs à corriger ») qui reçoit le focus, avec des liens vers les champs. |
 | **Accès refusé** | Pour un document partagé d'un autre : le bouton n'existe simplement pas. Pour une adresse interdite tapée à la main (le document personnel d'un autre, `/admin` pour un collaborateur) : page « Ce contenu n'existe pas ou ne vous est pas accessible. » + « Retour à l'accueil ». On ne révèle jamais qu'un document personnel existe [PRD INV-3]. |
-| **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. |
-| **Déconnexion** | « Se déconnecter » ferme la session **et verrouille l'espace personnel**. Retour à la Connexion avec le message « Vous êtes déconnecté. » [Décision]. |
+| **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. Il est lié au compte : une autre personne qui se connecte ensuite ne le voit pas. |
+| **Déconnexion** | « Se déconnecter » ferme la session **et verrouille l'espace personnel**. Le brouillon de question et la liste des derniers documents ouverts sont effacés [Décision du 2026-12-22]. Retour à la Connexion avec le message « Vous êtes déconnecté. » [Décision]. |
 | **Action réussie** | Message flottant de confirmation (« Document ajouté », « Catégorie renommée », « Document supprimé »…). |
 | **Complet** | L'écran normal décrit dans [Écrans](#écrans). |
 
@@ -284,6 +285,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Pas de réponse dans les documents** | Réponse normale de l'assistant : « Je n'ai pas trouvé cette information dans les documents de NexaWorks. » + « Essayez de reformuler, ou consultez la bibliothèque. » Pas de rangée Sources [PRD INV-18, OKR-2]. Ce n'est **pas** une erreur : pas de rouge. |
 | Erreur (service d'IA en panne ou plus de 30 s) | Encadré rouge à la place de la réponse : « L'assistant est indisponible pour le moment. Votre question est conservée. Vous pouvez aussi chercher dans la bibliothèque. » + « Réessayer » [PRD INV-27]. |
 | **Limite du jour atteinte** (30 questions) | Encadré d'information neutre, pas rouge, au-dessus de la barre de question : « Vous avez atteint la limite de 30 questions pour aujourd'hui. Revenez demain. Vous pouvez toujours chercher dans la bibliothèque. » Le bouton « Envoyer » est désactivé avec cette raison ; la question tapée est conservée. Remise à zéro à minuit, heure de Paris [Décision du 2026-12-22]. |
+| **Limite de l'application atteinte** (tous comptes confondus) | Même encadré neutre : « L'assistant a atteint sa limite d'utilisation pour aujourd'hui. Il sera de nouveau disponible demain. Vous pouvez toujours chercher dans la bibliothèque. » « Envoyer » est désactivé ; la question tapée est conservée [Décision du 2026-12-22, PRD INV-34]. |
 | Erreur (historique) | Dans la colonne : « Impossible de charger vos conversations. » + « Réessayer ». Le fil reste utilisable. |
 | Historique vide | « Vos conversations apparaîtront ici. » |
 | Chargement de l'historique | 5 squelettes de lignes dans la colonne ; le fil reste utilisable. |
@@ -302,6 +304,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 |---|---|
 | Vide (bibliothèque vide, cas théorique) | « La bibliothèque est vide. Ajoutez le premier document de l'équipe. » + « Ajouter un document ». |
 | Vide (filtre ou recherche sans résultat) | « Aucun document ne correspond à « {recherche} ». » + « Effacer les filtres » + « Poser la question à l'assistant ». |
+| **Recherche par mots exacts** (IA en panne ou limite du jour atteinte) | Encadré d'information neutre au-dessus des résultats : « La recherche par le sens est indisponible pour le moment. Voici les documents qui contiennent vos mots exacts. » La recherche fonctionne normalement, sans mention de « pertinence ». Même chose dans l'espace personnel [Décision du 2026-12-22, PRD INV-33]. |
 | Chargement | 6 lignes squelettes. |
 | Erreur | « Impossible de charger la bibliothèque. » + « Réessayer ». |
 | Complet | Liste paginée, statuts à jour, badge « Nouveau » sur les documents récents. |
@@ -320,7 +323,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Code faux** | Cases en rouge, secousse légère (supprimée si animations réduites), « Code incorrect. Il vous reste {n} essais. » Les cases se vident, focus sur la première [PRD INV-8]. |
 | **Vérification impossible** | Le serveur ne répond pas : « Impossible de vérifier votre code. Réessayez. » + bouton « Réessayer ». Les cases gardent le code. **Cet échec ne compte pas comme un essai raté** [Décision]. |
 | **Bloqué** (5 erreurs) | « Trop d'essais. Réessayez dans 14:59 » (compte à rebours) et « Votre espace est bloqué jusqu'à {heure}. » Cases et bouton désactivés. Le lien « Code oublié ? » reste disponible [PRD INV-8]. |
-| **Ouvert — complet** | Bandeau vert : « 🔓 Espace ouvert · il se verrouille après 15 minutes sans activité. » + « Verrouiller maintenant ». Puis la liste de ses documents personnels (même présentation que les partagés, bord ambre pâle, badge « 🔒 Personnel »), recherche et filtres, « + Ajouter un dossier client » [PRD INV-7]. |
+| **Ouvert — complet** | Bandeau vert : « 🔓 Espace ouvert · il se verrouille après 15 minutes sans activité. » + « Verrouiller maintenant ». Puis la liste de ses documents personnels (même présentation que les partagés, bord ambre pâle, badge « 🔒 Personnel »), recherche, « + Ajouter un dossier client » [PRD INV-7]. |
 | **Ouvert — vide** | « Votre espace est prêt. Ajoutez votre premier dossier client : il ne sera visible que par vous. » + « Ajouter un dossier client ». |
 | **Code oublié** | Fenêtre : « Code oublié ? Votre espace actuel va être **archivé** (pas supprimé). Vous créerez un nouvel espace vide avec un nouveau code. Pendant 30 jours, vous pourrez rouvrir l'ancien espace en saisissant l'ancien code. Ensuite, il sera supprimé définitivement. » Boutons « Archiver et créer un nouvel espace » / « Annuler » [PRD INV-9, INV-29]. *Construit à la fin d'E01, si le temps le permet.* |
 | **Code oublié — avant l'archivage** | Tant que l'archivage n'est pas construit [Décision du 2026-12-21, PRD INV-9] : fenêtre « Code oublié ? Votre code ne peut pas être récupéré. Votre espace reste verrouillé et vos documents ne sont pas perdus. Vous pouvez continuer à utiliser la bibliothèque partagée et l'assistant. » Bouton « J'ai compris ». Rien n'est supprimé. |
@@ -336,13 +339,13 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 - **But :** lire un document et vérifier une source [PRD UJ-1]. Maquette : [basse fidélité](maquettes/ecrans-secondaires.html#document).
 - **Deux façons de lire [Décision, fusion] :** le **volet de lecture** pour une lecture rapide sans quitter la page (depuis une source, la bibliothèque ou le tableau de bord), et cette **page complète**, qui a sa propre adresse (partage d'un lien, retour du navigateur, modification). Le volet mène à la page par « Ouvrir la page du document ». Arrivé depuis une source citée, la page défile jusqu'au passage utilisé, surligné ([S1](#touches-signature)).
-- **Contenu :** fil d'Ariane (« Bibliothèque › Facturation ») ; titre ; badges catégorie, « 🔒 Personnel » s'il y a lieu, statut ; auteur, date d'ajout, « Modifié par {nom} le {date} » s'il y a lieu (utile quand l'administratrice modifie le document d'un collègue [PRD UJ-5]), format ; mots-clés ; encadré **« Résumé en 3 points »** (si le document fait plus de 300 mots) [PRD CAP-5] ; le contenu complet (texte affiché dans la page ; pour un PDF, le texte extrait + « Télécharger le PDF ») ; actions : « Demander à l'assistant » (ouvre l'Assistant avec la question « À propos de « {titre} » : » pré-remplie [Décision]), et pour qui a le droit : « Modifier », « Supprimer ».
+- **Contenu :** fil d'Ariane (« Bibliothèque › Facturation ») ; titre ; badges catégorie, « 🔒 Personnel » s'il y a lieu, statut ; auteur, date d'ajout, « Modifié par {nom} le {date} » s'il y a lieu (utile quand l'administratrice modifie le document d'un collègue [PRD UJ-5]), format ; mots-clés ; encadré **« Résumé en 3 points »** (si le document fait plus de 300 mots) [PRD CAP-5], avec la mention « Ce résumé porte seulement sur le début du document. » si le texte dépasse 50 000 caractères (aussi dans le volet de lecture) ; le contenu complet (texte affiché dans la page ; pour un PDF, le texte extrait + « Télécharger le PDF ») ; actions : « Demander à l'assistant » (ouvre l'Assistant avec la question « À propos de « {titre} » : » pré-remplie [Décision]), et pour qui a le droit : « Modifier », « Supprimer ».
 
 | État | Ce qu'on voit |
 |---|---|
 | Chargement | Squelette du titre et de 8 lignes de texte. |
 | En préparation | Bandeau gris-bleu : « Préparation en cours… Ce document sera interrogeable par l'assistant dans moins d'une minute. » Le contenu est déjà lisible [PRD OKR-5]. |
-| Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). |
+| Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). Si une limite d'IA est atteinte : « La limite de préparations est atteinte pour aujourd'hui. Votre document est enregistré et lisible, mais l'assistant ne peut pas encore l'utiliser. Réessayez demain. » |
 | Introuvable / interdit | Page « Ce contenu n'existe pas ou ne vous est pas accessible. » |
 | Personnel, espace verrouillé | Redirection vers la saisie du code, puis retour au document. |
 | Complet | Comme décrit ci-dessus. |
@@ -353,8 +356,8 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 - **Étapes sur une seule page**, dans l'ordre du parcours UJ-3 :
   1. **Contenu** — choix « Importer un fichier » (glisser-déposer ou « Choisir un fichier » ; PDF, TXT ou Markdown ; 20 Mo max.) ou « Coller un texte » (grande zone de texte) ; champ « Titre » (pré-rempli avec le nom du fichier).
   2. **Visibilité** — « Partagé avec toute l'équipe » ou « 🔒 Personnel (dossier client) ». Si l'espace est verrouillé, choisir « Personnel » demande le code dans une fenêtre. Arrivé depuis l'espace personnel, « Personnel » est déjà choisi.
-  3. **Résumé** — si le texte dépasse 300 mots, bouton « Générer le résumé » puis encadré « Résumé proposé en 3 points » modifiable, avec « Valider le résumé » ou « Régénérer ». Moins de 300 mots : étape masquée [PRD CAP-5].
-  4. **Classement** — « Catégorie » (obligatoire, liste gérée par l'administrateur ; pour un document personnel, la catégorie **« Dossiers clients »** est déjà choisie [Décision]) ; « Mots-clés » (on tape puis Entrée, chaque mot devient une étiquette supprimable ; 5 max. [Décision]).
+  3. **Résumé** — si le texte dépasse 300 mots, bouton « Générer le résumé » puis encadré « Résumé proposé en 3 points » modifiable, avec « Valider le résumé » ou « Régénérer ». Moins de 300 mots : étape masquée [PRD CAP-5]. **Plus de 50 000 caractères** (environ 20 pages) : l'encadré indique « Ce résumé porte seulement sur le début du document. », avant et après la génération [Décision du 2026-12-22].
+  4. **Classement** — « Catégorie » (obligatoire, liste gérée par l'administrateur ; pour un document personnel, la catégorie est toujours **« Dossiers clients »**, affichée sans pouvoir être changée ; elle n'est pas proposée pour un document partagé [Décision du 2026-12-22, PRD INV-31]) ; « Mots-clés » (on tape puis Entrée, chaque mot devient une étiquette supprimable ; 5 max. [Décision]).
   5. Bouton principal « Ajouter le document » (« Enregistrer les modifications » en modification) ; « Annuler ».
 - **Lecture d'un PDF [Décision du 2026-12-21, PRD OQ-3] :** dès que le fichier est choisi, son texte est extrait **dans le navigateur**, avant tout envoi. Seul ce texte propre part vers le serveur, avec le fichier d'origine (gardé pour la consultation). Un PDF sans texte lisible est donc signalé tout de suite, sans attendre l'envoi.
 - **Après l'ajout :** page du document en « En préparation », message flottant « Document ajouté ».
@@ -368,10 +371,10 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Chargement (lecture du PDF) | Sous le fichier : « Lecture du PDF… page {n} sur {total} » ; « Ajouter le document » désactivé. |
 | Chargement (envoi du fichier) | Barre de progression « Envoi… 45 % » ; « Ajouter le document » désactivé. |
 | Chargement (résumé) | « Rédaction du résumé… » dans l'encadré (squelette de 3 lignes). |
-| Erreurs | Format refusé : « Ce format n'est pas accepté. Choisissez un fichier PDF, TXT ou Markdown. » · Trop lourd : « Ce fichier dépasse 20 Mo. » · PDF scanné : « Ce PDF ne contient pas de texte lisible (c'est sans doute une image scannée). Ajoutez un PDF texte ou collez le texte. » [PRD OQ-3] · PDF illisible (abîmé ou protégé par un mot de passe) : « Ce PDF n'a pas pu être lu. Vérifiez qu'il s'ouvre sur votre ordinateur, ou collez le texte. » · Texte trop long (plus de 500 000 caractères, environ 200 pages) : « Ce document est trop long. Découpez-le en plusieurs documents. » [Décision du 2026-12-22] · Texte collé vide : « Le texte est vide. Collez le contenu à ajouter. » · Champs manquants : « Choisissez une catégorie. » · Espace bloqué (5 erreurs) : l'option « Personnel » est inactive, avec « Votre espace est bloqué jusqu'à {heure}. » · Résumé impossible : « Le résumé n'a pas pu être généré. Vous pouvez ajouter le document sans résumé ou réessayer. » |
+| Erreurs | Format refusé : « Ce format n'est pas accepté. Choisissez un fichier PDF, TXT ou Markdown. » · Trop lourd : « Ce fichier dépasse 20 Mo. » · PDF scanné : « Ce PDF ne contient pas de texte lisible (c'est sans doute une image scannée). Ajoutez un PDF texte ou collez le texte. » [PRD OQ-3] · PDF illisible (abîmé ou protégé par un mot de passe) : « Ce PDF n'a pas pu être lu. Vérifiez qu'il s'ouvre sur votre ordinateur, ou collez le texte. » · Texte trop long (plus de 500 000 caractères, environ 200 pages) : « Ce document est trop long. Découpez-le en plusieurs documents. » [Décision du 2026-12-22] · Texte collé vide : « Le texte est vide. Collez le contenu à ajouter. » · Champs manquants : « Choisissez une catégorie. » · Espace bloqué (5 erreurs) : l'option « Personnel » est inactive, avec « Votre espace est bloqué jusqu'à {heure}. » · Résumé impossible : « Le résumé n'a pas pu être généré. Vous pouvez ajouter le document sans résumé ou réessayer. » · Limite de résumés atteinte (20 par jour) : « Vous avez atteint la limite de 20 résumés pour aujourd'hui. Vous pouvez ajouter le document sans résumé. » · Limite de toute l'application atteinte : « Les résumés sont indisponibles jusqu'à demain. Vous pouvez ajouter le document sans résumé. » |
 | Complet | Document ajouté, redirection vers sa page. |
 
-**Supprimer un document** (depuis la liste, la page du document ou l'administration) : fenêtre « Supprimer « {titre} » ? Il disparaîtra de la bibliothèque et ne sera plus utilisé par l'assistant. Cette action est définitive. » → « Supprimer » (rouge) / « Annuler ». Puis message « Document supprimé » [PRD INV-26].
+**Supprimer un document** (depuis la liste, la page du document ou l'administration) : fenêtre « Supprimer « {titre} » ? Il disparaîtra de la bibliothèque, avec son fichier, et ne sera plus utilisé par l'assistant. Cette action est définitive. » → « Supprimer » (rouge) / « Annuler ». Puis message « Document supprimé » [PRD INV-26].
 
 ### Écran 9 — Administration
 
@@ -556,7 +559,7 @@ Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [ma
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, validée le 2026-12-22.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D37 de sa vérification, validées le 2026-12-22.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -572,7 +575,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D10 | Pas de suppression ni de renommage des conversations dans le MVP | [Assistant](#écran-4--assistant) |
 | D11 | Brouillon de question conservé si la session expire | [États communs](#états-communs) |
 | D12 | Tests d'accessibilité au clavier, avec NVDA et avec Lighthouse ou axe, à chaque lot | [Accessibilité](#accessibilité) |
-| D13 | Catégorie « Dossiers clients » créée d'office, réservée aux documents personnels, présélectionnée | [Ajout](#écran-8--ajouter-ou-modifier-un-document), [Administration](#écran-9--administration) |
+| D13 | Catégorie « Dossiers clients » créée d'office, réservée aux documents personnels, présélectionnée (rendue obligatoire par D32) | [Ajout](#écran-8--ajouter-ou-modifier-un-document), [Administration](#écran-9--administration) |
 | D14 | Activité = clic, frappe ou défilement, signalés au serveur au plus une fois par minute | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D15 | Recherche séparée par onglet ; seul l'assistant mélange partagé et personnel | [Composants](#composants--comportements) |
 | D16 | Téléphone : tout est possible, l'usage principal reste l'ordinateur | [Responsive](#responsive) |
@@ -591,6 +594,12 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D29 | Texte d'un document limité à 500 000 caractères, avec un message au-delà | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
 | D30 | Le code de l'espace personnel est demandé sur chaque appareil | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D31 | Le bouton « Arrêter » est gardé : il arrête vraiment l'IA et conserve le début de la réponse | [Assistant](#écran-4--assistant) |
+| D32 | Un document personnel est toujours dans « Dossiers clients » ; un document partagé, jamais (PRD INV-31) | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
+| D33 | Recherche par mots exacts si l'IA est en panne ou si une limite est atteinte (PRD INV-33) | [Bibliothèque](#écran-5--bibliothèque--documents-partagés) |
+| D34 | Résumé limité aux 50 000 premiers caractères, et l'écran le dit | [Ajout](#écran-8--ajouter-ou-modifier-un-document), [Document](#écran-7--document) |
+| D35 | Limites par personne (30 questions, 20 résumés, 30 préparations, 100 recherches par jour) et plafond pour toute l'application, chacun avec son message (PRD INV-34) | [Assistant](#écran-4--assistant), [Ajout](#écran-8--ajouter-ou-modifier-un-document), [Document](#écran-7--document) |
+| D36 | Une source supprimée affiche « Document supprimé » ; la réponse reste (PRD INV-32) | [Composants](#composants--comportements) |
+| D37 | Brouillon et derniers documents ouverts liés au compte, effacés à la déconnexion volontaire ; si la session expire, le brouillon est conservé | [États communs](#états-communs) |
 
 ## Vérification BMAD
 
@@ -615,7 +624,7 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 
 ## Hypothèses ouvertes
 
-Aucune hypothèse ne reste ouverte. H1 et H2 sont gardées ici pour mémoire.
+Une seule valeur reste à confirmer : la longueur maximale d'une question, 2 000 caractères ([HA-9](ARCHITECTURE.md#hypothèses-à-confirmer)). H1 et H2 sont gardées ici pour mémoire.
 
 | # | Hypothèse | Pourquoi | Statut |
 |---|---|---|---|
