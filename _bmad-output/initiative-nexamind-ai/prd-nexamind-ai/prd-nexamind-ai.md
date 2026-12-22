@@ -225,7 +225,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 - **INV-26 — Passages retirés :** QUAND un document est supprimé ou modifié, le moteur de recherche doit retirer ses anciens passages de la base vectorielle. [Décision]
 - **INV-27 — Panne du service d'IA :** SI le service d'IA renvoie une erreur ou ne répond pas en 30 secondes, ALORS l'assistant doit afficher un message d'indisponibilité. [Décision]
 - **INV-33 — Recherche de secours :** SI le service d'IA est en panne ou si une limite d'IA est atteinte, ALORS la bibliothèque doit chercher par mots exacts, avec les mêmes droits de lecture, et le signaler. [Décision, 2026-12-22]
-- **INV-34 — Limites d'IA :** L'application doit limiter chaque personne, par jour, à 30 questions, 20 résumés, 30 préparations de document et 100 recherches par le sens. Elle doit aussi arrêter les appels à l'IA pour tous quand le plafond quotidien commun est atteint. Le chargement des données de démonstration n'est pas compté. [Décision, 2026-12-22] Montant proposé pour le plafond : 1 $ par jour [Hypothèse].
+- **INV-34 — Limites d'IA :** L'application doit limiter chaque personne, par jour, à 30 questions, 20 résumés, 30 préparations de document et 100 recherches par le sens. Elle doit aussi arrêter les appels à l'IA pour tous quand le plafond quotidien commun de 1 $ est atteint. Une question fait 2 000 caractères au maximum. Le chargement des données de démonstration n'est pas compté. [Décision, 2026-12-22]
 
 **Sécurité technique**
 - **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4, INV-10 à INV-14 et INV-31 par des règles de sécurité sur les lignes (RLS). [Décision]

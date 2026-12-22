@@ -353,7 +353,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** E02, E03, E04 (INV-34).
 - **Évite :** une facture surprise, ou un crédit vidé par quelques comptes, car l'inscription est ouverte.
 - **Limites par personne et par jour [Décision] :** 30 questions, 20 résumés, 30 préparations de document et 100 recherches par le sens. Un résumé lit seulement les 50 000 premiers caractères (environ 20 pages) ; l'écran le dit si le texte est plus long.
-- **Plafond de l'application :** 1 $ d'IA par jour, tous comptes confondus [principe : Décision ; montant : Hypothèse HA-8].
+- **Plafond de l'application :** 1 $ d'IA par jour, tous comptes confondus [Décision].
 - **Règle :** avant chaque appel, le serveur réserve le coût maximum possible de cet appel, puis le remplace par le coût réel. Si la réserve dépasse le plafond, l'appel ne part pas. Des demandes simultanées ne peuvent donc pas le franchir.
 - **Quand une limite est atteinte :** recherche → mots exacts (AD-8) ; question ou résumé → message ; préparation → le document reste enregistré et lisible, avec le statut « Erreur », la raison et « Réessayer » le lendemain.
 - **Remise à zéro :** à minuit, heure de Paris.
@@ -501,7 +501,7 @@ Estimation pour **une personne** qui utiliserait toutes ses limites, avec les pl
 - **Pourquoi 1 $ :** cela permet environ 400 questions ordinaires par jour. L'usage prévu pour 50 personnes est d'environ 50 par jour ouvré.
 - **Dans le pire cas**, le crédit de 5 $ dure au moins 5 jours.
 - **Le script de démonstration** est hors plafond. Pour 15 à 20 documents courts, chaque chargement coûte quelques centimes au maximum.
-- Ces maximums supposent que le serveur limite la taille de chaque appel, dont la question à 2 000 caractères [Hypothèse HA-9].
+- Ces maximums supposent que le serveur limite la taille de chaque appel, dont la question à 2 000 caractères [Décision].
 
 ### Coût en usage réel, pour 50 utilisateurs
 
@@ -629,7 +629,7 @@ Les mesures OKR-1 à OKR-4 sont vérifiées par les contrôles de [Assistant IA]
 
 ## Hypothèses à confirmer
 
-HA-1 à HA-4 ont été validées le 2026-12-22. HA-5 à HA-7 seront ajustées avec les tests. HA-8 et HA-9 sont proposées par l'assistant et restent à confirmer.
+HA-1 à HA-4, HA-8 et HA-9 ont été validées le 2026-12-22. HA-5 à HA-7 seront ajustées avec les tests.
 
 | # | Hypothèse | Si elle est fausse |
 |---|---|---|
@@ -640,8 +640,8 @@ HA-1 à HA-4 ont été validées le 2026-12-22. HA-5 à HA-7 seront ajustées av
 | HA-5 | 8 passages au maximum par question | E03 et E04 ajusteront avec les tests |
 | HA-6 | 20 résumés par jour et par personne | On change le nombre dans les réglages |
 | HA-7 | La question précédente aide à comprendre la suivante | E04 choisira une autre méthode si les tests échouent |
-| HA-8 | Plafond de 1 $ d'IA par jour pour toute l'application | On change le montant dans les réglages |
-| HA-9 | Une question fait 2 000 caractères au maximum | On change la limite, et on recalcule le pire coût |
+| HA-8 | Plafond de 1 $ d'IA par jour pour toute l'application (**confirmée le 2026-12-22**) | On change le montant dans les réglages |
+| HA-9 | Une question fait 2 000 caractères au maximum (**confirmée le 2026-12-22**) | On change la limite, et on recalcule le pire coût |
 
 ## Questions ouvertes
 

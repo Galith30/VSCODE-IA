@@ -165,7 +165,7 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 
 | Composant | Où | Comportement |
 |---|---|---|
-| **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. 2 000 caractères au maximum [Hypothèse HA-9 de l'architecture] : au-delà, « Votre question est trop longue. Raccourcissez-la pour l'envoyer. » Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. La portée est toujours affichée [PRD INV-16] : au Tableau de bord, une ligne sous la barre (« Réponses fondées sur les documents partagés », ou « … et sur votre espace personnel ») ; dans l'Assistant, un bandeau en haut du chat (« 🌐 Interroge : Partagés uniquement » + « Ouvrir mon espace », ou « 🔓 Interroge : Partagés + Espace personnel »). |
+| **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. 2 000 caractères au maximum [Décision du 2026-12-22] : au-delà, « Votre question est trop longue. Raccourcissez-la pour l'envoyer. » Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. La portée est toujours affichée [PRD INV-16] : au Tableau de bord, une ligne sous la barre (« Réponses fondées sur les documents partagés », ou « … et sur votre espace personnel ») ; dans l'Assistant, un bandeau en haut du chat (« 🌐 Interroge : Partagés uniquement » + « Ouvrir mon espace », ou « 🔓 Interroge : Partagés + Espace personnel »). |
 | **Réponse de l'assistant** | Assistant | Le texte s'affiche **au fur et à mesure** de sa rédaction [PRD OKR-3]. Sous la réponse, dans cet ordre : la **ligne de preuve** ([S2](#touches-signature)), « Sources » (1 à 5 pilules de source) puis, si utile, « À lire aussi » (2 ou 3 documents suggérés) [PRD CAP-8]. Bouton « Copier la réponse ». |
 | **Source citée (pilule)** | Assistant | Pilule bleue avec globe (partagée) ou ambre avec cadenas, « Personnel · {titre} » [PRD INV-20]. Clic : ouvre le **volet de lecture** sur le passage cité, surligné ([S1](#touches-signature)), sans quitter la conversation [Décision, fusion]. Si l'espace s'est verrouillé entre-temps, le clic ouvre la fenêtre du code. Si le document a été **supprimé**, la pilule devient « Document supprimé », garde son icône (globe ou cadenas) et n'est plus cliquable ; la réponse reste affichée [Décision du 2026-12-22, PRD INV-32]. |
 | **Volet de lecture** | Assistant, Bibliothèque, Tableau de bord | Glisse depuis la droite (plein écran sur téléphone). Badges, titre, auteur et date, **résumé en 3 points**, contenu complet, puis « Ouvrir la page du document » (écran 7) et « Demander à l'assistant ». Se ferme par ✕, Échap ou clic sur le voile ; le focus revient à la pilule ou au titre d'origine. |
@@ -559,7 +559,7 @@ Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [ma
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D37 de sa vérification, validées le 2026-12-22.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D38 de sa vérification, validées le 2026-12-22.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -600,6 +600,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D35 | Limites par personne (30 questions, 20 résumés, 30 préparations, 100 recherches par jour) et plafond pour toute l'application, chacun avec son message (PRD INV-34) | [Assistant](#écran-4--assistant), [Ajout](#écran-8--ajouter-ou-modifier-un-document), [Document](#écran-7--document) |
 | D36 | Une source supprimée affiche « Document supprimé » ; la réponse reste (PRD INV-32) | [Composants](#composants--comportements) |
 | D37 | Brouillon et derniers documents ouverts liés au compte, effacés à la déconnexion volontaire ; si la session expire, le brouillon est conservé | [États communs](#états-communs) |
+| D38 | Une question fait 2 000 caractères au maximum, avec un message au-delà | [Composants](#composants--comportements) |
 
 ## Vérification BMAD
 
@@ -624,7 +625,7 @@ Les parcours UJ-1 à UJ-5 du PRD correspondent aux parcours 1, 2, 3, 4 et 6, sou
 
 ## Hypothèses ouvertes
 
-Une seule valeur reste à confirmer : la longueur maximale d'une question, 2 000 caractères ([HA-9](ARCHITECTURE.md#hypothèses-à-confirmer)). H1 et H2 sont gardées ici pour mémoire.
+Aucune hypothèse ne reste ouverte. H1 et H2 sont gardées ici pour mémoire.
 
 | # | Hypothèse | Pourquoi | Statut |
 |---|---|---|---|
