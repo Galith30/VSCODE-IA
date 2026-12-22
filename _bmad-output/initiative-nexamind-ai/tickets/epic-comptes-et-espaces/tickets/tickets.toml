@@ -31,7 +31,7 @@ after = [1]
 hitl = false
 risk = "high"
 references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-1--connexion", "design — docs/EXPERIENCE.md#écran-2--inscription", "design — docs/maquettes/ecrans-secondaires.html#inscription", "design — docs/maquettes/ecrans-secondaires.html#connexion", "architecture — docs/ARCHITECTURE.md (Règles communes, Comptes)"]
-notes = ["Decision: 2026-12-22 — validé par le porteur de projet : mettre en place dans cette tâche les liens « Se connecter » de l'écran d'inscription, sous le formulaire et dans le message « Cette adresse e-mail a déjà un compte. »"]
+notes = ["Decision: 2026-12-22 — validé par le porteur de projet : mettre en place dans cette tâche les liens « Se connecter » de l'écran d'inscription, sous le formulaire et dans le message « Cette adresse e-mail a déjà un compte. »", "Decision: 2026-12-22 — validé par le porteur de projet, à reprendre dans la fiche : textes provisoires de la connexion (docs/EXPERIENCE.md, Avant l'arrivée de l'IA) ; un utilisateur connecté qui ouvre l'inscription va à l'accueil ; code d'erreur IDENTIFIANTS_INCORRECTS ; lien « Mot de passe oublié ? » absent jusqu'à la tâche 8 ; tests de l'adresse de retour externe et de la session expirée."]
 refine = true
 
 [[entry]]
@@ -64,6 +64,7 @@ after = [3]
 hitl = true
 risk = "high"
 references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-9--administration", "design — docs/maquettes/ecrans-secondaires.html#admin", "architecture — docs/ARCHITECTURE.md (AD-2, AD-5)"]
+notes = ["Decision: 2026-12-22 — validé par le porteur de projet, à reprendre dans la fiche : le refus protège l'e-mail et la date d'inscription, car le nom et le rôle sont lisibles par tout utilisateur connecté ; tester aussi l'erreur de chargement de la liste."]
 refine = true
 
 [[entry]]
@@ -128,7 +129,7 @@ after = [6]
 hitl = true
 risk = "high"
 references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-10--mot-de-passe-oublié", "design — docs/maquettes/ecrans-secondaires.html#mot-de-passe", "architecture — docs/ARCHITECTURE.md (AD-5, AD-12, Hébergement et coûts)"]
-notes = ["2026-12-22 — déjà fait par le porteur de projet : le domaine envoi.kerynovia.com est vérifié chez Resend (région Irlande, eu-west-1) et les lignes DNS sont en place chez OVH, DMARC compris.", "Reste à faire dans cette tâche : créer la clé Resend, puis régler l'envoi des e-mails dans Supabase, avec l'accord du porteur de projet."]
+notes = ["2026-12-22 — déjà fait par le porteur de projet : le domaine envoi.kerynovia.com est vérifié chez Resend (région Irlande, eu-west-1) et les lignes DNS sont en place chez OVH, DMARC compris.", "Reste à faire dans cette tâche : créer la clé Resend, puis régler l'envoi des e-mails dans Supabase, avec l'accord du porteur de projet.", "Decision: 2026-12-22 — validé par le porteur de projet : cette tâche ajoute le lien « Mot de passe oublié ? » sur la connexion."]
 refine = true
 
 [[entry]]

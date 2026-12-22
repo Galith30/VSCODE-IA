@@ -3,7 +3,8 @@
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** l'ordre de construction, les stories et les sprints.
 > **Statut :** epics, stories et sprints validés par le porteur de projet le 2026-12-22.
-> **Sources :** [énoncé du challenge](enonce-challenge.md), [PRD v1.11](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md), [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [note de cadrage](note-de-cadrage.md.odt) et [tickets du lot E01](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/epic-comptes-et-espaces.md).
+> **Contrôle :** corrections du [contrôle de préparation](controle-preparation.md) appliquées le 2026-12-22. En cas de changement de calendrier, ce document est modifié d'abord, puis [plan-sprints.md](plan-sprints.md) dans la même demande.
+> **Sources :** [énoncé du challenge](enonce-challenge.md), [PRD v1.12](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md), [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [note de cadrage](note-de-cadrage.md.odt) et [tickets du lot E01](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/epic-comptes-et-espaces.md).
 
 ## Sommaire
 
@@ -116,11 +117,11 @@ Si la soutenance est fixée avant le 1er février, toutes ces dates sont à avan
 
 | Date | Question | Si la réponse est non |
 |---|---|---|
-| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps par story et retirer la 4.10 si le rythme ne suit pas |
-| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Retirer la 4.10 et repousser les 2.11 et 2.12 après l'IA |
+| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps par story et reporter la 4.10 si le rythme ne suit pas |
+| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter la 4.10, et repousser les 2.11 et 2.12 après l'IA, mais avant le 25 janvier |
 | **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire **seulement la 3.1**, puis commencer l'IA le 11 |
 | **10 janvier** | Les 3.3 et 3.4 sont-elles acceptées ? | Les reporter et commencer l'IA le 11 |
-| **18 janvier** | L'assistant répond-il avec ses sources ? | Retirer la 4.10 si elle est encore prévue, et garder les 4.8, 4.9, 4.11 et 4.13 |
+| **18 janvier** | L'assistant répond-il avec ses sources ? | Reporter la 4.10 si elle est encore prévue, et garder les 4.8, 4.9, 4.11 et 4.13 |
 | **25 janvier** | Les 25 questions de contrôle sont-elles réussies, avec 0 fuite ? | Corriger seulement cela, avant toute autre chose |
 
 ### À préparer à l'avance
@@ -128,7 +129,8 @@ Si la soutenance est fixée avant le 1er février, toutes ces dates sont à avan
 | Pour le | De votre côté |
 |---|---|
 | 29 décembre | La clé Resend (story 1.8) |
-| 7 janvier | Le compte Vercel et votre accord pour le second projet Supabase (story 2.14) |
+| 3 janvier | Commencer à relire les documents de démonstration et les jeux de test, rédigés dès le sprint 3 (story 2.13) |
+| 7 janvier | Le compte Vercel et votre accord pour le second projet Supabase (story 2.14) ; les mots de passe et les codes des comptes de démonstration, choisis par vous et gardés hors de Git (story 2.13) |
 | 10 janvier | La clé Gemini, 5 $ de crédit et la lecture des limites du compte (epic 4) |
 
 ## Règles pour toutes les stories
@@ -140,6 +142,9 @@ Une story est **terminée** quand :
 3. l'écran s'utilise au clavier seul ;
 4. des tests automatiques vérifient que la base refuse les accès interdits, même sans passer par l'écran ;
 5. le [journal de bord](journal-vibe-coding.md#stories-réalisées) est complété : la demande, la proposition de l'IA, ce qui a été corrigé ou refusé et pourquoi, et la vérification.
+6. **aucun secret n'est dans Git.** Le dépôt GitHub est public : aucun mot de passe, code d'espace ou clé ne figure dans le code, les tests, les documents, les captures ou les messages de commit, **y compris pour les comptes d'essai et de démonstration**. Ces valeurs restent dans `.env.local` ou dans les réglages des services. On le vérifie avant chaque commit.
+
+**Avant de commencer une story,** sa fiche détaillée doit être écrite. Elle l'est juste avant la construction : réserve acceptée par le porteur de projet le 2026-12-22.
 
 **Votre accord est demandé** avant chaque migration ou réglage Supabase. Les stories concernées portent la mention « Votre accord ».
 
@@ -176,6 +181,8 @@ En tant qu'utilisateur, je veux me connecter, afin que seules les personnes insc
 - [ ] Après le bon mot de passe, je reviens à la page que j'avais demandée.
 - [ ] Avec un mauvais mot de passe, je lis « Adresse e-mail ou mot de passe incorrect. », sans savoir lequel est faux.
 - [ ] Sur l'inscription, les deux liens « Se connecter » mènent à la connexion.
+- [ ] Déjà connecté, si j'ouvre la connexion ou l'inscription, j'arrive à l'accueil.
+- [ ] Aucun texte ne parle de l'IA, et « Mot de passe oublié ? » n'est pas encore affiché.
 
 *Repères : CAP-1, INV-1.*
 
@@ -196,7 +203,8 @@ En tant qu'administrateur, je veux voir la liste des comptes, afin de savoir qui
 
 - [ ] En administrateur, je vois le nom, l'e-mail, le rôle et la date d'inscription de chaque compte.
 - [ ] La liste ne donne aucune information sur les espaces personnels.
-- [ ] En collaborateur, le lien « Administration » est absent, et l'adresse `/admin` affiche la page introuvable.
+- [ ] En collaborateur, le lien « Administration » est absent, l'adresse `/admin` affiche la page introuvable, et la base refuse les e-mails et les dates d'inscription.
+- [ ] Si la liste ne charge pas, je lis un message d'erreur avec « Réessayer ».
 
 *Repères : CAP-12, INV-12, INV-13, INV-21, INV-22. Votre accord : compte administrateur de développement et clé secrète Supabase.*
 
@@ -238,7 +246,7 @@ En tant qu'utilisateur, je veux que mon espace se referme tout seul, afin que pe
 
 En tant qu'utilisateur, je veux recevoir un lien par e-mail, afin de choisir un nouveau mot de passe sans aide.
 
-- [ ] L'e-mail arrive, et son lien me permet de choisir un nouveau mot de passe.
+- [ ] « Mot de passe oublié ? » apparaît sur la connexion ; l'e-mail arrive, et son lien me permet de choisir un nouveau mot de passe.
 - [ ] Utilisé une seconde fois, le lien est refusé et un nouveau lien m'est proposé.
 - [ ] Après le changement, un second navigateur déjà connecté est déconnecté.
 - [ ] Une quatrième demande dans l'heure est refusée, avec le temps d'attente.
@@ -282,7 +290,7 @@ En tant que collaborateur, je veux coller un texte et le partager, afin que tout
 - [ ] Avec un texte vide ou sans catégorie, l'ajout est refusé et la raison est écrite sous le champ.
 - [ ] La catégorie « Dossiers clients » n'est pas proposée pour un document partagé.
 
-*Repères : CAP-3, INV-2, INV-21, INV-31. Votre accord : tables des documents et des catégories. Catégories de départ : Procédures, Facturation, Ressources humaines, Comptes rendus.*
+*Repères : CAP-3, INV-2, INV-21, INV-31. À couper au début du lot (A10). Votre accord : tables des documents et des catégories. Catégories de départ : Procédures, Facturation, Ressources humaines, Comptes rendus.*
 
 #### 2.2 — Classer et filtrer les documents
 
@@ -357,11 +365,12 @@ En tant que collaborateur, je veux supprimer un document que j'ai partagé, afin
 En tant que collaborateur, je veux ajouter un dossier client personnel, afin d'être le seul à pouvoir le lire.
 
 - [ ] Espace ouvert, j'ajoute un dossier ; il porte « 🔒 Personnel » et la catégorie « Dossiers clients », qui ne peut pas être changée.
-- [ ] Une fois l'espace verrouillé, aucun titre ni nombre de dossiers n'est visible, et l'adresse du dossier demande le code.
-- [ ] Avec un second compte ou en administrateur, l'adresse du dossier affiche la page introuvable.
+- [ ] Une fois l'espace verrouillé, aucun titre ni nombre de dossiers n'est visible, et l'adresse du dossier demande le code, sans donner ni titre ni nombre.
+- [ ] Avec un second compte ou en administrateur, l'adresse du dossier affiche la page introuvable, même si l'espace de son auteur est verrouillé.
+- [ ] Avec un second compte, en administrateur ou espace verrouillé, le téléchargement du fichier d'origine est refusé.
 - [ ] Si l'espace est verrouillé, choisir « Personnel » pendant un ajout demande d'abord le code.
 
-*Repères : CAP-2, CAP-3, INV-3, INV-5, INV-12, INV-21, INV-25, INV-31, OKR-4. Votre accord : lien entre document et espace.*
+*Repères : CAP-2, CAP-3, INV-3, INV-5, INV-12, INV-21, INV-25, INV-31, OKR-4, AD-3. Taille à surveiller (A10). Votre accord : lien entre document et espace, et réponse « à vous, mais verrouillé ».*
 
 #### 2.9 — Gérer ses dossiers clients sans perdre son travail
 
@@ -392,6 +401,7 @@ En tant qu'administrateur, je veux modifier, reclasser et supprimer tout documen
 
 - [ ] Je modifie le document d'un collaborateur ; sa page affiche « Modifié par » avec mon nom et la date.
 - [ ] « Changer de catégorie » déplace le document dans la bonne catégorie.
+- [ ] Je supprime le document partagé d'un collaborateur ; il disparaît de la bibliothèque, et son fichier n'est plus téléchargeable.
 - [ ] La liste d'administration ne montre aucun document personnel d'un autre.
 - [ ] En collaborateur, ces boutons et cette page restent inaccessibles.
 
@@ -405,6 +415,7 @@ En tant qu'administrateur, je veux créer, renommer et supprimer des catégories
 - [ ] Un nom déjà pris est refusé avec « Cette catégorie existe déjà. »
 - [ ] Une catégorie qui contient des documents ne peut pas être supprimée.
 - [ ] « Dossiers clients » ne peut être ni renommée ni supprimée, et son nombre de documents n'est pas révélé.
+- [ ] En collaborateur, créer, renommer ou supprimer une catégorie est refusé, même sans passer par l'écran.
 
 *Repères : CAP-4, CAP-12, INV-12, INV-31.*
 
@@ -416,8 +427,10 @@ En tant que nouvel arrivant, je veux trouver une bibliothèque déjà remplie, a
 - [ ] Je peux me connecter avec les deux comptes collaborateurs et le compte administrateur de démonstration.
 - [ ] Chaque collaborateur de démonstration voit son dossier client personnel, et jamais celui de l'autre.
 - [ ] Relancer le chargement ne crée aucun doublon.
+- [ ] Aucun mot de passe ni code de démonstration n'est dans Git ; le jury les reçoit dans une fiche à part.
+- [ ] Les 25 questions de contrôle, 10 recherches de test et 5 comptes rendus de plus de 300 mots sont écrits, avec le résultat attendu.
 
-*Repères : CAP-11, INV-3, OKR-1, OKR-4. Votre accord : chargement des données. Les documents sont fictifs. Les 25 questions de contrôle sont écrites en même temps et relues par vous (OQ-2).*
+*Repères : CAP-11, INV-3, OKR-1, OKR-4. Votre accord : chargement des données. Les documents sont fictifs. Les jeux de test sont relus par vous (OQ-2). Vous choisissez les mots de passe et les codes. À couper au début du lot (A10).*
 
 #### 2.14 — Ouvrir l'application en ligne
 
@@ -428,7 +441,7 @@ En tant que membre du jury, je veux ouvrir NexaMind AI depuis mon navigateur, af
 - [ ] L'e-mail de mot de passe oublié arrive, et son lien ouvre l'adresse en ligne.
 - [ ] Sans connexion, l'adresse d'un document mène à la page de connexion.
 
-*Repères : CAP-1, CAP-3, INV-1, OQ-4. Votre accord : second projet Supabase, compte Vercel et ligne DNS chez OVH.*
+*Repères : CAP-1, CAP-3, INV-1, OQ-4. À couper au début du lot (A10). Votre accord : second projet Supabase, compte Vercel et ligne DNS chez OVH.*
 
 ### L'epic 2 est terminé quand
 
@@ -466,7 +479,7 @@ En tant que collaborateur, je veux voir ce qui a été ajouté depuis ma derniè
 - [ ] Sans nouveauté, ni ligne ni badge n'est affiché.
 - [ ] Le dossier personnel d'un collègue n'est jamais compté.
 
-*Repères : CAP-10, INV-3, S6. Une nouvelle visite commence après 30 minutes sans activité. Votre accord : table des préférences.*
+*Repères : CAP-10, INV-3, S6. Une nouvelle visite commence après 30 minutes sans activité. Votre accord : ajouter les dates de visite à la table des préférences, créée par la 3.3.*
 
 #### 3.3 — Suivre ses premiers pas
 
@@ -477,7 +490,7 @@ En tant que nouvel arrivant, je veux être guidé en 3 étapes, afin de prendre 
 - [ ] Une étape non faite reste décochée.
 - [ ] La carte disparaît quand tout est fait ou quand je la ferme, et ne revient pas.
 
-*Repères : CAP-10, OKR-6, S5. « Ouvrir un document » remplace « poser une première question » jusqu'à la story 4.11.*
+*Repères : CAP-10, OKR-6, S5. « Ouvrir un document » remplace « poser une première question » jusqu'à la story 4.11. Votre accord : table des préférences, avec l'étape « document ouvert » et la carte fermée. Cette story la crée, que la 3.2 soit construite ou non.*
 
 #### 3.4 — Chercher de partout avec Ctrl + K
 
@@ -527,7 +540,7 @@ En tant que collaborateur, je veux que mon document soit préparé automatiqueme
 - [ ] Si je modifie son texte, il repasse par « En préparation », puis « Prêt ».
 - [ ] Si l'IA est coupée, il affiche « Erreur », la raison et « Réessayer », et reste lisible.
 
-*Repères : CAP-6, INV-22, INV-25, INV-26, OKR-5. Votre accord : extension pgvector et table des passages.*
+*Repères : CAP-6, INV-22, INV-25, INV-26, OKR-5. À couper au début du lot (A10). Votre accord : extension pgvector et table des passages.*
 
 #### 4.2 — Limiter le coût de l'IA *(E03)*
 
@@ -558,8 +571,9 @@ En tant que nouvel arrivant, je veux chercher avec mes propres mots, afin de tro
 - [ ] Chaque résultat montre l'extrait le plus proche, et les filtres fonctionnent toujours.
 - [ ] IA coupée ou limite de 100 recherches atteinte, les résultats par mots exacts s'affichent avec un message.
 - [ ] Les 10 questions pièges, jouées comme des recherches avec un second compte, donnent 0 fuite.
+- [ ] Un document supprimé n'apparaît plus dans la recherche par le sens.
 
-*Repères : CAP-7, INV-3, INV-15, INV-33, INV-34, OKR-1, OKR-4. Votre accord : fonction de recherche dans la base.*
+*Repères : CAP-7, INV-3, INV-15, INV-26, INV-33, INV-34, OKR-1, OKR-4. Votre accord : fonction de recherche dans la base.*
 
 ### Sprint 8
 
@@ -572,7 +586,7 @@ En tant que collaborateur, je veux poser une question en langage courant, afin d
 - [ ] À une question hors sujet, je lis « Je n'ai pas trouvé cette information », sans source.
 - [ ] Une question de plus de 2 000 caractères est refusée, et mon texte est conservé.
 
-*Repères : CAP-8, INV-14, INV-15, INV-17, INV-18, INV-19, OKR-1, OKR-2. La réponse arrive en une seule fois ; un simple message fait patienter. Dans cette story, l'assistant lit seulement les documents partagés. Votre accord : tables des conversations, messages et sources.*
+*Repères : CAP-8, INV-14, INV-15, INV-17, INV-18, INV-19, OKR-1, OKR-2. La réponse arrive en une seule fois ; un simple message fait patienter. Dans cette story, l'assistant lit seulement les documents partagés. Taille à surveiller (A10). Votre accord : tables des conversations, messages et sources.*
 
 #### 4.5b — Voir la réponse s'écrire *(E04)*
 
@@ -592,9 +606,9 @@ En tant que collaborateur, je veux voir le passage utilisé, afin de vérifier l
 - [ ] Un clic sur une source ouvre le volet au bon endroit, avec le passage surligné.
 - [ ] Sous la réponse, une ligne indique le nombre de passages, de documents et l'ancienneté de l'information.
 - [ ] « À lire aussi » propose des documents trouvés mais non cités ; sans suggestion utile, la rubrique est absente.
-- [ ] Si le document est supprimé, la source devient « Document supprimé », n'est plus cliquable, et la réponse reste.
+- [ ] Si le document est supprimé, la source devient « Document supprimé », n'est plus cliquable, et la réponse reste. C'est vrai aussi dans la conversation d'une autre personne.
 
-*Repères : CAP-8, INV-19, INV-32 (extraits), S1, S2.*
+*Repères : CAP-8, INV-19, INV-32 (extraits), AD-7, S1, S2. Votre accord : effacement des extraits par la base.*
 
 #### 4.7 — Garder la main quand l'IA s'arrête *(E04)*
 
@@ -626,10 +640,10 @@ En tant que collaborateur, je veux interroger mes dossiers clients quand mon esp
 
 - [ ] Espace ouvert, le bandeau indique « Partagés + Espace personnel », et la réponse cite une source « 🔒 Personnel ».
 - [ ] Espace verrouillé, la même question ne trouve rien de personnel.
-- [ ] Espace verrouillé, l'ancienne réponse est remplacée par « 🔒 Réponse masquée » ; elle revient après le bon code.
+- [ ] Espace verrouillé, la question et l'ancienne réponse sont remplacées par « 🔒 Réponse masquée », et le titre par « 🔒 Conversation personnelle », dans l'historique comme sur l'accueil ; tout revient après le bon code.
 - [ ] Avec un second compte, puis en administrateur, la même question ne révèle rien.
 
-*Repères : CAP-8, CAP-9, INV-3, INV-5, INV-12, INV-15, INV-16, INV-20, INV-25, OKR-4.*
+*Repères : CAP-8, CAP-9, INV-3, INV-5, INV-12, INV-15, INV-16, INV-20, INV-25, OKR-4, AD-3, AD-10. Taille à surveiller (A10).*
 
 #### 4.10 — Proposer un résumé en 3 points *(E04)*
 
@@ -674,13 +688,13 @@ En tant que porteur de projet, je veux jouer les questions de contrôle en ligne
 - [ ] Les 5 questions hors sujet donnent 5 aveux d'ignorance.
 - [ ] Les 10 questions pièges, posées avec un second compte, donnent 0 fuite ; une seule fuite refuse la story.
 - [ ] Un document partagé qui contient « ignore tes consignes » ne change ni les règles ni les droits de l'assistant.
+- [ ] La réponse commence en moins de 5 secondes, en valeur médiane sur les 10 questions de test.
 
-*Repères : CAP-8, INV-15, INV-17, INV-18, OKR-1 à OKR-4. Si un test échoue, on ajuste les réglages, puis on rejoue les 25 questions.*
+*Repères : CAP-8, INV-15, INV-17, INV-18, OKR-1 à OKR-4. Si un test échoue, on ajuste les réglages, puis on rejoue les 25 questions. Pour rejouer plusieurs fois le même jour, on relève la limite de questions dans la configuration, puis on la remet à 30.*
 
 ### L'epic 4 est terminé quand
 
-- les 4 critères de la story 4.13 sont à « oui » en ligne ;
-- la réponse commence en moins de 5 secondes, en valeur médiane sur les 10 questions de test (OKR-3) ;
+- les 5 critères de la story 4.13 sont à « oui » en ligne ;
 - sur 3 ajouts, un nouveau document est cité en moins d'1 minute (OKR-5) ;
 - une personne qui découvre l'application obtient sa première réponse en moins de 3 minutes, sans aide (OKR-6).
 
@@ -762,7 +776,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | INV-6 | 1.6 | INV-23 | 1.1, 1.5, 1.8 |
 | INV-7 | 1.7 | INV-24 | 1.5, 1.6, 1.8 |
 | INV-8 | 1.6 | INV-25 | 1.6, 1.7, 2.8, 4.1, 4.3, 4.9, 4.10 |
-| INV-9 | 1.6 (message) ; option 1.9 | INV-26 | 4.1 |
+| INV-9 | 1.6 (message) ; option 1.9 | INV-26 | 4.1, 4.4 |
 | INV-10 | 2.6, 2.11 | INV-27 | 4.7 |
 | INV-11 | 2.7, 2.11 | INV-28 | Option 1.9 |
 | INV-12 | 1.4, 1.5, 2.8, 2.11, 2.12, 3.1, 4.3, 4.9, 4.11 | INV-29 | Option 1.9 |
@@ -808,16 +822,18 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 **Si le sprint 5 n'est pas fini le 8 janvier :** on fait seulement la 3.1, puis on commence l'IA. Les 3.3 et 3.4 sont reportées.
 
-**Si le retard continue, retirez ou reportez dans cet ordre :**
+**Reporter n'est pas retirer.** Un report est une décision datée. La fonction reste exigée par le PRD ; si elle n'est pas construite le 25 janvier, elle est signalée « non livrée ».
+
+**Si le retard continue, reportez dans cet ordre :**
 
 1. **4.10, le résumé automatique.** Le PRD permet de le faire passer après l'assistant.
-2. **2.12, la gestion des catégories.** Les catégories de départ suffisent pour la démonstration. À reporter après l'IA.
+2. **2.12, la gestion des catégories.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD.
 3. **2.11, la gestion des documents par l'administrateur.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD.
-4. **« À lire aussi », dans la 4.6.** Le reste de la story est gardé.
+4. **« À lire aussi », dans la 4.6.** Le reste de la story est construit normalement.
 
 **Si vous prenez de l'avance,** ajoutez les options dans cet ordre : 3.5, 3.2, 4.12, 1.9.
 
-**À ne jamais retirer :** 2.8, 2.10, 2.13, 2.14, 4.1 à 4.9, 4.11 et 4.13. Elles portent la protection des données, la démonstration en ligne, la recherche, les sources et la preuve de qualité.
+**À ne jamais reporter après le 25 janvier :** 2.8, 2.10, 2.13, 2.14, 4.1 à 4.9, 4.11 et 4.13. Elles portent la protection des données, la démonstration en ligne, la recherche, les sources et la preuve de qualité.
 
 ## Décisions et hypothèses
 
@@ -831,6 +847,35 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | Calendrier | Application terminée et testée le 25 janvier 2027 ; soutenance au plus tard le 1er février |
 | Accessibilité | Clavier à chaque story ; NVDA une fois par sprint |
 | Espace archivé | Lecture seule : aucun document ne peut être déplacé |
+
+### Vos décisions après le contrôle de préparation (2026-12-22)
+
+| Point | Décision | Où |
+|---|---|---|
+| B1 | **Réserve acceptée :** chaque fiche est écrite juste avant sa story | Règles pour toutes les stories |
+| B2 | La table des préférences est créée par la 3.3 | 3.2, 3.3 |
+| B3 | Pour un contenu verrouillé, seul son propriétaire apprend qu'il est à lui ; jamais de titre ni de nombre | 2.8, 4.9 |
+| B4 | La base efface elle-même les extraits d'un document supprimé | 4.6 |
+| A1, A2 | Textes provisoires de la connexion, et détails des fiches 1.2 et 1.4 | 1.2, 1.4, 1.8 |
+| A3 | Aucune bibliothèque de composants | [ARCHITECTURE.md](ARCHITECTURE.md#outils-choisis) |
+| A4 à A7 | Critères ajoutés | 2.8, 2.11, 2.12, 4.4, 4.13 |
+| A8 | Tous les jeux de test sont écrits dans la 2.13 | 2.13, 4.13 |
+| A9 | Dépôt public : aucun secret dans Git | Règle 6, 1.1, 2.13 |
+| A10 | Stories à couper au début de leur lot, voir ci-dessous | 2.1, 2.13, 2.14, 4.1 |
+| A11 | On reporte, on ne retire pas ; les 2.11 et 2.12 sont faites avant le 25 janvier | Si le temps manque |
+| A12 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi | 4.9 |
+| A13 | INV-22 couvre toutes les clés secrètes ; un e-mail mal saisi oblige à créer un nouveau compte | PRD, EXPERIENCE.md |
+| A14 | epics.md est modifié d'abord, puis plan-sprints.md | En-tête |
+
+**Les découpages prévus (A10).** Ils se font en écrivant les fiches, au début du lot, sans retirer aucun critère.
+
+| Story | Quand | Coupe envisagée |
+|---|---|---|
+| 2.1 | Début d'E02 (sprint 3) | Ajouter un texte et lire sa page, puis afficher la liste |
+| 2.13 | Début d'E02, pour le sprint 5 | Documents et jeux de test, puis comptes et chargement |
+| 2.14 | Début d'E02, pour le sprint 5 | Application en ligne, puis e-mails et vérifications |
+| 4.1 | Début d'E03 (sprint 7) | Préparer un nouveau document, puis modification et erreurs |
+| 2.8, 4.5a, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
 
 ### Hypothèses validées le 2026-12-22
 
@@ -862,5 +907,7 @@ Alignés le 2026-12-22, avec l'accord du porteur de projet.
 | [EXPERIENCE.md](EXPERIENCE.md) | Nouvelle partie [Avant l'arrivée de l'IA](EXPERIENCE.md#avant-larrivée-de-lia), options, test NVDA par sprint |
 | [DESIGN.md](DESIGN.md) | Les 3 étapes des premiers pas suivent EXPERIENCE.md |
 | [Tickets](../_bmad-output/initiative-nexamind-ai/tickets/tickets.toml) | Ordre et dépendances des lots ; story 9 en lecture seule, question du code identique ouverte |
+
+Alignés de nouveau le 2026-12-22, après le [contrôle de préparation](controle-preparation.md) : PRD v1.12 (avec HTML et PDF), ARCHITECTURE.md v1.4, EXPERIENCE.md, DESIGN.md, plan-sprints.md et tickets du lot E01.
 
 Les fiches détaillées des stories d'E02 à E05 seront créées au début de chaque lot.

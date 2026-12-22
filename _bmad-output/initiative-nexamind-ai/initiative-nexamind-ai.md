@@ -17,7 +17,7 @@ risk: high
 
 ## Description
 
-Le MVP décrit dans le PRD v1.11, construit en cinq lots, dans l'ordre E01, E02, E05, E03, E04. Les stories et les sprints sont dans docs/epics.md. Le PRD reste la référence pour les objectifs, les règles métier et le hors-périmètre ; ils ne sont pas recopiés ici.
+Le MVP décrit dans le PRD v1.12, construit en cinq lots, dans l'ordre E01, E02, E05, E03, E04. Les stories et les sprints sont dans docs/epics.md. Le PRD reste la référence pour les objectifs, les règles métier et le hors-périmètre ; ils ne sont pas recopiés ici.
 
 ## Outcome
 

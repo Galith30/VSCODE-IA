@@ -124,7 +124,7 @@ a{color:inherit;text-decoration:none}
 
 <header class="band hero in" style="max-width:none">
   <div>
-    <span class="status">PRD · version 1.11 · 22 décembre 2026</span>
+    <span class="status">PRD · version 1.12 · 22 décembre 2026</span>
     <h1>NexaMind AI répond à partir des documents de l'entreprise, sans jamais exposer les dossiers clients</h1>
     <p class="lede">Ce PRD fixe le MVP de NexaMind AI : un copilote interne pour les équipes de NexaWorks, entreprise fictive. On y dépose les documents de l'entreprise, on les retrouve par le sens, et une IA répond en citant ses sources.</p>
     <div class="do">
@@ -263,7 +263,7 @@ a{color:inherit;text-decoration:none}
     <div class="col"><h3>Plus tard (V2), et ce qui le ferait entrer</h3><ul class="r" id="l-later"></ul></div>
     <div class="col never"><h3>Jamais</h3><ul class="r" id="l-never"></ul>
       <h3 style="margin-top:28px">Ambition et calendrier</h3>
-      <p>Le porteur de projet travaille sans équipe. L'application doit être terminée et testée le <b>25 janvier 2027</b>, pour une soutenance au plus tard le <b>1er février</b> <span class="tag d">Décision</span>. Avec 5 lots, le MVP est faisable mais serré <span class="tag d">Décision</span>. <b>L'IA est construite en dernier</b> : à la fin d'E05, l'application fonctionne entièrement sans IA. L'IA commence le 11 janvier, même si le tableau de bord n'est pas complet <span class="tag d">Décision</span>. Si le temps manque : l'archivage de l'espace personnel (INV-9, INV-28, INV-29) reste facultatif, le tableau de bord se réduit à une page d'accueil simple, et le résumé automatique est la première fonction d'IA à reporter. Les lots E01 à E04 forment le cœur évalué par le jury.</p>
+      <p>Le porteur de projet travaille sans équipe. L'application doit être terminée et testée le <b>25 janvier 2027</b>, pour une soutenance au plus tard le <b>1er février</b> <span class="tag d">Décision</span>. Avec 5 lots, le MVP est faisable mais serré <span class="tag d">Décision</span>. <b>L'IA est construite en dernier</b> : à la fin d'E05, l'application fonctionne entièrement sans IA. L'IA commence le 11 janvier, même si le tableau de bord n'est pas complet <span class="tag d">Décision</span>. Si le temps manque : l'archivage de l'espace personnel (INV-9, INV-28, INV-29) reste facultatif, le tableau de bord se réduit à une page d'accueil simple, et le résumé automatique est la première fonction d'IA à reporter, puis les suggestions « À lire aussi ». <b>Reporter n'est pas retirer</b> : c'est une décision datée, et une fonction non construite le 25 janvier est signalée « non livrée » <span class="tag d">Décision</span>. Les lots E01 à E04 forment le cœur évalué par le jury.</p>
     </div>
   </div>
 </div></section>
@@ -456,7 +456,7 @@ lis("r-ia",R([
 lis("r-sec",R([
 ["INV-21","Règles dans la base","La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4, INV-10 à INV-14 et INV-31 par des règles de sécurité sur les lignes (RLS).","[D]"],
 ["INV-25","Ouverture vérifiée par le serveur","Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. Seule exception : le chargement des données de démonstration, fictives, lancé à la main. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.","[D]"],
-["INV-22","Clés secrètes côté serveur","Le serveur doit garder les clés du service d'IA hors du navigateur.","[D]"],
+["INV-22","Clés secrètes côté serveur","Le serveur doit garder toutes les clés secrètes, dont celles du service d'IA, hors du navigateur.","[D]"],
 ["INV-30","Mot de passe oublié par e-mail","L'application doit permettre le choix d'un nouveau mot de passe seulement après l'ouverture du lien envoyé par e-mail par Supabase Auth. Ce lien ne sert qu'une fois et expire après un délai court. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24).","[D]"],
 ["INV-23","Mots de passe et codes protégés","L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible.","[D]"]]));
 
@@ -527,7 +527,7 @@ put("epics",E.map((e,i)=>`<div class="st${i?"":" first"}"><span class="k">${e[0]
 
 rows("t-oq",[
 ["<span class=\"id\">OQ-1</span> <b>Service d'IA</b> : quel fournisseur pour la réponse et la vectorisation ?","<b>Tranchée le 22 décembre 2026 :</b> Gemini 3.5 Flash-Lite pour rédiger, Gemini Embedding 2 pour la vectorisation ; environ 5 $ de crédit au départ, car Google impose le mode payant pour des utilisateurs en Europe [D]","Tranchée",""],
-["<span class=\"id\">OQ-2</span> <b>Jeux de questions</b> : contenu des 10 questions de test, 10 pièges et 5 hors sujet","Rédigés en même temps que les documents de démonstration","Porteur de projet","Avant E04"],
+["<span class=\"id\">OQ-2</span> <b>Jeux de questions</b> : contenu des 10 questions de test, 10 pièges et 5 hors sujet, plus 10 recherches de test et 5 comptes rendus de plus de 300 mots","Rédigés en même temps que les documents de démonstration","Porteur de projet","Pendant E02"],
 ["<span class=\"id\">OQ-3</span> <b>Limites des fichiers</b> : taille maximale, PDF scannés","20 Mo maximum [D] ; texte extrait dans le navigateur avec pdf.js, seul le texte propre est envoyé au serveur, le fichier d'origine reste gardé dans Supabase Storage [D] ; PDF scannés repérés dans le navigateur et refusés avec un message clair [D]","Lot E02","Pendant E02"],
 ["<span class=\"id\">OQ-5</span> <b>Service d'e-mails</b> : quel service pour le lien de réinitialisation, à quel coût ?","<b>Tranchée le 22 décembre 2026 :</b> Resend, offre gratuite, avec le nom de domaine du porteur de projet. L'envoi intégré à Supabase n'écrit qu'aux membres de l'équipe du projet [D]","Tranchée",""],
 ["<span class=\"id\">OQ-4</span> <b>Hébergement</b> : où mettre l'application en ligne pour le jury ?","<b>Tranchée le 22 décembre 2026 :</b> Vercel, offre gratuite Hobby, réservée à un usage non commercial [D]","Tranchée",""]]);

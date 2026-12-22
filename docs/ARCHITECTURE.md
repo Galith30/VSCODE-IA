@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.3.0
+version: 1.4.0
 status: final
 created: 2026-12-22
 updated: 2026-12-22
@@ -12,6 +12,7 @@ sources:
   - "Atelier architecture avec le porteur de projet, 2026-12-22"
   - "Découpage du lot E01 validé par le porteur de projet, 2026-12-22 : compte administrateur, documents personnels, mise en ligne en E02"
   - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : epics.md (ordre E01, E02, E05, E03, E04)"
+  - "Contrôle de préparation, corrections validées par le porteur de projet, 2026-12-22 : controle-preparation.md"
   - "Code existant : package.json, next.config.ts, src/proxy.ts, src/lib/supabase/"
   - "Documentation Next.js 16.5.3 installée : node_modules/next/dist/docs/"
   - "Pages officielles de Supabase, Vercel, Gemini et Resend, consultées le 2026-12-22 (voir « Sources vérifiées »)"
@@ -21,9 +22,9 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3).
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4).
 
-**D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.11](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
+**D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.12](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
 ## Sommaire
 
@@ -97,6 +98,8 @@ NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle 
 | **CLI Supabase** | 3.7.0, à installer | Gérer les migrations | La base peut être reconstruite à l'identique. |
 | **Resend** | Service en ligne | Envoyer les e-mails | 100 e-mails gratuits par jour, et il se branche sur Supabase. |
 | **Vercel** [Décision] | Offre Hobby | Mettre l'application en ligne | Il est fait par les créateurs de Next.js : presque rien à régler. |
+
+**Bibliothèque de composants : aucune** [Décision]. Les composants de [DESIGN.md](DESIGN.md#components) sont faits avec Tailwind CSS.
 
 ## Grandes briques
 
@@ -223,13 +226,13 @@ erDiagram
 |---|---|---|
 | **Utilisateur** (`auth.users`) | E-mail et mot de passe, gérés par Supabase Auth | Le serveur seul |
 | **Profil** (`profils`) | Nom affiché, rôle. L'e-mail n'y est pas, pour ne pas le montrer à tous. | Tout utilisateur connecté |
-| **Préférence** (`preferences`) | Visite en cours, visite précédente, carte « Premiers pas » fermée ou non | Son propriétaire |
+| **Préférence** (`preferences`) | Étape « document ouvert » faite ou non, carte « Premiers pas » fermée ou non ; en option, visite en cours et visite précédente. Créée par la story 3.3 [Décision]. | Son propriétaire |
 | **Espace personnel** (`espaces_personnels`) | Empreinte du code, essais ratés, fin du blocage, état actif ou archivé | Le serveur seul |
 | **Ouverture** (`ouvertures_espace`) | Quelle session a ouvert quel espace, et la dernière activité | Le serveur seul |
 | **Catégorie** (`categories`) | Nom, et marque « réservée » pour « Dossiers clients » | Tout utilisateur connecté |
 | **Document** (`documents`) | Titre, texte, résumé, catégorie, mots-clés, visibilité, format, lien vers le fichier ; auteur, date d'ajout, « modifié par » et date ; statut, raison d'une erreur, numéro de version | Partagé : tous. Personnel : son auteur, espace ouvert |
 | **Passage** (`passages`) | Morceau de texte, vecteur de 768 nombres | Comme son document |
-| **Conversation** (`conversations`) | Titre, dates | Son auteur |
+| **Conversation** (`conversations`) | Titre, dates, marque « utilise du personnel » | Son auteur ; titre masqué si la marque est présente et l'espace verrouillé (AD-10) |
 | **Message** (`messages`) | Question ou réponse, état, marque « utilise du personnel » | Son auteur ; espace ouvert si la marque est présente |
 | **Source citée** (`sources_citees`) | Document cité, sa visibilité et l'extrait utilisé. Si le document est supprimé, l'extrait est effacé (AD-7). | Comme son message |
 | **Usage IA** (`usages_ia`) | Durées, tokens et résultat de chaque appel, sans aucun texte | Le serveur seul |
@@ -290,6 +293,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Évite :** qu'un utilisateur contourne le code en interrogeant Supabase depuis son navigateur.
 - **Règle :** la RLS d'un contenu personnel exige trois choses : être l'auteur, avoir ouvert **cet** espace dans **cette** session, et une activité de moins de 15 minutes selon l'horloge de la base.
 - **Conséquences :** chaque appareil demande le code [Décision]. Se déconnecter supprime l'ouverture. Seul le signal d'activité prolonge le délai ; il ne peut pas rouvrir un espace expiré.
+- **Contenu à vous, mais verrouillé [Décision] :** une fonction de la base répond, pour **une** adresse à la fois : « à vous, mais verrouillé » ou « introuvable ». Elle vérifie elle-même qui demande, sans la clé secrète. Seul le propriétaire reçoit la première réponse ; toute autre personne, administrateur compris, reçoit « introuvable », comme pour une adresse qui n'existe pas. Elle ne donne **jamais** de titre, de nombre ni d'autre détail. L'écran demande alors le code.
 - **Pourquoi :** l'écran peut être trompé, pas la base.
 
 ### AD-4 — Le code à 6 chiffres est vérifié par le serveur seul
@@ -315,6 +319,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Évite :** des passages périmés qui restent utilisés par l'assistant.
 - **Règle :** enregistrer un nouveau contenu retire aussitôt les anciens passages, augmente la version et met le statut « En préparation ». Le serveur prépare ensuite le document après avoir répondu (fonction `after` de Next.js). Il écrit les passages seulement si la version n'a pas changé.
 - **Suppression :** supprimer un document retire en une seule opération ses passages et les extraits cités dans les conversations, puis son fichier. L'ordre compte : même si l'effacement du fichier échoue, plus personne ne peut le lire, et il sera nettoyé ensuite. « Remplacer le fichier » supprime aussi l'ancien. La source affiche alors « Document supprimé » ; la réponse déjà écrite reste.
+- **Extraits chez les autres [Décision] :** l'auteur du document n'a aucun droit sur les conversations des autres. C'est donc la base qui efface les extraits, automatiquement, dans la même opération que la suppression. La clé secrète n'est pas utilisée, et l'auteur n'apprend pas qui avait cité son document.
 - **Documents ajoutés avant l'IA :** ils sont « Prêt » sans passages. Quand E03 arrive, la migration les met en « Erreur » avec la raison « Ce document n'a pas encore été préparé. », et « Réessayer » les prépare. Aucun nouveau statut n'est créé [Décision]. Les données de démonstration sont rechargées par le script.
 - **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » s'affiche donc « Erreur », avec « Réessayer ».
 - **Pourquoi :** un service spécialisé dans les tâches longues serait excessif pour des documents préparés en quelques secondes.
@@ -337,6 +342,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** E04 (INV-5, INV-14, D1), y compris les conversations du tableau de bord.
 - **Évite :** une fuite par l'historique plutôt que par le document.
 - **Règle :** une réponse est marquée « personnel » si un passage personnel **ou une réponse déjà marquée** a été transmis à l'IA. La RLS masque le texte et les sources de ces réponses quand l'espace est verrouillé. Elles ne sont alors plus transmises à l'IA. L'écran reçoit seulement leur existence, pour afficher « Réponse masquée ».
+- **Question et titre [Décision] :** la question liée à une réponse marquée est masquée avec elle, et n'est plus transmise à l'IA. La conversation est marquée aussi : espace verrouillé, la base donne « Conversation personnelle » à la place de son titre.
 - **Pourquoi :** le résumé d'un secret reste un secret.
 
 ### AD-11 — Réponse au fil de l'eau, avec un vrai bouton « Arrêter »
@@ -367,6 +373,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Quand une limite est atteinte :** recherche → mots exacts (AD-8) ; question ou résumé → message ; préparation → le document reste enregistré et lisible, avec le statut « Erreur », la raison et « Réessayer » le lendemain.
 - **Remise à zéro :** à minuit, heure de Paris.
 - **Exception :** le script de démonstration n'est compté dans aucune de ces limites. Il se lance à la main, jamais depuis l'application.
+- **Essais de qualité [Décision] :** pour rejouer les questions de contrôle plusieurs fois le même jour, on relève la limite de questions dans la configuration, puis on la remet à 30. Le plafond de 1 $ reste actif.
 - **Dernière barrière :** chez Google, on achète 5 $ de crédit **sans recharge automatique**. Une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé.
 - **Limite connue :** en préparant beaucoup de documents énormes, une seule personne peut atteindre le plafond et priver les autres d'IA jusqu'à minuit. La bibliothèque et la recherche par mots exacts continuent de marcher.
 - **Pourquoi :** le pire cas est connu à l'avance ; voir [Pire coût par jour](#pire-coût-par-jour).
@@ -408,8 +415,9 @@ Le serveur renvoie toujours un **code stable** et jamais de détail technique. L
 | Code | Situation | Ce que voit l'utilisateur |
 |---|---|---|
 | `SESSION_EXPIREE` | Plus connecté | Retour à la connexion, puis à la page |
+| `IDENTIFIANTS_INCORRECTS` | Mauvais e-mail ou mauvais mot de passe, sans dire lequel | « Adresse e-mail ou mot de passe incorrect. » |
 | `INTROUVABLE` | Absent **ou** interdit, sans distinction | « Ce contenu n'existe pas ou ne vous est pas accessible. » |
-| `ESPACE_VERROUILLE` | Contenu personnel, espace fermé | Fenêtre du code |
+| `ESPACE_VERROUILLE` | Contenu personnel de la personne qui demande, espace fermé (AD-3) | Fenêtre du code, sans titre ni nombre |
 | `CODE_FAUX`, `ESPACE_BLOQUE` | Mauvais code, ou 5 erreurs | Essais restants, ou heure de déblocage |
 | `CHAMPS_INVALIDES` | Formulaire incorrect | Message sous chaque champ |
 | `TROP_DE_DEMANDES` | Lien demandé plus de 3 fois par heure | Délai d'attente |
@@ -443,7 +451,7 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 | Changements de la base | Uniquement par migration, jamais à la main dans Supabase |
 | Statuts en direct | L'écran redemande le statut toutes les 3 secondes, seulement pendant une préparation |
 | Réglages | Noms des modèles, prix, seuil, limites et plafond dans un seul fichier de configuration |
-| Clés | Dans `.env.local` et dans Vercel, jamais dans Git. Seules les variables `NEXT_PUBLIC_` atteignent le navigateur |
+| Clés | Dans `.env.local` et dans Vercel, jamais dans Git : le dépôt GitHub est public. Même règle pour les mots de passe et les codes des comptes d'essai et de démonstration [Décision]. Seules les variables `NEXT_PUBLIC_` atteignent le navigateur |
 
 ## Hébergement et coûts
 

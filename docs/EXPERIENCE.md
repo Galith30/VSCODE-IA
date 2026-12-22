@@ -12,6 +12,7 @@ sources:
   - "Architecture validée, 2026-12-22 (ARCHITECTURE.md) : limite de questions, taille des textes, code par appareil"
   - "Vérification de l'architecture, 2026-12-22 (PRD v1.10) : recherche par mots exacts, limites et plafond d'IA, documents supprimés, brouillons"
   - "Découpage en epics et sprints validé, 2026-12-22 (epics.md, PRD v1.11) : application complète sans IA, puis IA en dernier"
+  - "Contrôle de préparation, corrections validées, 2026-12-22 (controle-preparation.md, PRD v1.12)"
 ---
 
 # NexaMind AI — Expérience utilisateur (EXPERIENCE.md)
@@ -91,7 +92,8 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 
 | Endroit | Ce qu'on voit en attendant l'IA |
 |---|---|
-| Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. |
+| Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. Accroche : « La mémoire de NexaWorks, au même endroit. » À la place de la promesse « Des réponses sourcées » : « Des documents classés et partagés ». Les textes d'origine reviennent avec l'assistant. |
+| Connexion, avant la story 1.8 | Le lien « Mot de passe oublié ? » est absent. |
 | Menu | Pas de lien « Assistant IA ». |
 | Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
 | Premiers pas ([S5](#touches-signature)) | La deuxième étape est « Ouvrir un document ». Elle devient « Poser une première question » avec l'assistant. |
@@ -123,7 +125,7 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 
 Règles :
 - Un visiteur non connecté qui demande n'importe quelle adresse arrive sur **Connexion**, puis, une fois connecté, **revient à l'adresse demandée** [PRD INV-1].
-- Un utilisateur connecté qui ouvre `/connexion` est envoyé au Tableau de bord.
+- Un utilisateur connecté qui ouvre `/connexion` ou `/inscription` est envoyé au Tableau de bord.
 - Fenêtres : **une seule à la fois**, jamais une fenêtre ouverte par-dessus une autre.
 
 ```mermaid
@@ -194,7 +196,7 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 | **Source citée (pilule)** | Assistant | Pilule bleue avec globe (partagée) ou ambre avec cadenas, « Personnel · {titre} » [PRD INV-20]. Clic : ouvre le **volet de lecture** sur le passage cité, surligné ([S1](#touches-signature)), sans quitter la conversation [Décision, fusion]. Si l'espace s'est verrouillé entre-temps, le clic ouvre la fenêtre du code. Si le document a été **supprimé**, la pilule devient « Document supprimé », garde son icône (globe ou cadenas) et n'est plus cliquable ; la réponse reste affichée [Décision du 2026-12-22, PRD INV-32]. |
 | **Volet de lecture** | Assistant, Bibliothèque, Tableau de bord | Glisse depuis la droite (plein écran sur téléphone). Badges, titre, auteur et date, **résumé en 3 points**, contenu complet, puis « Ouvrir la page du document » (écran 7) et « Demander à l'assistant ». Se ferme par ✕, Échap ou clic sur le voile ; le focus revient à la pilule ou au titre d'origine. |
 | **Palette Ctrl + K** | Partout | Voir [S4](#touches-signature). |
-| **Liste des conversations** | Assistant (colonne de droite) | Groupée par « Aujourd'hui », « Hier », « Cette semaine », « Plus ancien ». Titre = début de la première question (50 caractères). Une conversation qui a utilisé des documents personnels porte un petit cadenas. Conversation active surlignée. Bouton « + Nouvelle conversation » en tête. |
+| **Liste des conversations** | Assistant (colonne de droite) | Groupée par « Aujourd'hui », « Hier », « Cette semaine », « Plus ancien ». Titre = début de la première question (50 caractères). Une conversation qui a utilisé des documents personnels porte un petit cadenas ; espace verrouillé, son titre devient « 🔒 Conversation personnelle », ici comme au Tableau de bord [Décision du 2026-12-22]. Conversation active surlignée. Bouton « + Nouvelle conversation » en tête. |
 | **Ligne de document** | Bibliothèque, Administration | Clic sur le titre : ouvre le **volet de lecture**. Boutons « Modifier » et « Supprimer » **présents seulement** pour l'auteur et l'administrateur [PRD INV-10, INV-11]. Badge « Nouveau » sur les documents ajoutés depuis la dernière visite ([S6](#touches-signature)). |
 | **Recherche** | Bibliothèque | **Portée [Décision] :** l'onglet « Documents partagés » cherche seulement dans les documents partagés ; l'onglet « Mon espace » cherche seulement dans les documents personnels (espace ouvert). Seul l'assistant mélange les deux, quand l'espace est ouvert [PRD INV-16]. Champ « Rechercher par le sens… ». La recherche part après Entrée ou clic sur la loupe (pas à chaque lettre). Les résultats sont classés « par pertinence », avec l'extrait le plus proche de la question. ✕ efface et revient à la liste [PRD CAP-7]. **Secours :** si l'IA est en panne ou si une limite du jour est atteinte, la recherche se fait par mots exacts, avec un message [PRD INV-33]. |
 | **Filtres** | Bibliothèque | Liste déroulante « Catégorie » et case « Mes documents seulement ». Dans l'espace personnel, ces deux filtres sont absents : tous les documents y sont à l'utilisateur et dans « Dossiers clients ». Les filtres s'appliquent aussi aux résultats de recherche. Le nombre de résultats est annoncé aux lecteurs d'écran. |
@@ -314,7 +316,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Historique vide | « Vos conversations apparaîtront ici. » |
 | Chargement de l'historique | 5 squelettes de lignes dans la colonne ; le fil reste utilisable. |
 | Réponse interrompue | Après « Arrêter » : le début de la réponse reste affiché, suivi de la mention « Réponse interrompue » et d'un bouton « Réessayer ». Pas de rangée Sources si la réponse n'est pas terminée. |
-| Réponses personnelles, espace verrouillé | Dans une ancienne conversation, une réponse qui a utilisé des documents personnels est masquée, dans un encadré ambre : « 🔒 Réponse masquée. Cette réponse utilise des documents de votre espace personnel. Ouvrez votre espace pour l'afficher. » + « Ouvrir mon espace » [Décision — prolonge PRD INV-5]. |
+| Réponses personnelles, espace verrouillé | Dans une ancienne conversation, une réponse qui a utilisé des documents personnels est masquée avec sa question, dans un encadré ambre : « 🔒 Réponse masquée. Cette réponse utilise des documents de votre espace personnel. Ouvrez votre espace pour l'afficher. » + « Ouvrir mon espace » [Décision — prolonge PRD INV-5]. |
 | Complet | Fil de questions et réponses sourcées ; on peut poursuivre la conversation [PRD CAP-9]. |
 
 ### Écran 5 — Bibliothèque : documents partagés
@@ -371,7 +373,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | En préparation | Bandeau gris-bleu : « Préparation en cours… Ce document sera interrogeable par l'assistant dans moins d'une minute. » Le contenu est déjà lisible [PRD OKR-5]. |
 | Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). Si une limite d'IA est atteinte : « La limite de préparations est atteinte pour aujourd'hui. Votre document est enregistré et lisible, mais l'assistant ne peut pas encore l'utiliser. Réessayez demain. » Si le document a été ajouté avant l'IA : « Ce document n'a pas encore été préparé. » + « Réessayer ». |
 | Introuvable / interdit | Page « Ce contenu n'existe pas ou ne vous est pas accessible. » |
-| Personnel, espace verrouillé | Redirection vers la saisie du code, puis retour au document. |
+| Personnel, espace verrouillé | Pour son propriétaire seulement : saisie du code, puis retour au document. Ni titre ni nombre n'est affiché avant [Décision du 2026-12-22]. Pour toute autre personne : page introuvable. |
 | Complet | Comme décrit ci-dessus. |
 
 ### Écran 8 — Ajouter ou modifier un document
@@ -583,7 +585,7 @@ Toutes les maquettes sont des pages web à ouvrir dans un navigateur, depuis [ma
 
 ## Décisions de l'atelier UX
 
-Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D38 de sa vérification, validées le 2026-12-22. D39 à D43 viennent du découpage en epics, validé le même jour.
+Toutes validées par le porteur de projet le 2026-12-21, après la vérification BMAD. D17 à D19 viennent de la révision du planning (PRD v1.7) ; D20 à D25 de la fusion des versions A et B ; D26 et D27 de la revue du porteur de projet. D28 à D31 viennent de l'architecture, et D32 à D38 de sa vérification, validées le 2026-12-22. D39 à D43 viennent du découpage en epics, et D44 à D47 du contrôle de préparation, validés le même jour.
 
 | # | Décision | Où elle s'applique |
 |---|---|---|
@@ -630,6 +632,10 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D41 | Une nouvelle visite commence après 30 minutes sans activité | [Touches signature](#touches-signature) |
 | D42 | Un espace archivé s'ouvre en lecture seule ; aucun document ne peut être déplacé | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D43 | Un document ajouté avant l'IA se prépare avec « Réessayer », sans nouveau statut | [Document](#écran-7--document) |
+| D44 | Textes provisoires de la connexion avant l'IA ; lien « Mot de passe oublié ? » absent jusqu'à la story 1.8 | [Avant l'arrivée de l'IA](#avant-larrivée-de-lia) |
+| D45 | Un utilisateur connecté qui ouvre l'inscription va au Tableau de bord | [Architecture de l'information](#architecture-de-linformation) |
+| D46 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi (complète D1) | [Assistant](#écran-4--assistant), [Composants](#composants--comportements) |
+| D47 | L'adresse d'un document personnel verrouillé demande le code à son propriétaire, sans titre ni nombre | [Document](#écran-7--document) |
 
 ## Vérification BMAD
 
@@ -658,7 +664,7 @@ Aucune hypothèse ne reste ouverte. H1 et H2 sont gardées ici pour mémoire.
 
 | # | Hypothèse | Pourquoi | Statut |
 |---|---|---|---|
-| H1 | L'adresse e-mail **n'est pas vérifiée à l'inscription**, pour garder une inscription rapide (OKR-6). Conséquence : une erreur de frappe empêchera plus tard la réinitialisation du mot de passe, et il faudra passer par l'administrateur. | Premier succès en moins de 3 minutes | Confirmée le 2026-12-22 |
+| H1 | L'adresse e-mail **n'est pas vérifiée à l'inscription**, pour garder une inscription rapide (OKR-6). Conséquence : une erreur de frappe empêchera plus tard la réinitialisation du mot de passe, et il faudra créer un nouveau compte. | Premier succès en moins de 3 minutes | Confirmée le 2026-12-22 |
 | H2 | Valeurs de sécurité du mot de passe oublié : lien de 30 min à usage unique, 3 demandes de lien par heure, déconnexion de toutes les sessions. | Usages courants | Confirmée le 2026-12-22 ([AD-12](ARCHITECTURE.md#ad-12--mot-de-passe-oublié--un-lien-supabase-envoyé-par-resend)) |
 
 ## Questions ouvertes

@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — PRD du MVP"
 template: prd
-version: 1.11.0
+version: 1.12.0
 status: final
 created: 2026-12-20
 updated: 2026-12-22
@@ -15,6 +15,7 @@ sources:
   - "Architecture validée par le porteur de projet, 2026-12-22 : docs/ARCHITECTURE.md (OQ-1, OQ-4 et OQ-5 tranchées)"
   - "Vérification de l'architecture, 2026-12-22 : INV-31 à INV-34 ajoutées (catégorie des documents personnels, suppression complète, recherche de secours, limites d'IA)"
   - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : docs/epics.md (IA en dernier, calendrier jusqu'au 25 janvier 2027)"
+  - "Contrôle de préparation, corrections validées par le porteur de projet, 2026-12-22 : docs/controle-preparation.md (INV-22, OQ-2, règle de report)"
 ---
 
 # NexaMind AI — PRD du MVP
@@ -191,7 +192,10 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 Si le temps manque :
 - l'archivage de l'espace personnel (INV-9, INV-28, INV-29) reste facultatif ;
 - le tableau de bord (E05) peut se réduire à une page d'accueil simple ;
-- le résumé automatique est la première fonction d'IA à reporter.
+- le résumé automatique (CAP-5) est la première fonction d'IA à reporter ;
+- les suggestions « À lire aussi » (CAP-8) peuvent être reportées ensuite [Décision, 2026-12-22].
+
+**Reporter n'est pas retirer** [Décision, 2026-12-22]. Un report est une décision datée. La fonction reste exigée par ce PRD ; si elle n'est pas construite le 25 janvier, elle est signalée « non livrée ».
 
 Les lots E01 à E04 forment le cœur évalué par le jury.
 
@@ -235,7 +239,7 @@ Ces règles s'appliquent à tous les lots. Chacune est vraie ou fausse, sans ent
 **Sécurité technique**
 - **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4, INV-10 à INV-14 et INV-31 par des règles de sécurité sur les lignes (RLS). [Décision]
 - **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. [Décision] Seule exception : le chargement des données de démonstration, fictives, lancé à la main [Décision, 2026-12-22]. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
-- **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur. [Décision]
+- **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder toutes les clés secrètes, dont celles du service d'IA, hors du navigateur. [Décision]
 - **INV-30 — Mot de passe oublié par e-mail :** L'application doit permettre le choix d'un nouveau mot de passe seulement après l'ouverture du lien envoyé par e-mail par Supabase Auth. Ce lien ne sert qu'une fois et expire après un délai court. Cette réinitialisation ne rouvre jamais l'espace personnel : son code reste non récupérable (INV-24). [Décision, 2026-12-22]
 - **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible. [Décision]
 
@@ -431,7 +435,7 @@ L'ordre est **E01, E02, E05, E03, E04** [Décision, 2026-12-22]. Les codes ne ch
 | ID | Question | Proposition par défaut | Qui tranche | Pour quand |
 |---|---|---|---|---|
 | **OQ-1 — Service d'IA** | Quel fournisseur pour la réponse et pour la vectorisation ? | **Tranchée le 2026-12-22 :** Gemini 3.5 Flash-Lite pour rédiger, Gemini Embedding 2 pour la vectorisation ; environ 5 $ de crédit au départ, car Google impose le mode payant pour des utilisateurs en Europe ([ARCHITECTURE.md](../../../docs/ARCHITECTURE.md)) | Tranchée | — |
-| **OQ-2 — Jeux de questions** | Contenu des 10 questions de test, 10 questions pièges et 5 questions hors sujet | Rédigés en même temps que les documents de démonstration | Porteur de projet | Avant E04 |
+| **OQ-2 — Jeux de questions** | Contenu des 10 questions de test, 10 questions pièges et 5 questions hors sujet, plus 10 recherches de test et 5 comptes rendus de plus de 300 mots | Rédigés en même temps que les documents de démonstration [Décision, 2026-12-22] | Porteur de projet | Pendant E02 |
 | **OQ-3 — Limites des fichiers** | Taille maximale, PDF scannés (images sans texte) | 20 Mo maximum [Décision] ; texte extrait dans le navigateur avec pdf.js, puis seul le texte propre est envoyé au serveur, le fichier d'origine restant gardé dans Supabase Storage [Décision, 2026-12-21] ; PDF scannés repérés dans le navigateur et refusés avec un message clair [Décision] | Lot E02 | Pendant E02 |
 | **OQ-5 — Service d'e-mails** | Quel service envoie le lien créé par Supabase Auth, sans SMS et pour 0 € ? | **Tranchée le 2026-12-22 :** Resend, offre gratuite, avec le nom de domaine du porteur de projet. L'envoi intégré à Supabase ne suffit pas : il n'écrit qu'aux membres de l'équipe du projet Supabase ([ARCHITECTURE.md](../../../docs/ARCHITECTURE.md)) | Tranchée | — |
 | **OQ-4 — Hébergement** | Où mettre l'application en ligne pour le jury ? | **Tranchée le 2026-12-22 :** Vercel, offre gratuite Hobby, réservée à un usage non commercial ([ARCHITECTURE.md](../../../docs/ARCHITECTURE.md)) | Tranchée | — |

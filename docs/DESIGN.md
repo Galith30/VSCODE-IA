@@ -306,7 +306,7 @@ components:
 
 **Logo** [Décision] : pas de logo dessiné dans le MVP. Le nom « NexaMind AI » en demi-gras, précédé du **symbole constellation** : 4 points blancs reliés, dans un carré arrondi indigo. Les points représentent les documents que l'IA relie entre eux.
 
-**Base technique** [Décision] : les jetons se traduisent en variables CSS dans la configuration de Tailwind CSS (déjà installé dans le projet). Les noms Tailwind correspondants (`indigo-600`, `slate-50`…) sont donnés dans la version B (historique Git). Le choix d'une bibliothèque de composants prêts à l'emploi (par exemple shadcn/ui) revient au document d'architecture.
+**Base technique** [Décision] : les jetons se traduisent en variables CSS dans la configuration de Tailwind CSS (déjà installé dans le projet). Les noms Tailwind correspondants (`indigo-600`, `slate-50`…) sont donnés dans la version B (historique Git). Aucune bibliothèque de composants prêts à l'emploi : ils sont faits avec Tailwind CSS [Décision du 2026-12-22, [ARCHITECTURE.md](ARCHITECTURE.md#outils-choisis)].
 
 ## Colors
 

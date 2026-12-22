@@ -46,7 +46,7 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - **INV-12 — Documents personnels hors de portée de l'administrateur :** L'application doit refuser à l'administrateur la lecture des documents personnels des autres utilisateurs.
 - **INV-13 — Rôle administrateur non accessible à l'inscription :** L'application doit créer chaque nouveau compte avec le rôle collaborateur.
 - **INV-21 — Règles dans la base :** La base Supabase doit appliquer les règles de lecture et d'écriture INV-2, INV-3, INV-4, INV-10 à INV-14 et INV-31 par des règles de sécurité sur les lignes (RLS).
-- **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder les clés du service d'IA hors du navigateur.
+- **INV-22 — Clés secrètes côté serveur :** Le serveur doit garder toutes les clés secrètes, dont celles du service d'IA, hors du navigateur.
 - **INV-23 — Mots de passe et codes protégés :** L'application doit stocker chaque mot de passe et chaque code sous forme chiffrée et non lisible.
 - **INV-24 — Code unique :** L'application doit refuser toute modification du code d'un espace personnel.
 - **INV-25 — Ouverture vérifiée par le serveur :** Le serveur doit vérifier que l'espace personnel est ouvert avant de transmettre un document personnel à l'écran ou à l'IA. Seule exception : le chargement des données de démonstration, fictives, lancé à la main. Le minutage des règles INV-7 et INV-8 relève aussi du serveur.
@@ -66,7 +66,7 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - **E01-REQ-08 — Pages protégées:** SI un visiteur demande une page protégée, ALORS l'application doit afficher la page de connexion.
 - **E01-REQ-09 — Retour à la page demandée:** QUAND un visiteur se connecte après une redirection, l'application doit ouvrir la page interne qu'il avait demandée.
 - **E01-REQ-10 — Retour externe refusé:** SI l'adresse de retour n'est pas interne, ALORS l'application doit ouvrir la page d'accueil.
-- **E01-REQ-11 — Déjà connecté:** SI un utilisateur connecté ouvre la page de connexion, ALORS l'application doit ouvrir la page d'accueil.
+- **E01-REQ-11 — Déjà connecté:** SI un utilisateur connecté ouvre la page de connexion ou d'inscription, ALORS l'application doit ouvrir la page d'accueil.
 - **E01-REQ-12 — Session expirée:** SI la session a expiré, ALORS l'application doit afficher « Votre session a expiré. Reconnectez-vous. » sur la page de connexion.
 - **E01-REQ-13 — Barre latérale:** L'application doit afficher à gauche, dès 1024 px de large, le logo, le menu, le nom et le rôle.
 - **E01-REQ-14 — Menu sur petit écran:** QUAND l'écran fait moins de 1024 px, l'application doit ranger la barre latérale derrière le bouton ☰.
@@ -74,7 +74,7 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - **E01-REQ-16 — Déconnexion:** QUAND l'utilisateur clique « Se déconnecter », l'application doit fermer sa session et afficher « Vous êtes déconnecté. »
 - **E01-REQ-17 — Page introuvable:** SI une adresse est absente ou interdite, ALORS l'application doit afficher le même message d'accès, sans distinguer les deux cas.
 - **E01-REQ-18 — Liste des utilisateurs:** QUAND l'administrateur ouvre l'administration, l'application doit lister le nom, l'e-mail, le rôle et la date d'inscription de chaque utilisateur.
-- **E01-REQ-19 — Administration refusée:** SI un collaborateur demande l'administration ou ses données, ALORS le serveur doit refuser comme pour une page introuvable.
+- **E01-REQ-19 — Administration refusée:** SI un collaborateur demande l'administration, l'e-mail ou la date d'inscription d'un autre compte, ALORS le serveur doit refuser comme pour une page introuvable.
 - **E01-REQ-20 — Espaces invisibles pour l'administrateur:** La liste des utilisateurs doit exclure toute information sur les espaces personnels.
 - **E01-REQ-21 — Compte administrateur:** Une opération lancée à la main, hors de l'application, doit donner le rôle administrateur à un seul compte.
 - **E01-REQ-22 — Création de l'espace:** QUAND l'utilisateur confirme un code à 6 chiffres et coche « J'ai compris », l'application doit créer et ouvrir son espace personnel.
@@ -157,5 +157,8 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - Assumption: le compteur d'essais revient à zéro après un bon code ou à la fin du blocage.
 - Decision: 2026-12-22 — validé par le porteur de projet : un espace archivé s'ouvre en lecture seule ; aucun document ne peut en être déplacé.
 - Decision: 2026-12-22 — validé par le porteur de projet : le test avec NVDA se fait une fois à la fin de chaque sprint ; le clavier et les tests de sécurité restent à chaque tâche.
+- Decision: 2026-12-22 — réserve acceptée par le porteur de projet : la fiche détaillée de chaque tâche est écrite juste avant sa construction. Une tâche sans fiche n'est pas prête et ne commence pas.
+- Decision: 2026-12-22 — validé par le porteur de projet : le dépôt GitHub est public ; aucun mot de passe, code ou clé n'y figure, y compris pour les comptes d'essai (règle commune 6 de docs/epics.md).
+- Decision: 2026-12-22 — validé par le porteur de projet : le nom et le rôle sont lisibles par tout utilisateur connecté, pour afficher l'auteur d'un document ; l'e-mail et la date d'inscription sont réservés à l'administrateur.
 - Open question: (porteur de projet, seulement si la tâche 9 est construite) que faire si le nouveau code choisi est identique à celui d'un espace archivé ? Le refuser révélerait l'ancien code.
 - Assumption: la tâche 9 modifiera d'abord AD-5, dont la liste fermée n'autorise ni l'archivage ni la suppression d'un espace.

@@ -1,6 +1,6 @@
 # NexaMind AI — Plan des sprints
 
-Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date. Il résume [epics.md](epics.md), qui reste la référence.
+Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date. Il résume [epics.md](epics.md), qui reste la référence : un changement se fait d'abord là-bas, puis ici.
 
 - **Sprint :** une courte période de travail avec un seul objectif et un résultat à montrer.
 - **Story :** un petit besoin d'un utilisateur, construit et testé en une seule fois.
@@ -38,12 +38,14 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 
 | Date | Question | Si la réponse est non |
 |---|---|---|
-| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps passé par story. Si le rythme ne suit pas, retirer le résumé en 3 points (4.10). |
-| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Retirer le résumé (4.10). Repousser après l'IA la gestion des documents par l'administrateur (2.11) et celle des catégories (2.12). |
+| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps passé par story. Si le rythme ne suit pas, reporter le résumé en 3 points (4.10). |
+| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter le résumé (4.10). Repousser après l'IA, mais avant le 25 janvier, la gestion des documents par l'administrateur (2.11) et celle des catégories (2.12). |
 | **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire seulement l'accueil (3.1). Commencer l'IA le 11. |
 | **10 janvier** | Les premiers pas (3.3) et la recherche avec Ctrl + K (3.4) sont-ils acceptés ? | Les reporter et commencer l'IA le 11. |
-| **18 janvier** | L'assistant répond-il avec ses sources ? | Retirer le résumé (4.10) s'il est encore prévu. Garder l'historique (4.8), les dossiers personnels (4.9), la question depuis l'accueil (4.11) et le contrôle de qualité (4.13). |
+| **18 janvier** | L'assistant répond-il avec ses sources ? | Reporter le résumé (4.10) s'il est encore prévu. Garder l'historique (4.8), les dossiers personnels (4.9), la question depuis l'accueil (4.11) et le contrôle de qualité (4.13). |
 | **25 janvier** | Les 25 questions de contrôle sont-elles réussies, sans aucune fuite de données ? | Corriger seulement cela, avant toute autre chose. |
+
+**Reporter n'est pas retirer :** la fonction reste demandée. Si elle n'est pas construite le 25 janvier, elle est signalée « non livrée ».
 
 ## Les points encore ouverts
 
@@ -54,10 +56,13 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 - **Le rythme réel :** il faut terminer 1 à 2 stories par jour, tests compris. Le temps passé par story sera mesuré après le sprint 1.
 - **La date de la soutenance :** si elle est fixée avant le 1er février, toutes les dates sont à avancer.
 
+**Quatre stories seront coupées en deux** au début de leur lot, car elles sont trop grosses : 2.1, 2.13, 2.14 et 4.1. Le total de 38 stories augmentera donc, mais pas le travail prévu.
+
 **À préparer de mon côté :**
 
 | Pour le | Quoi |
 |---|---|
 | 29 décembre | La clé Resend, pour envoyer les e-mails (1.8) |
-| 7 janvier | Le compte Vercel et mon accord pour le second projet Supabase, pour la mise en ligne (2.14) |
+| 3 janvier | Commencer à relire les documents de démonstration et les jeux de test (2.13) |
+| 7 janvier | Le compte Vercel et mon accord pour le second projet Supabase, pour la mise en ligne (2.14) ; les mots de passe et codes des comptes de démonstration, gardés hors de GitHub (2.13) |
 | 10 janvier | La clé Gemini, 5 $ de crédit et la lecture des limites du compte, pour l'IA |

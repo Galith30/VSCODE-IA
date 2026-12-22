@@ -3,7 +3,7 @@
 Ce journal montre au jury comment j'ai piloté l'IA pour construire NexaMind AI : ce que j'ai demandé, ce que j'ai gardé, corrigé ou refusé, et comment j'ai vérifié.
 
 - **Outils :** Claude (d'après les commits) et la méthode BMAD, qui donne à l'IA des rôles comme chef de produit, designer, architecte ou Product Owner. J'utilise aussi une seconde conversation avec Claude, pour relire les propositions avant de les valider.
-- **Sources :** l'historique Git, les documents du projet, mes propres indications et, pour les étapes 9 et 10, la conversation avec l'IA. Le code entre parenthèses est celui du commit, c'est-à-dire de la version enregistrée dans Git.
+- **Sources :** l'historique Git, les documents du projet, mes propres indications et, pour les étapes 9 à 11, la conversation avec l'IA. Le code entre parenthèses est celui du commit, c'est-à-dire de la version enregistrée dans Git.
 - **« À compléter »** signale une information que ces sources ne donnent pas.
 
 ## Où en est le projet ?
@@ -86,6 +86,17 @@ Au 22 décembre 2026, la conception est faite. Aucune story n'est encore constru
 - **L'IA a proposé :** un tableau de couverture dans [epics.md](epics.md#vérification-de-la-couverture) et ce journal.
 - **J'ai corrigé ou refusé :** les outils sont présentés comme mes choix.
 - **J'ai vérifié :** une seconde relecture a comparé l'énoncé aux stories, sans trouver de manque.
+
+### 11. Contrôler que le projet est prêt — 22 décembre 2026
+
+- **J'ai demandé :** un contrôle de préparation à Sofia, la Product Owner BMAD, sans rien coder et sans supprimer d'exigence.
+- **L'IA a proposé :** la décision « CONCERNS », avec 4 points bloquants, 14 améliorations et 3 questions ([rapport](controle-preparation.md)).
+- **J'ai corrigé ou refusé :** j'ai accepté les corrections, avec mes précisions :
+  - les fiches sont écrites juste avant chaque story : c'est une réserve que j'accepte ;
+  - un dossier verrouillé ne révèle jamais son titre, ni un nombre ;
+  - mon dépôt GitHub est public, donc aucun mot de passe, code ou clé ne doit y figurer, même pour un compte d'essai ;
+  - une fonction peut être reportée, jamais retirée.
+- **J'ai vérifié :** un second contrôle a été fait après les corrections. Il ne reste aucun blocage connu pour le sprint 1, et le [suivi du sprint 1](suivi-sprint-1.md) est prêt.
 
 ## Étapes à venir
 
