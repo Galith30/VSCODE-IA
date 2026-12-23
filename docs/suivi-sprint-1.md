@@ -46,9 +46,9 @@ Ces points sont déjà décidés. Ils évitent d'en oublier un en écrivant les 
 - [x] **Accord 4**, donné le 23 décembre **:** créer des comptes d'essai fictifs, en `essai-…@kerynovia.com`.
 - [x] **Accord 5**, donné le 23 décembre **:** installer dans le projet Zod (vérifie les données), Vitest (lance les tests) et l'outil Supabase (enregistre les changements de la base).
 - [x] **Projet relié :** l'adresse et la clé publique de Supabase sont dans `.env.local` (vérifié le 23 décembre).
-- [ ] **Mot de passe de la base :** le remplacer dans Supabase, car il a été collé dans une conversation. Ne pas écrire le nouveau ici.
+- [x] **Mot de passe de la base :** remplacé par moi dans Supabase le 23 décembre, car l'ancien avait été collé dans une conversation. Ne pas écrire le nouveau ici.
 - [ ] **Connexion :** me connecter moi-même à l'outil Supabase quand l'IA me le demandera.
-- [ ] **Mots de passe d'essai :** les choisir, uniquement pour ces comptes, et les placer dans `.env.local`.
+- [x] **Mots de passe d'essai :** choisis par moi, uniquement pour ces comptes, et placés dans `.env.local` (présence vérifiée le 23 décembre).
 - [ ] **Test d'une minute :** trouver une personne qui ne connaît pas l'écran d'inscription.
 
 **Mon dépôt GitHub est public.** Aucun mot de passe, code ou clé ne va dans un document, une capture, un commit ou une conversation avec l'IA.

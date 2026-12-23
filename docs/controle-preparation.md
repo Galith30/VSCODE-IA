@@ -8,7 +8,7 @@
 
 **Plus aucun document ne bloque la story 1.1.** Vous avez validé les trois réponses le 23 décembre 2026. Les corrections N1 à N9 sont appliquées dans les documents, et les contrôles ont été refaits.
 
-**Avant de lancer la 1.1, il vous reste deux gestes** : remplacer le mot de passe de la base, qui a été collé dans une conversation, et choisir les mots de passe d'essai. Vous vous connecterez à l'outil Supabase pendant la story, quand l'IA vous le demandera.
+**Vos préparatifs pour lancer la 1.1 sont faits** : les mots de passe d'essai sont dans `.env.local`, et vous avez remplacé le mot de passe de la base, qui avait été collé dans une conversation. Vous vous connecterez à l'outil Supabase pendant la story, quand l'IA vous le demandera.
 
 **Pourquoi pas « prêt » ?** Les stories 1.2 et suivantes n'ont pas encore leur fiche, et quatre stories restent à couper en deux (R1 et R2, déjà acceptées).
 
@@ -233,7 +233,7 @@ Les règles communes d'epics.md s'ajoutent à chaque story : états d'erreur de 
 3. **Accueil :** 3.1, 3.3, 3.4 (options : 3.2, 3.5), puis le jalon « sans IA ».
 4. **IA :** 4.1 à 4.4, 4.5a, 4.5b, 4.6 à 4.11, puis 4.13 (option : 4.12).
 
-**La première story est la 1.1, « Créer son compte ».** Elle ne dépend d'aucune autre, et sa fiche contient 5 exigences et 13 vérifications. C'est la seule dont la fiche est écrite. Elle peut commencer quand vous le demanderez, après les deux gestes indiqués dans la décision.
+**La première story est la 1.1, « Créer son compte ».** Elle ne dépend d'aucune autre, et sa fiche contient 5 exigences et 13 vérifications. C'est la seule dont la fiche est écrite. Elle peut commencer quand vous le demanderez.
 
 Le [suivi du sprint 1](suivi-sprint-1.md) existe déjà. Le workflow « bmad-sprint-planning » n'est pas installé ; ce suivi le remplace.
 
