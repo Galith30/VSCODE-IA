@@ -1,0 +1,41 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { deconnecter } from "@/app/(application)/actions";
+import { adresseConnexion } from "@/lib/adresses";
+import { ouvrirPage } from "@/lib/ouvrir-page";
+
+import { EncadreErreur } from "./encadre";
+import { IconeDeconnexion, IconeRoue } from "./icones";
+import { boutonSecondaire } from "./styles";
+
+export function BoutonDeconnexion() {
+  const [echec, action, enCours] = useActionState(async () => {
+    try {
+      if (!(await deconnecter())) return true;
+    } catch {
+      return true;
+    }
+    return ouvrirPage(adresseConnexion({ message: "deconnecte" }));
+  }, false);
+
+  return (
+    <form action={action} className="grid gap-2">
+      {echec && !enCours && (
+        <EncadreErreur>
+          Impossible de vous déconnecter. Vérifiez votre connexion puis
+          réessayez.
+        </EncadreErreur>
+      )}
+      <button
+        type="submit"
+        disabled={enCours}
+        className={`${boutonSecondaire} w-full`}
+      >
+        {enCours ? <IconeRoue /> : <IconeDeconnexion />}
+        {enCours ? "Déconnexion…" : "Se déconnecter"}
+      </button>
+    </form>
+  );
+}

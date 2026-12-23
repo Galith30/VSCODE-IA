@@ -1,0 +1,81 @@
+import type { ReactNode } from "react";
+
+type Props = { className?: string };
+
+function Icone({
+  className = "size-[18px]",
+  children,
+}: Props & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconeConstellation = (props: Props) => (
+  <Icone {...props}>
+    <circle cx="12" cy="12" r="3" />
+    <circle cx="5" cy="6" r="1.6" />
+    <circle cx="19" cy="6" r="1.6" />
+    <circle cx="12" cy="20" r="1.6" />
+    <path d="M6.4 7l3.2 3M17.6 7l-3.2 3M12 15v3.4" />
+  </Icone>
+);
+export const IconeAccueil = (props: Props) => (
+  <Icone {...props}>
+    <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+  </Icone>
+);
+export const IconeMenu = (props: Props) => (
+  <Icone {...props}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Icone>
+);
+export const IconeFermer = (props: Props) => (
+  <Icone {...props}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Icone>
+);
+export const IconeAlerte = (props: Props) => (
+  <Icone {...props}>
+    <path d="M12 3 2 20h20z" />
+    <path d="M12 10v4M12 17.5v.01" />
+  </Icone>
+);
+export const IconeInfo = (props: Props) => (
+  <Icone {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8v.01" />
+  </Icone>
+);
+export const IconeCoche = (props: Props) => (
+  <Icone {...props}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icone>
+);
+export const IconeDeconnexion = (props: Props) => (
+  <Icone {...props}>
+    <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" />
+  </Icone>
+);
+export const IconeReessayer = (props: Props) => (
+  <Icone {...props}>
+    <path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5" />
+    <path d="M20 3.5v5h-5" />
+  </Icone>
+);
+export const IconeRoue = ({ className = "size-[18px]" }: Props) => (
+  <Icone className={`animate-spin ${className}`}>
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </Icone>
+);

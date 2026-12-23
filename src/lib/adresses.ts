@@ -1,0 +1,43 @@
+export const ACCUEIL = "/";
+export const CONNEXION = "/connexion";
+export const INSCRIPTION = "/inscription";
+
+/** En-tête posé par le portier : l'adresse demandée, lue par les pages. */
+export const ENTETE_ADRESSE = "x-adresse-demandee";
+
+/**
+ * Rend l'adresse de retour si elle est interne, sinon l'accueil.
+ * L'adresse vient de l'URL : on ne lui fait jamais confiance.
+ */
+export function adresseInterne(valeur: unknown): string {
+  if (typeof valeur !== "string" || !valeur.startsWith("/")) return ACCUEIL;
+
+  const base = "http://interne.invalid";
+  let url: URL;
+  try {
+    url = new URL(valeur, base);
+  } catch {
+    return ACCUEIL;
+  }
+
+  // « //exemple.com » et « /\exemple.com » mènent à un autre site ;
+  // « /.//exemple.com » le devient une fois l'adresse simplifiée.
+  if (url.origin !== base || url.pathname.startsWith("//")) return ACCUEIL;
+
+  return url.pathname + url.search + url.hash;
+}
+
+/** L'adresse de la connexion, avec le message à afficher et la page de retour. */
+export function adresseConnexion(options: {
+  message?: "deconnecte" | "session-expiree";
+  retour?: string | null;
+}): string {
+  const parametres = new URLSearchParams();
+  if (options.message) parametres.set("message", options.message);
+
+  const retour = adresseInterne(options.retour);
+  if (retour !== ACCUEIL) parametres.set("retour", retour);
+
+  const suite = parametres.toString();
+  return suite ? `${CONNEXION}?${suite}` : CONNEXION;
+}

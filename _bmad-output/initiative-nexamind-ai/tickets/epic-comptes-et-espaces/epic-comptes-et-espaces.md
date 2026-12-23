@@ -56,9 +56,9 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 
 ## Requirements
 
-- **E01-REQ-01 — Création du compte:** QUAND un visiteur envoie un nom, un e-mail et un mot de passe valides, l'application doit créer son compte et ouvrir sa session.
+- **E01-REQ-01 — Création du compte:** QUAND un visiteur envoie un nom, un prénom, un e-mail et un mot de passe valides, l'application doit créer son compte et ouvrir sa session.
 - **E01-REQ-02 — Rôle imposé:** La base doit donner le rôle collaborateur à chaque nouveau compte, quelles que soient les données envoyées.
-- **E01-REQ-03 — Inscription refusée:** SI l'e-mail a déjà un compte ou si le mot de passe a moins de 8 caractères, ALORS l'application doit l'écrire sous le champ concerné.
+- **E01-REQ-03 — Inscription refusée:** SI l'e-mail a déjà un compte ou si le mot de passe ne respecte pas les règles (8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union), ALORS l'application doit l'écrire sous le champ concerné.
 - **E01-REQ-04 — Accueil provisoire:** QUAND une session s'ouvre, l'application doit afficher une page d'accueil avec « Bonjour {prénom} » et le rôle.
 - **E01-REQ-05 — Inscription rapide (OKR-6):** L'application doit permettre à une personne qui la découvre de créer son compte en moins d'une minute.
 - **E01-REQ-06 — Connexion:** QUAND un utilisateur envoie le bon e-mail et le bon mot de passe, l'application doit ouvrir sa session.

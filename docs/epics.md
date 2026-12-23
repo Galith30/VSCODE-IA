@@ -191,9 +191,11 @@ Ce découpage est **déjà validé**. Les stories gardent leur contenu, leur ord
 
 En tant que nouveau collaborateur, je veux créer mon compte, afin d'entrer dans l'application en moins d'une minute.
 
-- [ ] Avec un nom, un e-mail nouveau et un mot de passe de 8 caractères, j'arrive sur une page qui affiche « Bonjour » et mon prénom.
-- [ ] Le badge affiché est « Collaborateur », et aucun choix de rôle n'est proposé.
-- [ ] Avec un e-mail déjà inscrit ou un mot de passe de 7 caractères, le compte est refusé et la raison est écrite sous le champ.
+- [x] Avec un nom, un prénom, un e-mail nouveau et un mot de passe conforme, j'arrive sur une page qui affiche « Bonjour » et mon prénom.
+- [x] Le badge affiché est « Collaborateur », et aucun choix de rôle n'est proposé.
+- [x] Avec un e-mail déjà inscrit ou un mot de passe trop faible, le compte est refusé et la raison est écrite sous le champ.
+- [x] Le mot de passe demande 8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union. Chaque règle se coche pendant la saisie.
+- [x] À la première visite, une fenêtre explique les cookies. Elle ne revient pas ensuite, et le lien « Cookies » la rouvre.
 
 *Repères : CAP-1, INV-13, INV-21, INV-23, OKR-6. Votre accord : réglages des comptes et table des profils. Pour le test d'une minute, vous vous chronométrez d'abord ; l'essai avec une autre personne se fait plus tard, au plus tard les 26 et 27 janvier, et ne bloque pas la story.*
 
@@ -201,12 +203,12 @@ En tant que nouveau collaborateur, je veux créer mon compte, afin d'entrer dans
 
 En tant qu'utilisateur, je veux me connecter, afin que seules les personnes inscrites voient l'application.
 
-- [ ] Dans une fenêtre privée, l'adresse de l'accueil mène à la connexion.
-- [ ] Après le bon mot de passe, je reviens à la page que j'avais demandée.
-- [ ] Avec un mauvais mot de passe, je lis « Adresse e-mail ou mot de passe incorrect. », sans savoir lequel est faux.
-- [ ] Sur l'inscription, les deux liens « Se connecter » mènent à la connexion.
-- [ ] Déjà connecté, si j'ouvre la connexion ou l'inscription, j'arrive à l'accueil.
-- [ ] Aucun texte ne parle de l'IA, et « Mot de passe oublié ? » n'est pas encore affiché.
+- [x] Dans une fenêtre privée, l'adresse de l'accueil mène à la connexion.
+- [x] Après le bon mot de passe, je reviens à la page que j'avais demandée.
+- [x] Avec un mauvais mot de passe, je lis « Adresse e-mail ou mot de passe incorrect. », sans savoir lequel est faux.
+- [x] Sur l'inscription, les deux liens « Se connecter » mènent à la connexion.
+- [x] Déjà connecté, si j'ouvre la connexion ou l'inscription, j'arrive à l'accueil.
+- [x] Aucun texte ne parle de l'IA, et « Mot de passe oublié ? » n'est pas encore affiché.
 
 *Repères : CAP-1, INV-1.*
 
@@ -214,11 +216,11 @@ En tant qu'utilisateur, je veux me connecter, afin que seules les personnes insc
 
 En tant qu'utilisateur, je veux un menu et un bouton de déconnexion, afin de me repérer et de quitter l'application sans risque.
 
-- [ ] À 1280 px de large, le menu est toujours visible. À 768, 390 et 320 px, il s'ouvre et se ferme, à la souris et au clavier.
-- [ ] « Se déconnecter » me ramène à la connexion avec « Vous êtes déconnecté. »
-- [ ] Après la déconnexion, le bouton Retour du navigateur ne montre plus de page protégée.
-- [ ] Me déconnecter dans un navigateur laisse mon second navigateur connecté.
-- [ ] Une adresse inconnue affiche « Ce contenu n'existe pas ou ne vous est pas accessible. »
+- [x] À 1280 px de large, le menu est toujours visible. À 768, 390 et 320 px, il s'ouvre et se ferme, à la souris et au clavier.
+- [x] « Se déconnecter » me ramène à la connexion avec « Vous êtes déconnecté. »
+- [x] Après la déconnexion, le bouton Retour du navigateur ne montre plus de page protégée.
+- [x] Me déconnecter dans un navigateur laisse mon second navigateur connecté.
+- [x] Une adresse inconnue affiche « Ce contenu n'existe pas ou ne vous est pas accessible. »
 
 *Repères : CAP-1, INV-1.*
 

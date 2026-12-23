@@ -1,0 +1,200 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { ACCUEIL } from "@/lib/adresses";
+
+import { BoutonDeconnexion } from "./bouton-deconnexion";
+import { LienCookies } from "./cookies";
+import { IconeAccueil, IconeFermer, IconeMenu } from "./icones";
+import { Logo } from "./logo";
+
+/** Seulement les pages déjà construites. */
+const LIENS = [{ href: ACCUEIL, libelle: "Tableau de bord", Icone: IconeAccueil }];
+
+const boutonIcone =
+  "grid size-11 place-items-center rounded-md text-text-muted hover:bg-background hover:text-text lg:hidden";
+
+type Props = { identite: ReactNode; children: ReactNode };
+
+/**
+ * Le menu et le contenu. Dès 1024 px, le menu est une colonne fixe ; en
+ * dessous, c'est un volet ouvert par le bouton ☰.
+ */
+export function CadreApplication({ identite, children }: Props) {
+  const [ouvert, setOuvert] = useState(false);
+  const boutonOuvrir = useRef<HTMLButtonElement>(null);
+  const boutonFermer = useRef<HTMLButtonElement>(null);
+  const etaitOuvert = useRef(false);
+
+  useEffect(() => {
+    if (ouvert) boutonFermer.current?.focus();
+    else if (etaitOuvert.current) boutonOuvrir.current?.focus();
+    etaitOuvert.current = ouvert;
+  }, [ouvert]);
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const surTouche = (evenement: KeyboardEvent) => {
+      if (evenement.key === "Escape") setOuvert(false);
+    };
+    // Sur un écran élargi, le volet redevient la colonne fixe.
+    const ordinateur = window.matchMedia("(min-width: 64rem)");
+    const surLargeur = () => ordinateur.matches && setOuvert(false);
+
+    // Sur téléphone, le bouton Retour change de page sans passer par un lien.
+    const surNavigation = () => setOuvert(false);
+
+    document.addEventListener("keydown", surTouche);
+    window.addEventListener("popstate", surNavigation);
+    ordinateur.addEventListener("change", surLargeur);
+    return () => {
+      document.removeEventListener("keydown", surTouche);
+      window.removeEventListener("popstate", surNavigation);
+      ordinateur.removeEventListener("change", surLargeur);
+    };
+  }, [ouvert]);
+
+  // Le navigateur peut garder une page en mémoire pour le bouton Retour :
+  // on la recharge, pour ne jamais montrer une page après la déconnexion.
+  useEffect(() => {
+    const surRetour = (evenement: PageTransitionEvent) => {
+      if (evenement.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", surRetour);
+    return () => window.removeEventListener("pageshow", surRetour);
+  }, []);
+
+  return (
+    <div className="min-h-dvh lg:pl-[250px]">
+      <a
+        href="#contenu"
+        inert={ouvert}
+        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-md bg-primary px-3.5 py-2.5 font-medium text-on-primary focus:translate-y-0"
+      >
+        Aller au contenu
+      </a>
+
+      <header
+        inert={ouvert}
+        className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-surface pr-2 pl-4 lg:hidden"
+      >
+        <Link href={ACCUEIL} className="rounded-md py-1.5">
+          <Logo />
+        </Link>
+        <button
+          ref={boutonOuvrir}
+          type="button"
+          aria-expanded={ouvert}
+          aria-controls="menu"
+          onClick={() => setOuvert(true)}
+          className={boutonIcone}
+        >
+          <IconeMenu className="size-6" />
+          <span className="sr-only">Ouvrir le menu</span>
+        </button>
+      </header>
+
+      {ouvert && (
+        <div
+          aria-hidden="true"
+          data-voile=""
+          onClick={() => setOuvert(false)}
+          className="fixed inset-0 z-20 bg-veil lg:hidden"
+        />
+      )}
+
+      <div
+        id="menu"
+        role={ouvert ? "dialog" : undefined}
+        aria-modal={ouvert || undefined}
+        aria-label={ouvert ? "Menu" : undefined}
+        className={`fixed inset-y-0 right-0 z-30 flex w-[280px] flex-col gap-4 overflow-y-auto bg-surface px-3 py-4 duration-200 lg:visible lg:right-auto lg:left-0 lg:w-[250px] lg:translate-x-0 lg:border-r lg:border-border lg:shadow-none lg:transition-none ${
+          // À l'ouverture, le volet est visible tout de suite, pour recevoir le focus.
+          ouvert
+            ? "shadow-float transition-[translate]"
+            : "invisible translate-x-full transition-[translate,visibility]"
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <Link
+            href={ACCUEIL}
+            onClick={() => setOuvert(false)}
+            className="rounded-md px-2 py-1.5"
+          >
+            <Logo />
+          </Link>
+          <button
+            ref={boutonFermer}
+            type="button"
+            onClick={() => setOuvert(false)}
+            className={boutonIcone}
+          >
+            <IconeFermer className="size-6" />
+            <span className="sr-only">Fermer le menu</span>
+          </button>
+        </div>
+
+        <nav aria-label="Menu principal">
+          <ul className="grid gap-0.5">
+            {LIENS.map((lien) => (
+              <li key={lien.href}>
+                <Suspense
+                  fallback={<LienMenu {...lien} surClic={() => setOuvert(false)} />}
+                >
+                  <LienMenuSitue {...lien} surClic={() => setOuvert(false)} />
+                </Suspense>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-auto grid gap-3 border-t border-border px-2 pt-3">
+          {identite}
+          <BoutonDeconnexion />
+          <LienCookies />
+        </div>
+      </div>
+
+      <main
+        id="contenu"
+        tabIndex={-1}
+        inert={ouvert}
+        className="max-w-[1100px] px-4 py-5 outline-none md:px-6 md:py-7 lg:px-8"
+      >
+        {children}
+      </main>
+    </div>
+  );
+}
+
+type LienProps = (typeof LIENS)[number] & {
+  actif?: boolean;
+  surClic: () => void;
+};
+
+function LienMenuSitue(props: LienProps) {
+  return <LienMenu {...props} actif={usePathname() === props.href} />;
+}
+
+function LienMenu({ href, libelle, Icone, actif = false, surClic }: LienProps) {
+  return (
+    <Link
+      href={href}
+      onClick={surClic}
+      aria-current={actif ? "page" : undefined}
+      className="flex min-h-11 items-center gap-2.5 rounded-md px-2.5 text-label text-text-muted hover:bg-background hover:text-text aria-[current=page]:bg-ai-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:min-h-10"
+    >
+      <Icone />
+      {libelle}
+    </Link>
+  );
+}

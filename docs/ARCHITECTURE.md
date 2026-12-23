@@ -388,7 +388,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ## Règles communes
 
 ### Comptes
-- Supabase Auth gère les comptes, avec un mot de passe de 8 caractères minimum [PRD, D5].
+- Supabase Auth gère les comptes, avec un mot de passe de 8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union [D5, décision du 2026-12-23].
 - Un nouveau compte est toujours **collaborateur**. Le rôle est écrit par la base, jamais lu dans les données envoyées par l'utilisateur (INV-13).
 - Le compte administrateur de **développement** est créé en E01, par une opération lancée à la main avec l'accord du porteur de projet. Celui de la **démonstration** est créé en E02, avec les données de démonstration [Décision].
 - L'adresse e-mail n'est pas vérifiée à l'inscription [Décision, H1].
@@ -431,6 +431,7 @@ Le serveur renvoie toujours un **code stable** et jamais de détail technique. L
 |---|---|---|
 | `SESSION_EXPIREE` | Plus connecté | Retour à la connexion, puis à la page |
 | `IDENTIFIANTS_INCORRECTS` | Mauvais e-mail ou mauvais mot de passe, sans dire lequel | « Adresse e-mail ou mot de passe incorrect. » |
+| `TROP_DE_TENTATIVES` | Connexion ou inscription : limite d'essais de Supabase atteinte | « Trop d'essais. Patientez quelques minutes puis réessayez. » |
 | `INTROUVABLE` | Absent **ou** interdit, sans distinction | « Ce contenu n'existe pas ou ne vous est pas accessible. » |
 | `ESPACE_VERROUILLE` | Contenu personnel de la personne qui demande, espace fermé (AD-3) | Fenêtre du code, sans titre ni nombre |
 | `CODE_FAUX`, `ESPACE_BLOQUE` | Mauvais code, ou 5 erreurs | Essais restants, ou heure de déblocage |
@@ -447,9 +448,11 @@ Le serveur renvoie toujours un **code stable** et jamais de détail technique. L
 |---|---|
 | Brouillon de question | Lié au compte. Conservé si la session expire et rendu à la **même** personne après sa reconnexion. Effacé à la déconnexion volontaire et à la fermeture de l'onglet. |
 | 3 derniers documents ouverts (Ctrl + K) | Liés au compte. Seuls leurs identifiants sont gardés, jamais les titres : la base redonne les titres autorisés, donc rien de personnel si l'espace est verrouillé. Effacés à la déconnexion volontaire, conservés si la session expire. |
+| Cookie de connexion | Le seul cookie de l'application. Effacé à la déconnexion. Aucun cookie de publicité ni de mesure d'audience ; en ajouter un obligerait à demander l'accord. |
+| Fenêtre des cookies déjà lue | Un simple repère, sans lien avec le compte. Conservé à la déconnexion. |
 | Texte d'un document personnel | Jamais enregistré dans le navigateur. Le formulaire en cours reste seulement en mémoire, dans la page ouverte. |
 
-Un autre compte connecté sur le même ordinateur ne voit jamais ces données. La déconnexion volontaire les efface dans tous les onglets.
+Un autre compte connecté sur le même ordinateur ne voit jamais les données liées au compte. La déconnexion volontaire les efface dans tous les onglets.
 
 ### Journaux
 Les journaux techniques ne contiennent jamais de code, mot de passe, question, réponse ou texte de document.
@@ -495,7 +498,7 @@ Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite
 | Région | Francfort (`eu-central-1`), choisie à la création | E01 |
 | Vérification de l'e-mail à l'inscription | Désactivée (H1) | E01 |
 | Durée du lien envoyé par e-mail | 30 minutes | E01 |
-| Longueur minimale du mot de passe | 8 caractères | E01 |
+| Longueur du mot de passe | 8 à 64 caractères | E01 |
 | Envoi des e-mails (SMTP) | Resend, depuis `envoi.kerynovia.com` (domaine vérifié ; clé et réglage à faire en tâche 8) | E01 |
 | Texte de l'e-mail | En français, avec un lien vers notre page « Nouveau mot de passe » | E01 |
 | Adresses de retour autorisées | Celles de notre application seulement | E01 |

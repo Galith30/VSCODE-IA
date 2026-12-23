@@ -242,6 +242,12 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 ## Écrans
 
+### Fenêtre des cookies
+
+- **Quand :** à la première visite, sur n'importe quelle page ; ensuite avec le lien « Cookies » (connexion, inscription, bas du menu) [Décision du 2026-12-23].
+- **Contenu :** logo, « NexaMind AI respecte votre vie privée », une explication courte, « En savoir plus » et « J'ai compris ».
+- **Pas de bouton « Refuser » :** l'application n'a que le cookie de connexion, indispensable. Un vrai choix sera obligatoire si un cookie facultatif est ajouté.
+
 ### Écran 1 — Connexion
 
 - **But :** entrer dans l'application en moins de 30 secondes.
@@ -252,7 +258,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 |---|---|
 | Vide | Formulaire vide, focus dans le champ e-mail. |
 | Chargement | Bouton « Connexion… » avec roue, champs bloqués. |
-| Erreur | Encadré au-dessus du formulaire : « Adresse e-mail ou mot de passe incorrect. » (sans dire lequel). Hors connexion : « Connexion impossible. Vérifiez votre réseau. » |
+| Erreur | Encadré au-dessus du formulaire : « Adresse e-mail ou mot de passe incorrect. » (sans dire lequel). Hors connexion : « Connexion impossible. Vérifiez votre réseau. » Trop de demandes, aussi à l'inscription : « Trop d'essais. Patientez quelques minutes puis réessayez. » |
 | Après déconnexion | Encadré d'information : « Vous êtes déconnecté. » |
 | Après réinitialisation | Encadré de succès : « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. » |
 | Complet | Redirection vers le Tableau de bord, ou vers l'adresse demandée au départ [PRD INV-1]. |
@@ -260,14 +266,14 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 ### Écran 2 — Inscription
 
 - **But :** créer un compte collaborateur en moins d'1 minute [PRD CAP-1, OKR-6].
-- **Contenu :** « Prénom et nom » ; « Adresse e-mail » ; « Mot de passe » (8 caractères minimum [Décision], avec indication en direct « ✓ 8 caractères ») ; bouton « Créer mon compte » ; lien « Déjà un compte ? Se connecter ». Aucun choix de rôle : tout nouveau compte est collaborateur [PRD INV-13].
+- **Contenu :** « Nom » ; « Prénom » ; « Adresse e-mail » ; « Mot de passe » (8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union [Décision du 2026-12-23] ; chaque règle se coche en direct) ; bouton « Créer mon compte » ; lien « Déjà un compte ? Se connecter ». Aucun choix de rôle : tout nouveau compte est collaborateur [PRD INV-13].
 - **Le code personnel n'est pas demandé ici** : il sera créé à la première ouverture de l'espace personnel, pour ne pas ralentir le premier succès [Décision].
 
 | État | Ce qu'on voit |
 |---|---|
-| Vide | Formulaire vide, focus sur « Prénom et nom ». |
+| Vide | Formulaire vide, focus sur « Nom ». |
 | Chargement | « Création… » avec roue. |
-| Erreur | Sous le champ concerné : « Cette adresse e-mail a déjà un compte. Se connecter ? » ; « Le mot de passe doit contenir au moins 8 caractères. » |
+| Erreur | Sous le champ concerné : « Cette adresse e-mail a déjà un compte. Se connecter ? » ; « Le mot de passe doit contenir au moins 8 caractères. » ; « Il manque au mot de passe : une majuscule, un chiffre. » |
 | Complet | Tableau de bord, avec un encadré de bienvenue (voir écran 3, cas « nouvel utilisateur »). |
 
 ### Écran 3 — Tableau de bord
@@ -422,7 +428,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 - **But :** choisir un nouveau mot de passe grâce au **lien reçu par e-mail** [Décision du 2026-12-21, PRD INV-30]. Maquette : [basse fidélité](maquettes/ecrans-secondaires.html#mot-de-passe).
 - **Deux étapes, une par page :**
   1. **Votre adresse e-mail** — champ « Adresse e-mail » ; bouton « Recevoir le lien ». Ensuite, toujours le même message, que le compte existe ou non (pour ne pas révéler qui a un compte) : « Si un compte existe avec cette adresse, vous allez recevoir un e-mail. Le lien est valable 30 minutes. Pensez à regarder dans vos courriers indésirables. »
-  2. **Nouveau mot de passe** (page ouverte par le lien de l'e-mail) — « Nouveau mot de passe » et « Confirmez le mot de passe » (8 caractères minimum) ; bouton « Enregistrer ». Puis retour à la Connexion avec « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. »
+  2. **Nouveau mot de passe** (page ouverte par le lien de l'e-mail) — « Nouveau mot de passe » et « Confirmez le mot de passe » (mêmes règles qu'à l'inscription) ; bouton « Enregistrer ». Puis retour à la Connexion avec « Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe. »
 - **Important :** changer de mot de passe **ne rouvre pas l'espace personnel**. Son code à 6 chiffres reste non récupérable ; s'il est oublié aussi, c'est le cas « Code oublié » de l'[écran 6](#écran-6--bibliothèque--mon-espace-personnel) [PRD INV-24, INV-30]. Texte affiché à l'étape 2 : « Votre code d'espace personnel ne change pas. »
 - **Valeurs de sécurité [Décision du 2026-12-22] :** lien valable 30 minutes et utilisable une seule fois, consommé au clic sur « Enregistrer » ; 3 demandes de lien maximum par heure ; toutes les sessions ouvertes sont déconnectées et les espaces personnels verrouillés après le changement.
 
@@ -593,7 +599,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D2 | Avertissement 1 minute avant le verrouillage automatique, avec « Rester ouvert » (WCAG, complète INV-7) | [Composants](#composants--comportements) |
 | D3 | Le code personnel est créé à la première ouverture de l'espace, pas à l'inscription (OKR-6) | [Inscription](#écran-2--inscription), [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 | D4 | Adresses des écrans (`/bibliotheque`, `/assistant`…), ajustables par le document d'architecture | [Architecture de l'information](#architecture-de-linformation) |
-| D5 | Mot de passe de 8 caractères minimum | [Inscription](#écran-2--inscription) |
+| D5 | Mot de passe de 8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union | [Inscription](#écran-2--inscription) |
 | D6 | 5 mots-clés maximum par document | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
 | D7 | Visibilité d'un document figée après l'ajout, dans les deux sens | [Ajout](#écran-8--ajouter-ou-modifier-un-document) |
 | D8 | Catégorie non supprimable tant qu'elle contient des documents | [Administration](#écran-9--administration) |

@@ -8,7 +8,7 @@ Ce journal montre au jury comment j'ai piloté l'IA pour construire NexaMind AI 
 
 ## Où en est le projet ?
 
-Au 22 décembre 2026, la conception est faite. Aucune story n'est encore construite : le projet contient la base Next.js et la connexion à Supabase.
+Au 23 décembre 2026, la conception est faite. Les stories 1.1, 1.2 et 1.3 sont terminées et testées par moi avec le vrai projet Supabase. La prochaine est la 1.4.
 
 ## Étapes passées
 
@@ -122,4 +122,6 @@ Les dates sont celles du [calendrier conseillé](epics.md#calendrier). Le résul
 
 | Date | Story | J'ai demandé | L'IA a proposé | J'ai corrigé ou refusé, et pourquoi | J'ai vérifié |
 |---|---|---|---|---|---|
-| à compléter | 1.1 — Créer son compte | à compléter | à compléter | à compléter | à compléter |
+| 23 décembre | 1.1 — Créer son compte | Un premier lot de stories, ni trop petit ni trop grand, sans lancer le SQL à ma place | Les stories 1.1 à 1.3 ensemble. Pour la 1.1 : l'écran d'inscription, et une table des profils sans e-mail ni date, car tout le monde peut la lire | Deux champs « Nom » et « Prénom » au lieu d'un seul, car beaucoup de gens écrivent leur nom en premier, un nom ou un prénom composé s'écrit parfois avec un espace, et un nom long tient mal dans une seule case. Un mot de passe plus fort : majuscule, minuscule, chiffre et signe, sans accent ni trait d'union. Une fenêtre sur les cookies, d'après un modèle que j'ai fourni | Avec le vrai Supabase : compte créé, puis même adresse refusée ; ensuite, un second compte avec les deux nouveaux champs. Script de sécurité : 18 contrôles « OK » sur 18 |
+| 23 décembre | 1.2 — Se connecter et protéger les pages | Voir 1.1 | Deux contrôles : un portier à l'entrée, puis une question à Supabase dans chaque page | J'ai demandé une revue par deux relecteurs indépendants. Elle a trouvé un cas où une panne déconnectait l'utilisateur ; il est corrigé | Avec le vrai Supabase : mauvais identifiants refusés, puis connexion réussie |
+| 23 décembre | 1.3 — Utiliser le menu et se déconnecter | Voir 1.1 | Ne pas utiliser la déconnexion standard de Supabase : sans réseau, elle annonce une déconnexion qui n'a pas eu lieu | La revue a trouvé une déconnexion qui échouait si la session était déjà fermée, et un menu qui restait ouvert sur téléphone ; les deux sont corrigés | Avec le vrai Supabase : déconnexion réussie, deux fois. Sur iPhone : tout est aligné et fonctionne. J'ai signalé une déconnexion inattendue : mes deux pages étaient sans doute dans le même navigateur. Refait avec deux navigateurs différents : l'autre reste connecté |

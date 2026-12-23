@@ -21,9 +21,9 @@ Un visiteur s'inscrit et arrive sur un accueil provisoire à son nom, avec le r�
 
 ## Requirements
 
-- **E01-REQ-01 — Création du compte :** QUAND un visiteur envoie un nom, un e-mail et un mot de passe valides, l'application doit créer son compte et ouvrir sa session.
+- **E01-REQ-01 — Création du compte :** QUAND un visiteur envoie un nom, un prénom, un e-mail et un mot de passe valides, l'application doit créer son compte et ouvrir sa session.
 - **E01-REQ-02 — Rôle imposé :** La base doit donner le rôle collaborateur à chaque nouveau compte, quelles que soient les données envoyées.
-- **E01-REQ-03 — Inscription refusée :** SI l'e-mail a déjà un compte ou si le mot de passe a moins de 8 caractères, ALORS l'application doit l'écrire sous le champ concerné.
+- **E01-REQ-03 — Inscription refusée :** SI l'e-mail a déjà un compte ou si le mot de passe ne respecte pas les règles (8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union), ALORS l'application doit l'écrire sous le champ concerné.
 - **E01-REQ-04 — Accueil provisoire :** QUAND une session s'ouvre, l'application doit afficher une page d'accueil avec « Bonjour {prénom} » et le rôle.
 - **E01-REQ-05 (OKR-6) — Inscription rapide :** L'application doit permettre à une personne qui la découvre de créer son compte en moins d'une minute.
 
@@ -37,16 +37,18 @@ Un visiteur s'inscrit et arrive sur un accueil provisoire à son nom, avec le r�
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E01-REQ-01 | Nom, e-mail nouveau, mot de passe de 8 caractères | Accueil affiché ; toujours connecté après un rechargement | Essai à l'écran |
+| E01-REQ-01 | Nom, prénom, e-mail nouveau, mot de passe conforme | Accueil affiché ; toujours connecté après un rechargement | Essai à l'écran |
 | E01-REQ-02, INV-13 | Compte fictif créé dans la base en réclamant le rôle administrateur | Profil créé avec le rôle collaborateur | Script SQL de vérification, lancé par le porteur de projet |
 | E01-REQ-02, INV-21 | Un collaborateur connecté tente de changer son rôle ou un autre profil | Refus de la base ; rien ne change | Script SQL de vérification, lancé par le porteur de projet |
 | INV-21 | Un visiteur sans session lit la table des profils | Refus de la base ; aucune ligne reçue | Script SQL de vérification, lancé par le porteur de projet |
 | INV-21 | Droits de la table des profils | RLS active ; `anon` : aucun droit ; `authenticated` : lecture seule ; `service_role` : aucun droit tant qu'aucune fonction n'en a besoin | Script SQL de vérification, lancé par le porteur de projet |
 | E01-REQ-03 | E-mail déjà inscrit | « Cette adresse e-mail a déjà un compte. » sous le champ ; saisie conservée, sauf le mot de passe | Essai à l'écran |
 | E01-REQ-03 | Mot de passe de 7 caractères | « Le mot de passe doit contenir au moins 8 caractères. » sous le champ ; aucun compte créé | Essai à l'écran ; règle du serveur contrôlée par un test automatique sans connexion |
+| E01-REQ-03 | Mot de passe sans majuscule, minuscule, chiffre ou signe ; avec un accent ou un trait d'union | Raison écrite sous le champ ; règles cochées en direct ; aucun compte créé | Essai à l'écran ; règles contrôlées par des tests automatiques |
+| Cookies | Première visite, puis visite suivante | Fenêtre d'information à la première visite seulement ; lien « Cookies » pour la relire | Essai à l'écran |
 | E01-REQ-03 | Réglage du mot de passe dans Supabase | 8 caractères au minimum | Lu dans Supabase par le porteur de projet |
 | E01-REQ-01 | Le porteur de projet supprime un compte d'essai dans Supabase | Suppression acceptée ; le profil disparaît avec le compte | Tableau de bord Supabase |
-| E01-REQ-03 | Nom vide ou e-mail mal écrit | Message sous le champ, relié au champ pour un lecteur d'écran | Essai à l'écran et relecture du code ; NVDA à la fin du sprint |
+| E01-REQ-03 | Nom ou prénom vide, ou e-mail mal écrit | Message sous le champ, relié au champ pour un lecteur d'écran | Essai à l'écran et relecture du code ; NVDA à la fin du sprint |
 | E01-REQ-01 | Réseau coupé pendant l'envoi | Message d'erreur avec quoi faire ; saisie conservée | Essai à l'écran |
 | E01-REQ-04 | Compte « Karim Benali » | « Bonjour Karim » et badge « Collaborateur » | Essai à l'écran |
 | E01-REQ-04 | Accueil ouvert sans session | Aucun nom ni rôle affiché ; lien vers l'inscription | Fenêtre privée |
@@ -78,6 +80,9 @@ Verify: Le porteur de projet crée un compte en moins d'une minute et lit « Bon
 - Decision: 2026-12-23 — demandé par le porteur de projet : il se chronomètre d'abord ; le test d'une minute avec une autre personne se fait plus tard et ne bloque pas cette tâche.
 - Decision: 2026-12-23 — demandé par le porteur de projet : chaque migration qui crée une table active la RLS et donne explicitement (`GRANT`) les droits strictement nécessaires à `anon`, `authenticated` et `service_role`, sans compter sur les droits automatiques de Supabase. Elle retire les droits inutiles. Le script de vérification contrôle ces droits.
 - Decision: 2026-12-23 — fiche validée par le porteur de projet.
+- Decision: 2026-12-23 — demandé par le porteur de projet après ses premiers essais : deux champs, « Nom » puis « Prénom », à la place de « Prénom et nom ». Le prénom affiché est celui du champ « Prénom » ; le premier mot du nom ne sert plus que pour les comptes créés avant.
+- Decision: 2026-12-23 — demandé par le porteur de projet : mot de passe de 8 à 64 caractères, avec une majuscule, une minuscule, un chiffre et un signe, sans accent ni trait d'union. La limite de 64 a été choisie par l'IA, à partir de la demande « moins de 72 ».
+- Decision: 2026-12-23 — demandé par le porteur de projet : une fenêtre sur les cookies à la première visite. Elle informe et ne demande pas d'accord, car l'application n'a que le cookie de connexion.
 - Ordre : réglages Supabase, migration, script de vérification, puis essais à l'écran.
 - Decision: 2026-12-22 — validé par le porteur de projet : le prénom affiché est le premier mot du champ « Prénom et nom ».
 - Decision: 2026-12-22 — validé par le porteur de projet : les liens « Se connecter » de l'écran d'inscription apparaissent en tâche 2, avec la page de connexion.
