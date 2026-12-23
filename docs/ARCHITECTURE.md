@@ -1,10 +1,10 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.4.0
+version: 1.5.0
 status: final
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - EXPERIENCE.md
@@ -22,7 +22,7 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4).
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions.
 
 **D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.12](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
@@ -393,6 +393,9 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - L'adresse e-mail n'est pas vérifiée à l'inscription [Décision, H1].
 - Le portier renvoie un visiteur vers `/connexion`, puis vers la page demandée. Seule une adresse **interne** est acceptée pour ce retour.
 - Chaque page et chaque action revérifie la session. La doc Next.js 16 déconseille de compter sur le portier seul.
+- Cette vérification demande à Supabase si la session existe encore (`getUser`) [Décision du 2026-12-23]. `getClaims`, utilisé par le portier, ne suffit pas : il accepte une session fermée jusqu'à son expiration, 1 heure par défaut.
+- **Limite connue :** une personne qui interroge Supabase directement, sans passer par l'application, garde ses droits jusqu'à cette expiration. L'espace personnel reste protégé, car son ouverture est supprimée (AD-3).
+- « Se déconnecter » ferme seulement la session de l'appareil utilisé (portée `local` de Supabase) [Décision du 2026-12-23]. Seul un changement de mot de passe ferme toutes les sessions (AD-12).
 
 ### Droits d'accès
 

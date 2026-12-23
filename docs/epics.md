@@ -153,6 +153,8 @@ Une story est **terminée** quand :
 - les écrans du sprint sont testés avec le lecteur d'écran NVDA ;
 - à partir de la story 2.14, la version en ligne est mise à jour.
 
+**À la fin de chaque lot,** ses écrans passent un contrôle automatique d'accessibilité (Lighthouse ou axe).
+
 **Deux navigateurs :** pour jouer deux personnes à la fois, ouvrez une fenêtre normale et une fenêtre privée.
 
 ## Epic 1 — Comptes et espaces (E01)
@@ -190,9 +192,10 @@ En tant qu'utilisateur, je veux me connecter, afin que seules les personnes insc
 
 En tant qu'utilisateur, je veux un menu et un bouton de déconnexion, afin de me repérer et de quitter l'application sans risque.
 
-- [ ] Le menu s'ouvre et se ferme à 1280, 768, 390 et 320 px de large, à la souris et au clavier.
+- [ ] À 1280 px de large, le menu est toujours visible. À 768, 390 et 320 px, il s'ouvre et se ferme, à la souris et au clavier.
 - [ ] « Se déconnecter » me ramène à la connexion avec « Vous êtes déconnecté. »
 - [ ] Après la déconnexion, le bouton Retour du navigateur ne montre plus de page protégée.
+- [ ] Me déconnecter dans un navigateur laisse mon second navigateur connecté.
 - [ ] Une adresse inconnue affiche « Ce contenu n'existe pas ou ne vous est pas accessible. »
 
 *Repères : CAP-1, INV-1.*
@@ -248,7 +251,7 @@ En tant qu'utilisateur, je veux recevoir un lien par e-mail, afin de choisir un 
 
 - [ ] « Mot de passe oublié ? » apparaît sur la connexion ; l'e-mail arrive, et son lien me permet de choisir un nouveau mot de passe.
 - [ ] Utilisé une seconde fois, le lien est refusé et un nouveau lien m'est proposé.
-- [ ] Après le changement, un second navigateur déjà connecté est déconnecté.
+- [ ] Après le changement, un second navigateur déjà connecté est déconnecté dès la page ou l'action suivante.
 - [ ] Une quatrième demande dans l'heure est refusée, avec le temps d'attente.
 
 *Repères : CAP-1, INV-22 à INV-24, INV-30. Déjà prêt : Resend, le domaine `envoi.kerynovia.com` vérifié et les lignes DNS chez OVH. Reste à faire : la clé Resend et, avec votre accord, l'envoi des e-mails dans Supabase.*
@@ -300,6 +303,7 @@ En tant que collaborateur, je veux filtrer la bibliothèque, afin de réduire la
 - [ ] « Mes documents seulement » n'affiche que les miens.
 - [ ] Je peux ajouter jusqu'à 5 mots-clés à un document ; un sixième est refusé.
 - [ ] Un filtre sans résultat affiche un message et « Effacer les filtres ».
+- [ ] Au-delà de 20 documents, « Afficher plus » montre les suivants.
 
 *Repères : CAP-4, INV-2.*
 
@@ -520,7 +524,7 @@ L'epic 3 est terminé quand vous réussissez ce parcours en ligne, **sans clé G
 - [ ] un nouveau compte s'inscrit et arrive sur l'accueil (avec les premiers pas, si la 3.3 est faite) ;
 - [ ] il ajoute un document partagé, le retrouve par la recherche, le modifie et le supprime ;
 - [ ] il crée son espace, y range un dossier, le verrouille, puis un second compte ne trouve rien ;
-- [ ] l'administrateur reclasse un document et gère une catégorie ;
+- [ ] l'administrateur reclasse un document et gère une catégorie (si les 2.11 et 2.12 sont faites ; sinon, à rejouer avant le 25 janvier) ;
 - [ ] aucun bouton, lien ou texte ne parle d'une fonction d'IA absente.
 
 ## Epic 4 — IA (E03 + E04)
@@ -561,7 +565,7 @@ En tant que collaborateur, je veux que les documents ajoutés avant l'IA soient 
 - [ ] Un dossier personnel ancien ne peut pas être préparé tant que l'espace est verrouillé.
 - [ ] En administration, le filtre « Erreur » montre les documents partagés à préparer, et aucun dossier personnel.
 
-*Repères : CAP-6, CAP-11, CAP-12, INV-12, INV-25. Le bouton « Réessayer » évite un nouveau statut. Votre accord : lancement sur les données existantes.*
+*Repères : CAP-6, CAP-11, CAP-12, INV-12, INV-25. Le bouton « Réessayer » évite un nouveau statut. Le filtre « Erreur » utilise la liste de la 2.11 : si la 2.11 est reportée, ce critère est reporté avec elle. Votre accord : lancement sur les données existantes.*
 
 #### 4.4 — Chercher par le sens *(E03)*
 
@@ -582,9 +586,10 @@ En tant que nouvel arrivant, je veux chercher avec mes propres mots, afin de tro
 En tant que collaborateur, je veux poser une question en langage courant, afin d'obtenir une réponse fiable sans ouvrir plusieurs documents.
 
 - [ ] À « Comment facture-t-on un client indépendant ? », la réponse complète s'affiche et cite la procédure de facturation.
-- [ ] Les sources affichées sont de vrais documents de la bibliothèque, avec le badge « 🌐 Partagé ».
+- [ ] Tous les documents cités s'affichent en source, 8 au maximum ; ce sont de vrais documents de la bibliothèque, avec le badge « 🌐 Partagé ».
 - [ ] À une question hors sujet, je lis « Je n'ai pas trouvé cette information », sans source.
 - [ ] Une question de plus de 2 000 caractères est refusée, et mon texte est conservé.
+- [ ] « Copier la réponse » copie le texte de la réponse.
 
 *Repères : CAP-8, INV-14, INV-15, INV-17, INV-18, INV-19, OKR-1, OKR-2. La réponse arrive en une seule fois ; un simple message fait patienter. Dans cette story, l'assistant lit seulement les documents partagés. Taille à surveiller (A10). Votre accord : tables des conversations, messages et sources.*
 
@@ -605,7 +610,7 @@ En tant que collaborateur, je veux voir le passage utilisé, afin de vérifier l
 
 - [ ] Un clic sur une source ouvre le volet au bon endroit, avec le passage surligné.
 - [ ] Sous la réponse, une ligne indique le nombre de passages, de documents et l'ancienneté de l'information.
-- [ ] « À lire aussi » propose des documents trouvés mais non cités ; sans suggestion utile, la rubrique est absente.
+- [ ] « À lire aussi » propose jusqu'à 3 documents trouvés au-dessus du seuil de ressemblance, mais non cités ; s'il n'y en a aucun, la rubrique est absente.
 - [ ] Si le document est supprimé, la source devient « Document supprimé », n'est plus cliquable, et la réponse reste. C'est vrai aussi dans la conversation d'une autre personne.
 
 *Repères : CAP-8, INV-19, INV-32 (extraits), AD-7, S1, S2. Votre accord : effacement des extraits par la base.*
@@ -650,7 +655,7 @@ En tant que collaborateur, je veux interroger mes dossiers clients quand mon esp
 En tant que collaborateur, je veux un résumé proposé à l'ajout d'un long texte, afin que mes collègues comprennent l'essentiel en quelques secondes.
 
 - [ ] Pour un texte de plus de 300 mots, « Générer le résumé » propose 3 points que je peux corriger, puis valider ; ils s'affichent sur la page du document.
-- [ ] Sur 5 comptes rendus de test, chaque résumé fait 3 points et n'invente rien.
+- [ ] Sur 5 comptes rendus de test, chaque résumé fait 3 points, et je retrouve chaque point dans le texte d'origine.
 - [ ] Pour un texte de moins de 300 mots, l'étape est absente ; au-delà de 50 000 caractères, l'écran dit que le résumé porte sur le début.
 - [ ] IA coupée ou limite de 20 résumés atteinte, je peux quand même ajouter le document sans résumé.
 
@@ -828,7 +833,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 1. **4.10, le résumé automatique.** Le PRD permet de le faire passer après l'assistant.
 2. **2.12, la gestion des catégories.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD.
-3. **2.11, la gestion des documents par l'administrateur.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD.
+3. **2.11, la gestion des documents par l'administrateur.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD. Le critère « filtre Erreur » de la 4.3 est alors reporté avec elle.
 4. **« À lire aussi », dans la 4.6.** Le reste de la story est construit normalement.
 
 **Si vous prenez de l'avance,** ajoutez les options dans cet ordre : 3.5, 3.2, 4.12, 1.9.
@@ -866,6 +871,20 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | A12 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi | 4.9 |
 | A13 | INV-22 couvre toutes les clés secrètes ; un e-mail mal saisi oblige à créer un nouveau compte | PRD, EXPERIENCE.md |
 | A14 | epics.md est modifié d'abord, puis plan-sprints.md | En-tête |
+
+### Vos décisions du 2026-12-23
+
+| Point | Décision | Où |
+|---|---|---|
+| N1 | Comptes d'essai en `essai-…@kerynovia.com`, supprimés par vous en fin de sprint | 1.1 |
+| N2 | Chaque page et chaque action vérifie auprès de Supabase que la session existe encore | 1.2, 1.8 |
+| N3 | Menu toujours visible à 1280 px | 1.3 |
+| N4 | « Se déconnecter » ferme seulement l'appareil utilisé | 1.3 |
+| N5 | Si la 2.11 est reportée, le filtre « Erreur » de la 4.3 l'est aussi | 4.3, jalon |
+| N6 | Contrôle automatique d'accessibilité à chaque lot | Règles pour toutes les stories |
+| N7 | Critères ajoutés pour « Afficher plus » et « Copier la réponse » | 2.2, 4.5a |
+| N8 | Toutes les sources citées sont affichées, 8 au maximum | 4.5a |
+| N9 | Critères précisés pour « À lire aussi » et le résumé | 4.6, 4.10 |
 
 **Les découpages prévus (A10).** Ils se font en écrivant les fiches, au début du lot, sans retirer aucun critère.
 
@@ -909,5 +928,7 @@ Alignés le 2026-12-22, avec l'accord du porteur de projet.
 | [Tickets](../_bmad-output/initiative-nexamind-ai/tickets/tickets.toml) | Ordre et dépendances des lots ; story 9 en lecture seule, question du code identique ouverte |
 
 Alignés de nouveau le 2026-12-22, après le [contrôle de préparation](controle-preparation.md) : PRD v1.12 (avec HTML et PDF), ARCHITECTURE.md v1.4, EXPERIENCE.md, DESIGN.md, plan-sprints.md et tickets du lot E01.
+
+Alignés le 2026-12-23, après le troisième contrôle : ARCHITECTURE.md v1.5, EXPERIENCE.md, plan-sprints.md et tickets du lot E01. Le PRD ne change pas.
 
 Les fiches détaillées des stories d'E02 à E05 seront créées au début de chaque lot.

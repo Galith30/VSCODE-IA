@@ -39,7 +39,7 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 | Date | Question | Si la réponse est non |
 |---|---|---|
 | **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps passé par story. Si le rythme ne suit pas, reporter le résumé en 3 points (4.10). |
-| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter le résumé (4.10). Repousser après l'IA, mais avant le 25 janvier, la gestion des documents par l'administrateur (2.11) et celle des catégories (2.12). |
+| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter le résumé (4.10). Repousser après l'IA, mais avant le 25 janvier, la gestion des documents par l'administrateur (2.11) et celle des catégories (2.12). Le filtre « Erreur » de la 4.3 attend alors la 2.11. |
 | **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire seulement l'accueil (3.1). Commencer l'IA le 11. |
 | **10 janvier** | Les premiers pas (3.3) et la recherche avec Ctrl + K (3.4) sont-ils acceptés ? | Les reporter et commencer l'IA le 11. |
 | **18 janvier** | L'assistant répond-il avec ses sources ? | Reporter le résumé (4.10) s'il est encore prévu. Garder l'historique (4.8), les dossiers personnels (4.9), la question depuis l'accueil (4.11) et le contrôle de qualité (4.13). |

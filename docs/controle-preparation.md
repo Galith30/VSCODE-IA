@@ -1,15 +1,43 @@
 # NexaMind AI — Contrôle de préparation
 
-> **Date :** 22 décembre 2026, second contrôle, après les corrections. **Fait par :** Sofia, Product Owner BMAD, en mode rapide.
-> **But :** savoir si le projet est prêt à être construit.
+> **Date :** 23 décembre 2026, troisième contrôle, refait le même jour après les corrections. Il complète ceux du 22 décembre.
+> **Fait par :** Claude, avec les outils de tickets BMAD. Le workflow « bmad-check-implementation-readiness » n'est pas installé.
+> **But :** savoir si le projet est prêt à être construit. Rien n'est encore construit ni testé.
 
-## Décision : CONCERNS, sans blocage pour le sprint 1
+## Décision : prêt sous conditions
 
-**Le sprint 1 peut commencer par la story 1.1.** Les 4 points bloquants du premier contrôle sont traités, et aucune exigence n'a été supprimée.
+**Plus aucun document ne bloque la story 1.1.** Vous avez validé les trois réponses le 23 décembre 2026. Les corrections N1 à N9 sont appliquées dans les documents, et les contrôles ont été refaits.
 
-**Pourquoi pas PASS ?** Une seule fiche détaillée sur 42 est écrite, et quatre stories restent trop grosses. Vous avez accepté ces réserves : elles ne bloquent pas le départ, mais le projet entier n'est pas encore prêt à être construit.
+**Avant de lancer la 1.1, il vous reste deux gestes** : remplacer le mot de passe de la base, qui a été collé dans une conversation, et choisir les mots de passe d'essai. Vous vous connecterez à l'outil Supabase pendant la story, quand l'IA vous le demandera.
 
-**Les fiches des lots E02 à E05 ne bloquent pas le sprint 1.** Elles seront écrites au début de chaque lot, ou juste avant chaque story.
+**Pourquoi pas « prêt » ?** Les stories 1.2 et suivantes n'ont pas encore leur fiche, et quatre stories restent à couper en deux (R1 et R2, déjà acceptées).
+
+## Points trouvés le 23 décembre
+
+| # | Bloque | Problème constaté | Solution proposée | État |
+|---|---|---|---|---|
+| **P1** | 1.1 | Vos 5 accords et votre connexion à l'outil Supabase n'étaient pas donnés. La base est vide, et la vérification de l'e-mail est encore active : ce réglage se fera au début de la 1.1. | Donner les accords du [suivi du sprint 1](suivi-sprint-1.md#avant-de-commencer-la-11). | Accords donnés ; connexion à faire |
+| **N1** | Tests de la 1.1 | Supabase refuse les adresses d'exemple et de test, du type `@example.com`. De plus, aucun document ne dit comment supprimer les comptes créés par les tests, et la clé secrète n'arrive qu'à la 1.4. | Adresses fictives sur votre domaine, avec un préfixe reconnaissable (`essai-…@kerynovia.com`). Aucun e-mail n'est envoyé, une fois la vérification désactivée. Vous supprimez ces comptes dans Supabase en fin de sprint. | Corrigé : fiche 1.1, suivi |
+| **R1** | 1.2 et suivantes | Seule la story 1.1 a une fiche détaillée. | Écrire chaque fiche juste avant sa story (réserve déjà acceptée). | Accepté |
+| **N2** | 1.2, puis 1.8 | La 1.8 exige qu'un second navigateur soit déconnecté après un changement de mot de passe. Or le contrôle de session déjà en place (`getClaims`) accepte une session fermée jusqu'à son expiration, soit 1 heure par défaut. Le critère échouerait. | Sur chaque page et action protégée, demander à Supabase si la session existe encore (`getUser`). Limite restante : une personne qui interroge Supabase directement garde ses droits jusqu'à l'expiration, mais pas l'accès à l'espace personnel, qui est refermé. | Corrigé : ARCHITECTURE.md, epics.md, tickets |
+| **N3** | 1.3 | Le critère « le menu s'ouvre et se ferme à 1280 px » contredit l'UX et le ticket E01 : dès 1024 px, le menu est fixe. Le critère est impossible à réussir. | « À 1280 px, le menu est toujours visible. À 768, 390 et 320 px, il s'ouvre et se ferme, à la souris et au clavier. » À corriger dans epics.md et dans le ticket 3. | Corrigé : epics.md, ticket 3 |
+| **N4** | 1.3 | Par défaut, la déconnexion de Supabase ferme la session sur **tous** les appareils. Le ticket E01 demande de fermer seulement la session en cours. | Le préciser dans la fiche 1.3, avec un test à deux navigateurs : se déconnecter dans l'un laisse l'autre connecté. | Corrigé : ARCHITECTURE.md, EXPERIENCE.md, epics.md, ticket 3 |
+
+## Améliorations non bloquantes
+
+Toutes ont été appliquées le 23 décembre, dans epics.md, et aussi dans EXPERIENCE.md (N8, N9) et plan-sprints.md (N5).
+
+| # | Avant | Problème constaté | Solution proposée |
+|---|---|---|---|
+| **N5** | Le 3 janvier | En cas de retard, les 2.11 et 2.12 passent après l'IA. Mais la 4.3 (sprint 7) utilise la liste d'administration créée par la 2.11, et le jalon « sans IA » demande de reclasser un document et de gérer une catégorie. | Si la 2.11 est reportée, le critère « filtre Erreur » de la 4.3 est reporté avec elle. Le jalon indique « si les 2.11 et 2.12 sont faites », et ces points sont rejoués avant le 25 janvier. |
+| **N6** | Fin du lot E01 | L'UX demande un contrôle automatique d'accessibilité (Lighthouse ou axe) à chaque lot. epics.md ne le reprend pas. | L'ajouter aux règles communes d'epics.md. |
+| **N7** | Fiches 2.2 et 4.5a | Deux éléments de l'UX n'ont aucun critère : « Afficher plus » après 20 documents, et « Copier la réponse ». | Ajouter un critère dans chacune de ces deux fiches. |
+| **N8** | Fiches 4.5a et 4.6 | L'UX affiche 1 à 5 sources, alors que l'IA peut recevoir 8 passages, donc jusqu'à 8 documents. INV-19 demande d'afficher tous les documents utilisés. | Afficher tous les documents réellement cités, jusqu'à 8. |
+| **N9** | Fiches 4.6 et 4.10 | Deux critères sont trop vagues : « sans suggestion utile » et « n'invente rien ». | 4.6 : une suggestion est un document trouvé au-dessus du seuil de ressemblance, mais non cité. 4.10 : vous retrouvez chaque point du résumé dans le texte d'origine. |
+
+**Limite connue, à assumer devant le jury :** l'inscription dit si une adresse e-mail a déjà un compte, alors que « Mot de passe oublié » le cache. C'est votre choix validé, plus simple pour l'utilisateur.
+
+**Journal de bord :** plusieurs cases des étapes 1 à 6 sont encore « à compléter ». Le jury évalue cette démarche.
 
 ## Réserves acceptées
 
@@ -41,7 +69,7 @@ Sans ces éléments, les stories concernées ne peuvent pas avancer.
 
 ## Corrections appliquées
 
-Toutes ont été validées par vous le 22 décembre 2026.
+Toutes ont été validées par vous le 22 décembre 2026. Elles concernent les deux premiers contrôles ; les points N1 à N9 sont traités plus haut.
 
 | # | Problème trouvé au premier contrôle | Ce qui a été fait | Document |
 |---|---|---|---|
@@ -66,11 +94,13 @@ Toutes ont été validées par vous le 22 décembre 2026.
 
 ## Résultat des trois contrôles
 
-**1. Cohérence.** Les rôles, les droits, l'ordre des lots et les 42 stories concordent. Les règles recopiées dans le ticket E01 sont identiques à celles du PRD. Je ne connais plus d'écart ouvert entre les documents. Les maquettes montrent l'application finale : en cas d'écart, EXPERIENCE.md gagne.
+**1. Cohérence.** Les rôles, les droits, les données et l'ordre des lots concordent. Les règles recopiées dans le ticket E01 sont identiques à celles du PRD. Je ne connais plus d'écart ouvert entre les documents. Les maquettes montrent l'application finale : en cas d'écart, EXPERIENCE.md gagne.
 
-**2. Couverture.** Les 12 fonctionnalités, 34 règles et 6 objectifs du PRD ont tous une story, comme les 49 exigences du lot E01. Je n'ai trouvé ni story sans besoin, ni story en double.
+**2. Couverture.** Les 12 fonctionnalités, 34 règles et 6 objectifs du PRD ont tous une story, comme les 49 exigences du lot E01. Je n'ai trouvé ni exigence oubliée, ni story sans besoin, ni story en double. La 3.5 (option) répond à la contrainte C2 de l'UX, et non à une exigence du PRD.
 
-**3. Critères.** Les 42 stories ont chacune entre 3 et 6 critères auxquels on peut répondre par oui ou par non. Les manques du premier contrôle sont comblés.
+**3. Critères.** Les 42 stories ont chacune entre 3 et 6 critères, soit 174 au total. Les critères impossibles ou vagues ont été corrigés (N2, N3, N9).
+
+**4. IA et RAG.** Les prérequis sont décrits : crédit Gemini, extension pgvector, limites et plafond. Les critères sont chiffrés : 10 questions de test, 5 hors sujet, 10 pièges et 10 recherches. Ces jeux de test restent à écrire, dans la story 2.13.
 
 ## Exigences, stories et vérification
 
@@ -153,9 +183,9 @@ Les règles communes d'epics.md s'ajoutent à chaque story : états d'erreur de 
 
 | Story | Réussite | Erreur | Refus d'accès | Remarque |
 |---|---|---|---|---|
-| **1.1** Créer son compte | Oui | Oui | Oui | **Prête** ; seule fiche écrite |
-| 1.2 Se connecter | Oui | Oui | Oui | Textes et détails décidés |
-| 1.3 Menu et déconnexion | Oui | Oui | Oui | |
+| **1.1** Créer son compte | Oui | Oui | Oui | **Prête** ; accords donnés |
+| 1.2 Se connecter | Oui | Oui | Oui | Contrôle de session décidé (N2) |
+| 1.3 Menu et déconnexion | Oui | Oui | Oui | N3 et N4 corrigés |
 | 1.4 Liste des utilisateurs | Oui | Oui | Oui | Votre accord et la clé secrète |
 | 1.5 Créer son espace | Oui | Oui | Oui | |
 | 1.6 Ouvrir et verrouiller | Oui | Oui | Oui | |
@@ -183,7 +213,7 @@ Les règles communes d'epics.md s'ajoutent à chaque story : états d'erreur de 
 | 3.5 Hors connexion (option) | Oui | Oui | — | |
 | 4.1 Préparer | Oui | Oui | — | À couper en deux ; prérequis de l'IA |
 | 4.2 Limiter le coût | Oui | Oui | — | |
-| 4.3 Documents déjà présents | Oui | Oui | Oui | |
+| 4.3 Documents déjà présents | Oui | Oui | Oui | Dépend de la 2.11 (N5) |
 | 4.4 Chercher par le sens | Oui | Oui | Oui | |
 | 4.5a Réponse avec sources | Oui | Oui | Fiche | Taille à surveiller |
 | 4.5b Réponse qui s'écrit | Oui | Oui | — | |
@@ -196,11 +226,24 @@ Les règles communes d'epics.md s'ajoutent à chaque story : états d'erreur de 
 | 4.12 Assistant partout (option) | Oui | Oui | Oui | |
 | 4.13 Preuve de qualité | Oui | — | Oui | |
 
-## Première story prête
+## Ordre de réalisation et première story
 
-**La story 1.1, « Créer son compte »**, est la seule prête aujourd'hui. Elle ne dépend d'aucune autre, et sa fiche contient 5 exigences et 13 vérifications. Elle commence par votre accord sur les changements Supabase. La suivante est la 1.2, dès que sa fiche sera écrite.
+1. **Comptes et espaces :** 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8 (option : 1.9).
+2. **Bibliothèque :** 2.1 à 2.14, dans l'ordre.
+3. **Accueil :** 3.1, 3.3, 3.4 (options : 3.2, 3.5), puis le jalon « sans IA ».
+4. **IA :** 4.1 à 4.4, 4.5a, 4.5b, 4.6 à 4.11, puis 4.13 (option : 4.12).
 
-## Vos réponses aux 3 questions
+**La première story est la 1.1, « Créer son compte ».** Elle ne dépend d'aucune autre, et sa fiche contient 5 exigences et 13 vérifications. C'est la seule dont la fiche est écrite. Elle peut commencer quand vous le demanderez, après les deux gestes indiqués dans la décision.
+
+Le [suivi du sprint 1](suivi-sprint-1.md) existe déjà. Le workflow « bmad-sprint-planning » n'est pas installé ; ce suivi le remplace.
+
+## Vos réponses du 23 décembre
+
+1. **Démarrage de la 1.1 :** les 5 accords sont donnés, avec des adresses d'essai en `essai-…@kerynovia.com`.
+2. **Sessions :** chaque session est vérifiée auprès de Supabase, et la déconnexion ne ferme que l'appareil utilisé.
+3. **Corrections des documents :** N3 et N5 à N9 sont appliquées comme proposé.
+
+## Vos réponses du 22 décembre
 
 Le 22 décembre 2026, vous avez accepté les trois réponses proposées :
 
@@ -214,10 +257,15 @@ Le 22 décembre 2026, vous avez accepté les trois réponses proposées :
 - [PRD v1.12](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md)
 - Tickets : [initiative](../_bmad-output/initiative-nexamind-ai/initiative-nexamind-ai.md), [liste des lots](../_bmad-output/initiative-nexamind-ai/tickets/tickets.toml), [lot E01](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/epic-comptes-et-espaces.md), [ses stories](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/tickets.toml) et [fiche 1.1](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-nouveau-collaborateur-cree-son-compte.md)
 - [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [epics.md](epics.md), [plan-sprints.md](plan-sprints.md) et [enonce-challenge.md](enonce-challenge.md)
+- [Note de cadrage](note-de-cadrage.md.odt), relue cette fois. Elle donnait les mêmes droits à tous ; le PRD remplace ce choix par deux rôles.
 - En complément : [journal de bord](journal-vibe-coding.md), [maquettes de connexion et d'inscription](maquettes/ecrans-secondaires.html), et le code de départ
 
-**Contrôles automatiques :** les outils BMAD déjà installés ne trouvent aucune exigence sans story ni erreur d'ordre. Leurs 74 alertes portent sur la forme : 70 sur le mot anglais « shall », que vous avez choisi d'ignorer, et 4 sur des phrases longues. Les liens internes des documents du dossier docs et du PRD sont tous valides.
+**Documents absents ou non validés :** aucun document principal ne manque ; le PRD, l'UX, l'architecture et epics.md sont validés. Il manque 41 fiches de story sur 42, ce qui est prévu (R1). La seule question ouverte porte sur la 1.9, en option.
+
+**Contrôles automatiques du 23 décembre :** l'outil de tickets BMAD ne trouve aucune exigence sans story ni erreur d'ordre dans le lot E01. Les 277 liens internes sont valides. Les versions prévues de Gemini, pdf.js, Zod, Vitest et de l'outil Supabase existent bien.
 
 **Secrets :** une recherche dans les fichiers suivis et l'historique Git n'a trouvé aucune clé connue (Supabase, Google). Elle ne prouve pas l'absence de tout mot de passe. La maquette de l'espace personnel contient un code d'exemple public : ne l'utilisez jamais comme vrai code.
 
-**Limites :** c'est une relecture rapide des documents, faite sans second relecteur. La note de cadrage n'a pas été relue. Supabase, Vercel, Resend et Gemini n'ont pas été consultés, et aucun test de l'application n'a été lancé.
+**Supabase, en lecture seule :** le projet de développement est actif, à Francfort. Il ne contient aucune table de l'application, aucun compte et aucune migration. Le projet est déjà relié : l'adresse et la clé publique de `.env.local` sont les bonnes, et le service répond.
+
+**Limites :** c'est une relecture des documents, faite sans second relecteur. Vercel, Resend et Gemini n'ont pas été consultés. Les constats sur les sessions viennent de la documentation Supabase et du code installé, pas d'un essai.

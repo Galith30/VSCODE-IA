@@ -66,6 +66,8 @@ Verify: Une personne crée un compte en moins d'une minute et lit « Bonjour » 
 - Accord à demander avant tout changement Supabase (projet de développement) : 1) désactiver la vérification de l'e-mail ; 2) fixer le mot de passe à 8 caractères minimum ; 3) créer par migration la table des profils, ses règles de lecture et la création automatique du profil ; 4) créer des comptes d'essai fictifs.
 - Decision: 2026-12-22 — validé par le porteur de projet : le dépôt GitHub est public. Les mots de passe des comptes d'essai sont lus dans `.env.local`, jamais écrits dans le code, les tests, les documents ou les messages de commit.
 - Decision: 2026-12-22 — validé par le porteur de projet : aucune bibliothèque de composants ; les composants sont faits avec Tailwind CSS.
+- Decision: 2026-12-23 — validé par le porteur de projet : les 4 changements Supabase ci-dessus et l'installation des outils sont acceptés.
+- Decision: 2026-12-23 — validé par le porteur de projet : les comptes d'essai utilisent des adresses `essai-…@kerynovia.com`, car Supabase refuse les domaines d'exemple et de test. Désactiver la vérification de l'e-mail avant de les créer. Le porteur de projet les supprime dans Supabase en fin de sprint.
 - Outils à installer dans le projet : Zod, Vitest et la CLI Supabase, aux versions d'ARCHITECTURE.md.
 - Decision: 2026-12-22 — validé par le porteur de projet : le prénom affiché est le premier mot du champ « Prénom et nom ».
 - Decision: 2026-12-22 — validé par le porteur de projet : les liens « Se connecter » de l'écran d'inscription apparaissent en tâche 2, avec la page de connexion.

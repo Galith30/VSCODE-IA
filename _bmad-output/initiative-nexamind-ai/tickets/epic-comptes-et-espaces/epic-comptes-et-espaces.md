@@ -160,5 +160,6 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - Decision: 2026-12-22 — réserve acceptée par le porteur de projet : la fiche détaillée de chaque tâche est écrite juste avant sa construction. Une tâche sans fiche n'est pas prête et ne commence pas.
 - Decision: 2026-12-22 — validé par le porteur de projet : le dépôt GitHub est public ; aucun mot de passe, code ou clé n'y figure, y compris pour les comptes d'essai (règle commune 6 de docs/epics.md).
 - Decision: 2026-12-22 — validé par le porteur de projet : le nom et le rôle sont lisibles par tout utilisateur connecté, pour afficher l'auteur d'un document ; l'e-mail et la date d'inscription sont réservés à l'administrateur.
+- Decision: 2026-12-23 — validé par le porteur de projet : chaque page et chaque action vérifie auprès de Supabase que la session existe encore ; « Se déconnecter » ferme seulement la session de l'appareil utilisé.
 - Open question: (porteur de projet, seulement si la tâche 9 est construite) que faire si le nouveau code choisi est identique à celui d'un espace archivé ? Le refuser révélerait l'ancien code.
 - Assumption: la tâche 9 modifiera d'abord AD-5, dont la liste fermée n'autorise ni l'archivage ni la suppression d'un espace.

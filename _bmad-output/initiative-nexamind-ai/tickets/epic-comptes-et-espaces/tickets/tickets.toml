@@ -31,7 +31,7 @@ after = [1]
 hitl = false
 risk = "high"
 references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-1--connexion", "design — docs/EXPERIENCE.md#écran-2--inscription", "design — docs/maquettes/ecrans-secondaires.html#inscription", "design — docs/maquettes/ecrans-secondaires.html#connexion", "architecture — docs/ARCHITECTURE.md (Règles communes, Comptes)"]
-notes = ["Decision: 2026-12-22 — validé par le porteur de projet : mettre en place dans cette tâche les liens « Se connecter » de l'écran d'inscription, sous le formulaire et dans le message « Cette adresse e-mail a déjà un compte. »", "Decision: 2026-12-22 — validé par le porteur de projet, à reprendre dans la fiche : textes provisoires de la connexion (docs/EXPERIENCE.md, Avant l'arrivée de l'IA) ; un utilisateur connecté qui ouvre l'inscription va à l'accueil ; code d'erreur IDENTIFIANTS_INCORRECTS ; lien « Mot de passe oublié ? » absent jusqu'à la tâche 8 ; tests de l'adresse de retour externe et de la session expirée."]
+notes = ["Decision: 2026-12-22 — validé par le porteur de projet : mettre en place dans cette tâche les liens « Se connecter » de l'écran d'inscription, sous le formulaire et dans le message « Cette adresse e-mail a déjà un compte. »", "Decision: 2026-12-22 — validé par le porteur de projet, à reprendre dans la fiche : textes provisoires de la connexion (docs/EXPERIENCE.md, Avant l'arrivée de l'IA) ; un utilisateur connecté qui ouvre l'inscription va à l'accueil ; code d'erreur IDENTIFIANTS_INCORRECTS ; lien « Mot de passe oublié ? » absent jusqu'à la tâche 8 ; tests de l'adresse de retour externe et de la session expirée.", "Decision: 2026-12-23 — validé par le porteur de projet, à reprendre dans la fiche : chaque page et chaque action vérifie auprès de Supabase que la session existe encore (docs/ARCHITECTURE.md, Comptes) ; tester une session fermée depuis un autre navigateur."]
 refine = true
 
 [[entry]]
@@ -39,7 +39,7 @@ id = 3
 type = "story"
 title = "Un utilisateur se repère dans le menu et se déconnecte"
 description = "Un utilisateur connecté navigue avec la barre latérale, sur ordinateur comme sur téléphone, et se déconnecte. Une adresse inconnue affiche une page claire."
-verify = "À 1280, 768, 390 et 320 px, le menu s'ouvre à la souris et au clavier ; après la déconnexion, le bouton Retour ne montre plus de page protégée."
+verify = "À 1280 px, le menu est toujours visible ; à 768, 390 et 320 px, il s'ouvre et se ferme à la souris et au clavier. Se déconnecter dans un navigateur laisse le second connecté ; après la déconnexion, le bouton Retour ne montre plus de page protégée."
 covers = ["E01-REQ-13", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17"]
 okrs = []
 invariants = ["INV-1"]
@@ -48,6 +48,7 @@ after = [2]
 hitl = false
 risk = "low"
 references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#navigation", "design — docs/EXPERIENCE.md#états-communs", "design — docs/maquettes/tableau-de-bord.html"]
+notes = ["Decision: 2026-12-23 — validé par le porteur de projet, à reprendre dans la fiche : la déconnexion ferme seulement la session de l'appareil utilisé (portée local de Supabase)."]
 refine = true
 
 [[entry]]
@@ -129,7 +130,7 @@ after = [6]
 hitl = true
 risk = "high"
 references = ["design — docs/DESIGN.md#components", "design — docs/EXPERIENCE.md#écran-10--mot-de-passe-oublié", "design — docs/maquettes/ecrans-secondaires.html#mot-de-passe", "architecture — docs/ARCHITECTURE.md (AD-5, AD-12, Hébergement et coûts)"]
-notes = ["2026-12-22 — déjà fait par le porteur de projet : le domaine envoi.kerynovia.com est vérifié chez Resend (région Irlande, eu-west-1) et les lignes DNS sont en place chez OVH, DMARC compris.", "Reste à faire dans cette tâche : créer la clé Resend, puis régler l'envoi des e-mails dans Supabase, avec l'accord du porteur de projet.", "Decision: 2026-12-22 — validé par le porteur de projet : cette tâche ajoute le lien « Mot de passe oublié ? » sur la connexion."]
+notes = ["2026-12-22 — déjà fait par le porteur de projet : le domaine envoi.kerynovia.com est vérifié chez Resend (région Irlande, eu-west-1) et les lignes DNS sont en place chez OVH, DMARC compris.", "Reste à faire dans cette tâche : créer la clé Resend, puis régler l'envoi des e-mails dans Supabase, avec l'accord du porteur de projet.", "Decision: 2026-12-22 — validé par le porteur de projet : cette tâche ajoute le lien « Mot de passe oublié ? » sur la connexion.", "Decision: 2026-12-23 — validé par le porteur de projet : le second navigateur est déconnecté dès la page ou l'action suivante, grâce à la vérification de session de la tâche 2."]
 refine = true
 
 [[entry]]

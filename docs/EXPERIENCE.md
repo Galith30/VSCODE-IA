@@ -1,7 +1,7 @@
 ---
 name: NexaMind AI
 status: final
-updated: 2026-12-22
+updated: 2026-12-23
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - DESIGN.md
@@ -192,7 +192,7 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 | Composant | Où | Comportement |
 |---|---|---|
 | **Barre de question** | Tableau de bord, Assistant | Zone de texte qui s'agrandit jusqu'à 6 lignes. **Entrée** envoie, **Maj + Entrée** va à la ligne. Bouton « Envoyer » désactivé tant que le champ est vide. 2 000 caractères au maximum [Décision du 2026-12-22] : au-delà, « Votre question est trop longue. Raccourcissez-la pour l'envoyer. » Au Tableau de bord, envoyer ouvre l'Assistant avec une nouvelle conversation. La portée est toujours affichée [PRD INV-16] : au Tableau de bord, une ligne sous la barre (« Réponses fondées sur les documents partagés », ou « … et sur votre espace personnel ») ; dans l'Assistant, un bandeau en haut du chat (« 🌐 Interroge : Partagés uniquement » + « Ouvrir mon espace », ou « 🔓 Interroge : Partagés + Espace personnel »). |
-| **Réponse de l'assistant** | Assistant | Le texte s'affiche **au fur et à mesure** de sa rédaction [PRD OKR-3]. Sous la réponse, dans cet ordre : la **ligne de preuve** ([S2](#touches-signature)), « Sources » (1 à 5 pilules de source) puis, si utile, « À lire aussi » (2 ou 3 documents suggérés) [PRD CAP-8]. Bouton « Copier la réponse ». |
+| **Réponse de l'assistant** | Assistant | Le texte s'affiche **au fur et à mesure** de sa rédaction [PRD OKR-3]. Sous la réponse, dans cet ordre : la **ligne de preuve** ([S2](#touches-signature)), « Sources » (une pilule par document cité, 8 au maximum [Décision du 2026-12-23]) puis « À lire aussi » (jusqu'à 3 documents au-dessus du seuil de ressemblance, mais non cités ; rubrique absente s'il n'y en a aucun) [PRD CAP-8]. Bouton « Copier la réponse ». |
 | **Source citée (pilule)** | Assistant | Pilule bleue avec globe (partagée) ou ambre avec cadenas, « Personnel · {titre} » [PRD INV-20]. Clic : ouvre le **volet de lecture** sur le passage cité, surligné ([S1](#touches-signature)), sans quitter la conversation [Décision, fusion]. Si l'espace s'est verrouillé entre-temps, le clic ouvre la fenêtre du code. Si le document a été **supprimé**, la pilule devient « Document supprimé », garde son icône (globe ou cadenas) et n'est plus cliquable ; la réponse reste affichée [Décision du 2026-12-22, PRD INV-32]. |
 | **Volet de lecture** | Assistant, Bibliothèque, Tableau de bord | Glisse depuis la droite (plein écran sur téléphone). Badges, titre, auteur et date, **résumé en 3 points**, contenu complet, puis « Ouvrir la page du document » (écran 7) et « Demander à l'assistant ». Se ferme par ✕, Échap ou clic sur le voile ; le focus revient à la pilule ou au titre d'origine. |
 | **Palette Ctrl + K** | Partout | Voir [S4](#touches-signature). |
@@ -236,7 +236,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Erreur de formulaire** | Message sous chaque champ fautif + résumé en haut du formulaire (« 2 champs à corriger ») qui reçoit le focus, avec des liens vers les champs. |
 | **Accès refusé** | Pour un document partagé d'un autre : le bouton n'existe simplement pas. Pour une adresse interdite tapée à la main (le document personnel d'un autre, `/admin` pour un collaborateur) : page « Ce contenu n'existe pas ou ne vous est pas accessible. » + « Retour à l'accueil ». On ne révèle jamais qu'un document personnel existe [PRD INV-3]. |
 | **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. Il est lié au compte : une autre personne qui se connecte ensuite ne le voit pas. |
-| **Déconnexion** | « Se déconnecter » ferme la session **et verrouille l'espace personnel**. Le brouillon de question et la liste des derniers documents ouverts sont effacés [Décision du 2026-12-22]. Retour à la Connexion avec le message « Vous êtes déconnecté. » [Décision]. |
+| **Déconnexion** | « Se déconnecter » ferme la session de l'appareil utilisé **et y verrouille l'espace personnel** ; les autres appareils restent connectés [Décision du 2026-12-23]. Le brouillon de question et la liste des derniers documents ouverts sont effacés [Décision du 2026-12-22]. Retour à la Connexion avec le message « Vous êtes déconnecté. » [Décision]. |
 | **Action réussie** | Message flottant de confirmation (« Document ajouté », « Catégorie renommée », « Document supprimé »…). |
 | **Complet** | L'écran normal décrit dans [Écrans](#écrans). |
 
@@ -299,7 +299,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 - **Contenu du fil :** questions (bulles indigo à droite), réponses (bulles blanches à gauche, précédées du symbole constellation), et sous chaque réponse :
   - **Ligne de preuve** : « ✓ Fondée sur 3 passages de 2 documents · mis à jour il y a 4 jours » ([S2](#touches-signature)) ;
   - **Sources** : pilules cliquables (globe + titre, ou cadenas + « Personnel · titre ») qui ouvrent le volet de lecture au passage cité [PRD INV-19, INV-20] ;
-  - **À lire aussi** : 2 ou 3 documents suggérés (surtout utile au nouvel arrivant) [PRD CAP-8] ;
+  - **À lire aussi** : jusqu'à 3 documents suggérés (surtout utile au nouvel arrivant) [PRD CAP-8] ;
   - action « Copier ».
 - **Portée affichée en haut du chat** [PRD INV-16] : bandeau bleu « 🌐 Interroge : Partagés uniquement » avec le lien « Ouvrir mon espace », ou bandeau ambre « 🔓 Interroge : Partagés + Espace personnel ».
 
@@ -636,6 +636,8 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D45 | Un utilisateur connecté qui ouvre l'inscription va au Tableau de bord | [Architecture de l'information](#architecture-de-linformation) |
 | D46 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi (complète D1) | [Assistant](#écran-4--assistant), [Composants](#composants--comportements) |
 | D47 | L'adresse d'un document personnel verrouillé demande le code à son propriétaire, sans titre ni nombre | [Document](#écran-7--document) |
+| D48 | « Se déconnecter » ne ferme que l'appareil utilisé (2026-12-23) | [États communs](#états-communs) |
+| D49 | Tous les documents cités sont affichés en source, 8 au maximum ; « À lire aussi » en propose 3 au maximum (2026-12-23) | [Composants](#composants--comportements) |
 
 ## Vérification BMAD
 
