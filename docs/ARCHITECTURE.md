@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.5.0
+version: 1.6.0
 status: final
 created: 2026-12-22
 updated: 2026-12-23
@@ -13,6 +13,7 @@ sources:
   - "Découpage du lot E01 validé par le porteur de projet, 2026-12-22 : compte administrateur, documents personnels, mise en ligne en E02"
   - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : epics.md (ordre E01, E02, E05, E03, E04)"
   - "Contrôle de préparation, corrections validées par le porteur de projet, 2026-12-22 : controle-preparation.md"
+  - "Règles de la formation, données par le porteur de projet, 2026-12-23 : SQL Editor, vérifications en SQL, IA à la séquence 9, mise en ligne à la séquence 12"
   - "Code existant : package.json, next.config.ts, src/proxy.ts, src/lib/supabase/"
   - "Documentation Next.js 16.5.3 installée : node_modules/next/dist/docs/"
   - "Pages officielles de Supabase, Vercel, Gemini et Resend, consultées le 2026-12-22 (voir « Sources vérifiées »)"
@@ -22,9 +23,9 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions.
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions. La version 1.6, du même jour, applique les [règles de la formation](epics.md#règles-de-ma-formation).
 
-**D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.12](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
+**D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.13](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
 ## Sommaire
 
@@ -94,8 +95,8 @@ NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle 
 | **@google/genai** | 3.12.0, à installer | Appeler Gemini | C'est l'outil officiel de Google, pour les deux modèles. |
 | **pdf.js** (`pdfjs-dist`) [PRD] | 6.5.438, à installer | Lire le texte des PDF dans le navigateur | Le serveur n'a pas à traiter de gros fichiers. |
 | **Zod** | 4.6.7, à installer | Vérifier les données reçues | Une donnée mal formée est refusée avant d'atteindre la base. |
-| **Vitest** | 5.1.2, à installer | Tests automatiques | Il rejoue les tests de confidentialité après chaque changement. |
-| **CLI Supabase** | 3.7.0, à installer | Gérer les migrations | La base peut être reconstruite à l'identique. |
+| **Vitest** | 5.1.2, à installer | Tester les règles du code, sans compte ni connexion à Supabase | Il vérifie en quelques secondes une adresse de retour ou un champ de formulaire. |
+| **SQL Editor de Supabase** [Décision] | Dans le site Supabase | Lancer les migrations et les vérifications | C'est la méthode de la formation : rien à installer, et le porteur de projet voit ce qu'il lance. |
 | **Resend** | Service en ligne | Envoyer les e-mails | 100 e-mails gratuits par jour, et il se branche sur Supabase. |
 | **Vercel** [Décision] | Offre Hobby | Mettre l'application en ligne | Il est fait par les créateurs de Next.js : presque rien à régler. |
 
@@ -285,7 +286,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-2 — Les droits sont dans la base
 - **Concerne :** tous les lots (INV-2 à INV-4, INV-10 à INV-14, INV-21).
 - **Évite :** une fuite causée par un filtre oublié dans une page.
-- **Règle :** chaque table a la RLS activée. Les lectures et modifications faites pour un utilisateur utilisent **sa** session, jamais la clé secrète.
+- **Règle :** chaque table a la RLS activée et des droits donnés explicitement à chaque rôle (voir [Changements et vérifications de la base](#changements-et-vérifications-de-la-base)). Les lectures et modifications faites pour un utilisateur utilisent **sa** session, jamais la clé secrète.
 - **Pourquoi :** une seule règle, au plus près des données, protège tous les écrans à la fois.
 
 ### AD-3 — Espace verrouillé = données invisibles dans la base
@@ -397,6 +398,17 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Limite connue :** une personne qui interroge Supabase directement, sans passer par l'application, garde ses droits jusqu'à cette expiration. L'espace personnel reste protégé, car son ouverture est supprimée (AD-3).
 - « Se déconnecter » ferme seulement la session de l'appareil utilisé (portée `local` de Supabase) [Décision du 2026-12-23]. Seul un changement de mot de passe ferme toutes les sessions (AD-12).
 
+### Changements et vérifications de la base
+
+Règles de la formation [Décision du 2026-12-23] :
+
+- **Migration :** l'IA écrit un fichier SQL numéroté dans `supabase/migrations/`. Après son accord, le porteur de projet le lance lui-même dans le SQL Editor, une seule fois et dans l'ordre. Aucun outil Supabase en ligne de commande n'est utilisé.
+- **Droits sur les tables [Décision du 2026-12-23] :** chaque migration qui crée une table active la RLS et donne explicitement (`GRANT`) les droits strictement nécessaires à `anon` (visiteur), `authenticated` (utilisateur connecté) et `service_role` (clé secrète). Elle ne compte jamais sur les droits automatiques de Supabase, et retire (`REVOKE`) les droits inutiles. Un rôle qui n'a besoin de rien ne reçoit rien. La RLS choisit les lignes ; ces droits choisissent les actions permises : il faut les deux.
+- **Suivi :** Supabase ne note pas ce qui est lancé dans le SQL Editor. La date de lancement est donc écrite dans le suivi du sprint.
+- **Vérification de sécurité :** l'IA écrit un script SQL dans `supabase/verifications/`. Il crée ses propres comptes fictifs, joue les accès interdits à la place d'un visiteur, d'un collaborateur ou de l'administrateur, contrôle que la RLS est active et que chaque rôle a exactement les droits prévus, affiche « OK » ou « ÉCHEC » pour chaque test, puis **annule tout**, même en cas d'erreur. Le SQL Editor montre surtout le dernier résultat : le script les présente donc tous ensemble.
+- **Comptes d'essai :** aucun script ne s'y connecte. Le porteur de projet les utilise à l'écran.
+- **Limite connue :** ce script contrôle les règles de la base, pas les réglages des comptes ni les écrans. Ceux-ci se vérifient dans Supabase et dans le navigateur.
+
 ### Droits d'accès
 
 | Action | Collaborateur | Administrateur |
@@ -451,7 +463,7 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 | Identifiants | UUID (suite aléatoire), pour qu'on ne puisse pas deviner une adresse |
 | Dates | Enregistrées en temps universel (UTC), affichées à l'heure de Paris |
 | Modifications | Actions serveur de Next.js ; adresses dédiées pour l'assistant et l'envoi du texte d'un document |
-| Changements de la base | Uniquement par migration, jamais à la main dans Supabase |
+| Changements de la base | Uniquement par un fichier de `supabase/migrations/`, lancé par le porteur de projet dans le SQL Editor ; jamais de changement sans fichier |
 | Statuts en direct | L'écran redemande le statut toutes les 3 secondes, seulement pendant une préparation |
 | Réglages | Noms des modèles, prix, seuil, limites et plafond dans un seul fichier de configuration |
 | Clés | Dans `.env.local` et dans Vercel, jamais dans Git : le dépôt GitHub est public. Même règle pour les mots de passe et les codes des comptes d'essai et de démonstration [Décision]. Seules les variables `NEXT_PUBLIC_` atteignent le navigateur |
@@ -465,7 +477,7 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 | **Développement** | Votre ordinateur | Projet existant | Construire et tester |
 | **Démonstration** | Vercel, `nexamind.kerynovia.com` [Décision] | Second projet gratuit [Décision] | Jury |
 
-La mise en ligne sur Vercel et la création du second projet Supabase se font en **E02**, avec les données de démonstration [Décision]. En E01, tout se vérifie sur l'ordinateur de développement.
+La mise en ligne sur Vercel et la création du second projet Supabase se font **après l'IA**, à la séquence 12 de la formation (story 2.14) [Décision du 2026-12-23]. Jusque-là, tout se vérifie sur l'ordinateur de développement.
 
 Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite de Supabase permet deux projets.
 
@@ -476,7 +488,7 @@ Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite
 
 ### Réglages à faire dans chaque projet Supabase
 
-À faire dans le projet de développement puis dans celui de démonstration, **toujours avec l'accord du porteur de projet**. La colonne « Lot » vaut pour le projet de développement ; en démonstration, les réglages d'E01 se refont en E02.
+À faire dans le projet de développement puis dans celui de démonstration, **toujours avec l'accord du porteur de projet**. La colonne « Lot » vaut pour le projet de développement ; en démonstration, tous les réglages et toutes les migrations se refont au moment de la mise en ligne (story 2.14).
 
 | Réglage | Valeur | Lot |
 |---|---|---|
@@ -559,9 +571,11 @@ src/
     donnees/          couche d'accès aux données
     ia/               module IA, seul à connaître Gemini
     pdf/              lecture des PDF, côté navigateur
-supabase/migrations/  changements de la base
+supabase/
+  migrations/         changements de la base, lancés dans le SQL Editor
+  verifications/      scripts SQL de sécurité, qui annulent tout à la fin
 scripts/              données de démonstration, lancées à la main
-tests/                droits, questions pièges, recherche
+tests/                règles du code, sans connexion à Supabase
 ```
 
 ## Contraintes C1 à C4
@@ -578,10 +592,10 @@ tests/                droits, questions pièges, recherche
 | Lot | Apporte aux lots suivants | Décisions à respecter |
 |---|---|---|
 | **E01 — Comptes et espaces** | Session, rôles, espace personnel, fonction « cet espace est-il ouvert ? », codes d'erreur, envoi d'e-mails, compte administrateur de développement | AD-1 à AD-5, AD-12, AD-14 |
-| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, recherche par mots exacts, lien entre document personnel et espace, données de démonstration, mise en ligne | AD-2, AD-3, AD-5 à AD-8, AD-14 |
+| **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, recherche par mots exacts, lien entre document personnel et espace, données de démonstration | AD-2, AD-3, AD-5 à AD-8, AD-14 |
 | **E05 — Tableau de bord** | Accueil sans IA, préférences, palette de recherche | AD-2, AD-3, AD-14 |
 | **E03 — Recherche** | Passages, vecteurs, recherche par le sens, limites et plafond d'IA | AD-2, AD-3, AD-5, AD-7 à AD-9, AD-13 |
-| **E04 — Assistant** | Conversations, sources, résumés, parties IA du tableau de bord | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
+| **E04 — Assistant** | Conversations, sources, résumés, parties IA du tableau de bord, mise en ligne | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
 
 L'ordre du tableau est l'ordre de construction. À la fin d'E05, l'application fonctionne sans aucune clé Gemini [Décision].
 

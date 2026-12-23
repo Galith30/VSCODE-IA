@@ -108,12 +108,12 @@ Les dates sont celles du [calendrier conseillé](epics.md#calendrier). Le résul
 | 2 | 30 décembre | Espace personnel et mot de passe oublié | Deux navigateurs, 5 codes faux, e-mail reçu |
 | 3 | 3 janvier | Ajout et lecture de documents | Texte collé, TXT, Markdown et PDF, puis fichiers refusés |
 | 4 | 5 janvier | Modification, suppression, dossiers personnels | Un second compte ne voit pas mes dossiers |
-| 5 | 8 janvier | Recherche par mots exacts, administration, mise en ligne | Comptes de démonstration à l'adresse en ligne |
+| 5 | 8 janvier | Recherche par mots exacts, administration, données de démonstration | Comptes de démonstration sur mon ordinateur |
 | 6 | 10 janvier | Tableau de bord | Parcours complet, sans aucune IA |
 | 7 | 13 janvier | Préparation des documents et recherche par le sens | 10 recherches de test, 0 fuite |
 | 8 | 18 janvier | Assistant avec sources | Questions connues et questions hors sujet |
 | 9 | 20 janvier | Historique, dossiers personnels, résumés | Même question avec deux comptes |
-| 10 | 22 janvier | Assistant depuis l'accueil, contrôle de qualité | 25 questions de contrôle |
+| 10 | 22 janvier | Assistant depuis l'accueil, mise en ligne (séquence 12), contrôle de qualité | 25 questions de contrôle à l'adresse en ligne |
 | Tests et répétitions | 26 au 31 janvier | Tests en ligne, démonstration, répétitions | Essai par une personne qui découvre l'application |
 
 ## Stories réalisées

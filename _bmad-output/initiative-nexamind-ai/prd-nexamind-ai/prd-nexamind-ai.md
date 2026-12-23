@@ -1,10 +1,10 @@
 ---
 title: "NexaMind AI — PRD du MVP"
 template: prd
-version: 1.12.0
+version: 1.13.0
 status: final
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 sources:
   - docs/note-de-cadrage.md.odt
   - "Challenge NexaMind AI (énoncé de la formation, fourni en conversation le 2026-12-20)"
@@ -16,6 +16,7 @@ sources:
   - "Vérification de l'architecture, 2026-12-22 : INV-31 à INV-34 ajoutées (catégorie des documents personnels, suppression complète, recherche de secours, limites d'IA)"
   - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : docs/epics.md (IA en dernier, calendrier jusqu'au 25 janvier 2027)"
   - "Contrôle de préparation, corrections validées par le porteur de projet, 2026-12-22 : docs/controle-preparation.md (INV-22, OQ-2, règle de report)"
+  - "Règles de la formation, données par le porteur de projet, 2026-12-23 : IA à la séquence 9, mise en ligne à la séquence 12, donc après l'IA ; dates du plan données comme repères, la qualité passe avant"
 ---
 
 # NexaMind AI — PRD du MVP
@@ -185,9 +186,9 @@ Le porteur les joue à la main et note le résultat avant la soutenance, puis en
 - Un assistant qui répond avec des connaissances extérieures à la plateforme, comme une recherche sur internet [Décision].
 - Le partage d'un document personnel [Décision].
 
-**Ambition et calendrier.** Le porteur de projet travaille sans équipe. La soutenance a lieu au plus tard le **1er février 2027** ; l'application doit être terminée et testée le **25 janvier** [Décision, 2026-12-22]. Avec 5 lots, le MVP est faisable mais serré [Décision]. Les dates de chaque sprint sont dans [docs/epics.md](../../../docs/epics.md#calendrier).
+**Ambition et calendrier.** Le porteur de projet travaille sans équipe. Repères : application terminée et testée vers le **25 janvier 2027**, soutenance vers le **1er février**. Ces dates peuvent être décalées, car la qualité passe avant [Décision, 2026-12-23]. Avec 5 lots, le MVP est faisable mais serré [Décision]. Les dates de chaque sprint sont dans [docs/epics.md](../../../docs/epics.md#calendrier).
 
-**L'IA est construite en dernier** [Décision, 2026-12-22] : à la fin du lot E05, l'application fonctionne entièrement sans IA. L'IA commence le 11 janvier, même si le tableau de bord n'est pas complet.
+**L'IA est construite en dernier** [Décision, 2026-12-22] : à la fin du lot E05, l'application fonctionne entièrement sans IA. L'IA commence à la séquence 9 de la formation, vers le 11 janvier.
 
 Si le temps manque :
 - l'archivage de l'espace personnel (INV-9, INV-28, INV-29) reste facultatif ;
@@ -195,7 +196,7 @@ Si le temps manque :
 - le résumé automatique (CAP-5) est la première fonction d'IA à reporter ;
 - les suggestions « À lire aussi » (CAP-8) peuvent être reportées ensuite [Décision, 2026-12-22].
 
-**Reporter n'est pas retirer** [Décision, 2026-12-22]. Un report est une décision datée. La fonction reste exigée par ce PRD ; si elle n'est pas construite le 25 janvier, elle est signalée « non livrée ».
+**Reporter n'est pas retirer** [Décision, 2026-12-22]. Un report est une décision datée. La fonction reste exigée par ce PRD ; si elle n'est pas construite pour la soutenance, elle est signalée « non livrée ».
 
 Les lots E01 à E04 forment le cœur évalué par le jury.
 
@@ -398,7 +399,7 @@ L'ordre est **E01, E02, E05, E03, E04** [Décision, 2026-12-22]. Les codes ne ch
 
 ### E02: Bibliothèque de contenus
 - **Capacités :** CAP-3, CAP-4, CAP-7 (mots exacts), CAP-11, CAP-12 (gestion par l'administrateur).
-- **Livre :** l'ajout, le classement, la consultation, la modification et la suppression des contenus partagés et personnels, la recherche par mots exacts, la base pré-remplie, les droits de l'administrateur et la mise en ligne. Aucune IA dans ce lot.
+- **Livre :** l'ajout, le classement, la consultation, la modification et la suppression des contenus partagés et personnels, la recherche par mots exacts, la base pré-remplie et les droits de l'administrateur. Aucune IA dans ce lot.
 - **Fini quand :** les 15 à 20 documents et les 3 comptes de démonstration sont en place ; les documents sont visibles et classés ; un document personnel est invisible pour un second compte ; seul l'administrateur modifie le document d'un autre.
 - **OKR :** OKR-4.
 - **Dépend de :** E01 (auteur et espace personnel).
@@ -420,7 +421,7 @@ L'ordre est **E01, E02, E05, E03, E04** [Décision, 2026-12-22]. Les codes ne ch
 
 ### E04: Assistant IA
 - **Capacités :** CAP-5, CAP-8, CAP-9, CAP-10 (question et conversations).
-- **Livre :** le chat qui répond à partir des documents autorisés, avec sources citées, l'historique privé des conversations, le résumé automatique et les parties IA du tableau de bord.
+- **Livre :** le chat qui répond à partir des documents autorisés, avec sources citées, l'historique privé des conversations, le résumé automatique et les parties IA du tableau de bord. La mise en ligne pour le jury vient à la fin de ce lot, à la séquence 12 de la formation [Décision, 2026-12-23].
 - **Fini quand :** les trois jeux de questions atteignent au moins le niveau « objectif » ; un nouvel utilisateur obtient sa première réponse en moins de 3 minutes, sans aide.
 - **OKR :** OKR-1 à OKR-6.
 - **Dépend de :** E03 (recherche des passages) et E05 (page d'accueil).
@@ -450,5 +451,5 @@ L'ordre est **E01, E02, E05, E03, E04** [Décision, 2026-12-22]. Les codes ne ch
 | **L'IA invente une réponse** | Réponses limitées aux passages transmis (INV-17), aveu d'ignorance (INV-18), sources visibles (INV-19) |
 | **Mauvaise lecture des PDF** | Texte extrait dans le navigateur avec pdf.js (OQ-3), ce qui évite les plantages côté serveur ; documents de démonstration en texte simple ou en Markdown ; PDF testés tôt dans E02 |
 | **Coût ou quotas du service d'IA** | 5 $ de crédit prépayé sans recharge automatique ; limites par personne et plafond quotidien pour toute l'application (INV-34), car l'inscription est ouverte ; peu de documents dans le MVP [Décision, 2026-12-22] |
-| **Manque de temps** (sans équipe, application terminée le 25 janvier 2027) | L'IA, cœur du projet, est construite en dernier : sa date de début, le 11 janvier, ne bouge pas. Si la bibliothèque n'est pas finie le 8 janvier, E05 se réduit à un accueil simple. Le résumé automatique est reporté en premier. Archivage de l'espace personnel seulement en cas d'avance |
+| **Manque de temps** (sans équipe, application visée vers le 25 janvier 2027) | Les dates sont des repères : on prend d'abord plus de temps, car la qualité passe avant [Décision, 2026-12-23]. Si les dates doivent être gardées, E05 se réduit à un accueil simple. Le résumé automatique est reporté en premier. Archivage de l'espace personnel seulement en cas d'avance |
 | **Version récente de Next.js** que les assistants IA connaissent mal | Les assistants lisent la documentation installée dans le projet avant de coder (règle déjà écrite dans AGENTS.md) |

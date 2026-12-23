@@ -4,7 +4,8 @@
 > **Ce qu'il fixe :** l'ordre de construction, les stories et les sprints.
 > **Statut :** epics, stories et sprints validés par le porteur de projet le 2026-12-22.
 > **Contrôle :** corrections du [contrôle de préparation](controle-preparation.md) appliquées le 2026-12-22. En cas de changement de calendrier, ce document est modifié d'abord, puis [plan-sprints.md](plan-sprints.md) dans la même demande.
-> **Sources :** [énoncé du challenge](enonce-challenge.md), [PRD v1.12](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md), [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [note de cadrage](note-de-cadrage.md.odt) et [tickets du lot E01](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/epic-comptes-et-espaces.md).
+> **Règles de la formation :** ajoutées le 2026-12-23, voir [Règles de ma formation](#règles-de-ma-formation). Elles passent avant tout autre document.
+> **Sources :** [énoncé du challenge](enonce-challenge.md), [PRD v1.13](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md), [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [note de cadrage](note-de-cadrage.md.odt) et [tickets du lot E01](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/epic-comptes-et-espaces.md).
 
 ## Sommaire
 
@@ -12,6 +13,7 @@
 - [Mots utiles](#mots-utiles)
 - [Tableau des sprints](#tableau-des-sprints)
 - [Calendrier](#calendrier)
+- [Règles de ma formation](#règles-de-ma-formation)
 - [Règles pour toutes les stories](#règles-pour-toutes-les-stories)
 - [Epic 1 — Comptes et espaces (E01)](#epic-1--comptes-et-espaces-e01)
 - [Epic 2 — Bibliothèque (E02)](#epic-2--bibliothèque-e02)
@@ -26,7 +28,7 @@
 
 Le projet compte **4 epics et 10 sprints**, avec **38 stories prévues** et **4 stories en option** (1.9, 3.2, 3.5 et 4.12).
 
-**Objectif :** une application terminée et testée le **25 janvier 2027**, pour une soutenance au plus tard le 1er février.
+**Repère :** une application terminée et testée vers le **25 janvier 2027**, pour une soutenance vers le 1er février. **La qualité passe avant les dates**, et le formateur accorde plus de temps si besoin.
 
 **Est-ce que cela tient ?** Oui pour les 38 stories prévues, mais c'est serré. Les 4 options se font seulement en cas d'avance. Le détail est dans [Calendrier](#calendrier).
 
@@ -41,9 +43,9 @@ flowchart LR
 | Epic | Ce qu'on obtient à la fin | Stories | Sprints |
 |---|---|---|---|
 | **1 — Comptes et espaces** (E01) | Chacun a un compte, un rôle et un espace personnel protégé | 8, et 1 en option | 1 et 2 |
-| **2 — Bibliothèque** (E02) | Les documents sont ajoutés, classés, cherchés et protégés ; l'application est en ligne | 14 | 3 à 5 |
+| **2 — Bibliothèque** (E02) | Les documents sont ajoutés, classés, cherchés et protégés | 13 | 3 à 5 |
 | **3 — Tableau de bord** (E05) | L'application est complète sans IA | 3, et 2 en option | 6 |
-| **4 — IA** (E03 + E04) | L'assistant répond avec ses sources, sans fuite | 13, et 1 en option | 7 à 10 |
+| **4 — IA** (E03 + E04) | L'assistant répond avec ses sources, sans fuite ; l'application est en ligne | 14, et 1 en option | 7 à 10 |
 
 ## Mots utiles
 
@@ -69,23 +71,25 @@ flowchart LR
 | **2** | Standard | **mer. 30 déc.** | Chacun possède un espace que personne d'autre ne peut ouvrir. | 1.5, 1.6, 1.7, 1.8 · *en option : 1.9* | L'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail. |
 | **3** | Standard | **dim. 3 janv.** | L'équipe ajoute et lit des documents partagés. | 2.1, 2.2, 2.3, 2.4, 2.5 | Un texte collé, un fichier TXT, un Markdown et un PDF sont dans la bibliothèque, classés et lisibles. |
 | **4** | Standard | **mar. 5 janv.** | Chacun gère ses documents, partagés ou personnels. | 2.6, 2.7, 2.8, 2.9 | Un dossier client personnel reste invisible pour un second compte. |
-| **5** | Standard | **ven. 8 janv.** | La bibliothèque est remplie, bien tenue et en ligne. | 2.10, 2.11, 2.12, 2.13, 2.14 | À l'adresse `nexamind.kerynovia.com`, on cherche parmi 15 à 20 documents de démonstration. |
+| **5** | Standard | **ven. 8 janv.** | La bibliothèque est remplie et bien tenue. | 2.10, 2.11, 2.12, 2.13 | Sur l'ordinateur de développement, on cherche parmi 15 à 20 documents de démonstration. |
 | **6** | Standard | **dim. 10 janv.** | L'application est complète sans IA. | 3.1, 3.3, 3.4 · *en option : 3.2, 3.5* | Le [jalon « sans IA »](#jalon--tout-marche-sans-ia) est joué en entier. |
 | **7** | IA | **mer. 13 janv.** | La recherche comprend le sens des mots, à un coût limité. | 4.1, 4.2, 4.3, 4.4 | « Facturer un freelance » trouve la procédure de facturation des indépendants. |
 | **8** | IA | **lun. 18 janv.** | L'assistant répond, prouve et reconnaît ses limites. | 4.5a, 4.5b, 4.6, 4.7 | Une réponse s'écrit à l'écran, puis un clic sur sa source montre le passage utilisé. |
 | **9** | IA | **mer. 20 janv.** | L'assistant se souvient et respecte les données personnelles. | 4.8, 4.9, 4.10 | Léa obtient une réponse marquée « 🔒 Personnel » ; Karim, avec la même question, n'obtient rien. |
-| **10** | IA | **ven. 22 janv.** | L'IA est accessible dès l'accueil et sa qualité est prouvée. | 4.11, 4.13 · *en option : 4.12* | Les 25 questions de contrôle sont jouées en ligne, avec leurs résultats notés. |
+| **10** | IA | **ven. 22 janv.** | L'IA est accessible dès l'accueil, l'application est en ligne et sa qualité est prouvée. | 4.11, 2.14, 4.13 · *en option : 4.12* | À l'adresse `nexamind.kerynovia.com`, les 25 questions de contrôle sont jouées, avec leurs résultats notés. |
 
-Un sprint commence quand les stories prévues du précédent sont acceptées. Seule exception : **l'IA commence le lundi 11 janvier**, même s'il reste des stories 2.11, 2.12, 3.3 ou 3.4 à finir. Une story en option ne se commence que si vous êtes en avance.
+Un sprint commence quand les stories prévues du précédent sont acceptées. L'IA commence à la séquence 9 ; le 11 janvier est un repère. S'il reste alors des stories 2.11, 2.12, 3.3 ou 3.4, vous choisissez : les finir d'abord ou après. Une story en option ne se commence que si vous êtes en avance.
 
 ## Calendrier
+
+**Toutes les dates de ce document sont des repères, pas des obligations** [Décision du 2026-12-23]. En cas de retard, on décale d'abord les dates. Reporter une story reste possible, si vous le décidez. On ne valide jamais une story incomplète pour tenir une date.
 
 ### Le découpage tient-il dans le délai ?
 
 - **Les 38 stories prévues : oui, mais c'est serré.** Il faut en terminer 1 à 2 par jour, tests compris.
-- **L'IA a assez de temps :** 13 stories du 11 au 22 janvier, puis 3 jours de marge.
+- **L'IA a assez de temps :** 13 stories d'IA et la mise en ligne (2.14) du 11 au 22 janvier, puis 3 jours de marge.
 - **Le point le plus fragile est le sprint 6 :** 3 stories en un seul week-end, soit 2 à 3 heures chacune. La 3.1 passe donc en premier.
-- **Il n'y a pas de marge avant l'IA.** En cas de retard, on réduit le sprint 6 ; on ne retarde pas l'IA.
+- **Il n'y a pas de marge avant l'IA.** En cas de retard, on décale les dates, ou on réduit le sprint 6 si vous le décidez.
 
 Du 23 décembre au 22 janvier, il y a 22 jours de semaine (sans le 25 décembre) et 4 week-ends. Seul le 25 décembre est exclu : le 1er janvier compte donc comme un jour travaillé.
 
@@ -101,24 +105,26 @@ Ce temps comprend tout : construire, tester, corriger et valider. **Après le sp
 
 | Période | Ce qu'on fait |
 |---|---|
-| 23 décembre au 8 janvier | Sprints 1 à 5 : comptes, puis bibliothèque en ligne |
+| 23 décembre au 8 janvier | Sprints 1 à 5 : comptes, puis bibliothèque |
 | 9 et 10 janvier | Sprint 6 : accueil, puis jalon « sans IA » |
-| 11 au 22 janvier | Sprints 7 à 10 : l'IA, sur 10 jours de semaine et 1 week-end |
+| 11 au 22 janvier | Sprints 7 à 10 : l'IA, puis la mise en ligne, sur 10 jours de semaine et 1 week-end |
 | **23 et 24 janvier** | **Marge** : corriger et finir l'IA |
 | **25 janvier** | Dernière vérification. Le soir, l'application est figée : plus aucune nouvelle fonction |
 | 26 et 27 janvier | Rejouer tous les tests en ligne, avec une personne qui découvre l'application |
 | 28 et 29 janvier | Préparer la démonstration, recharger les données, copier la base |
 | 30 et 31 janvier | Répétitions |
-| 1er février | Date limite de la soutenance |
+| 1er février | Repère pour la soutenance |
 
-Si la soutenance est fixée avant le 1er février, toutes ces dates sont à avancer.
+Si la date de la soutenance change, toutes ces dates se décalent avec elle.
 
 ### Les points de contrôle
+
+Ces dates sont des repères. La dernière colonne propose une solution : prendre plus de temps en est toujours une autre.
 
 | Date | Question | Si la réponse est non |
 |---|---|---|
 | **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps par story et reporter la 4.10 si le rythme ne suit pas |
-| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter la 4.10, et repousser les 2.11 et 2.12 après l'IA, mais avant le 25 janvier |
+| **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter la 4.10, et repousser les 2.11 et 2.12 après l'IA, mais avant la soutenance |
 | **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire **seulement la 3.1**, puis commencer l'IA le 11 |
 | **10 janvier** | Les 3.3 et 3.4 sont-elles acceptées ? | Les reporter et commencer l'IA le 11 |
 | **18 janvier** | L'assistant répond-il avec ses sources ? | Reporter la 4.10 si elle est encore prévue, et garder les 4.8, 4.9, 4.11 et 4.13 |
@@ -130,8 +136,24 @@ Si la soutenance est fixée avant le 1er février, toutes ces dates sont à avan
 |---|---|
 | 29 décembre | La clé Resend (story 1.8) |
 | 3 janvier | Commencer à relire les documents de démonstration et les jeux de test, rédigés dès le sprint 3 (story 2.13) |
-| 7 janvier | Le compte Vercel et votre accord pour le second projet Supabase (story 2.14) ; les mots de passe et les codes des comptes de démonstration, choisis par vous et gardés hors de Git (story 2.13) |
+| 7 janvier | Les mots de passe et les codes des comptes de démonstration, choisis par vous et gardés hors de Git (story 2.13) |
 | 10 janvier | La clé Gemini, 5 $ de crédit et la lecture des limites du compte (epic 4) |
+| Séquence 12 | Le compte Vercel, la ligne DNS chez OVH et votre accord pour le second projet Supabase (story 2.14) |
+
+## Règles de ma formation
+
+Données par le porteur de projet le 2026-12-23. **Elles remplacent tout ce qui dit autre chose dans nos documents.**
+
+| Sujet | Règle |
+|---|---|
+| **Changements de la base** | L'IA écrit chaque migration dans `supabase/migrations/`. Le porteur de projet la lance lui-même dans le SQL Editor de Supabase. Aucun outil Supabase en ligne de commande. |
+| **Essais avec un compte** | Aucun script ne se connecte avec un compte d'essai. Le porteur de projet teste à l'écran. |
+| **Règles de sécurité** | L'IA écrit un script SQL dans `supabase/verifications/`. Le porteur de projet le lance lui-même ; le script affiche le résultat de chaque test, puis annule tout. |
+| **IA** | Elle se construit à la **séquence 9**. |
+| **Mise en ligne sur Vercel** | Elle se fait à la **séquence 12**, donc après l'IA. |
+| **Droits sur les tables** | Chaque migration qui crée une table active la RLS et donne explicitement les droits strictement nécessaires à chaque rôle ; elle retire les autres. Le script de vérification les contrôle. Détail dans [ARCHITECTURE.md](ARCHITECTURE.md#changements-et-vérifications-de-la-base). |
+
+**Dates :** les séquences 9 et 12 n'ont pas de date imposée ; le porteur de projet les suit à son rythme. La story 2.14 est placée au sprint 10. Si la séquence 12 vient après ce sprint, la 4.13 est d'abord jouée sur l'ordinateur de développement, puis rejouée en ligne.
 
 ## Règles pour toutes les stories
 
@@ -140,13 +162,13 @@ Une story est **terminée** quand :
 1. la réponse à chacun de ses critères est « oui », vérifiée par vous dans le navigateur ;
 2. les contraintes C1 à C4 d'[EXPERIENCE.md](EXPERIENCE.md#contraintes-impératives) sont respectées sur ses écrans : couleurs de confidentialité, états vide, chargement, erreur et complet, boutons interdits absents, ordinateur et téléphone ;
 3. l'écran s'utilise au clavier seul ;
-4. des tests automatiques vérifient que la base refuse les accès interdits, même sans passer par l'écran ;
+4. si elle touche la base, un script SQL, lancé par vous dans le SQL Editor, vérifie que la base refuse les accès interdits, même sans passer par l'écran, puis annule tout ;
 5. le [journal de bord](journal-vibe-coding.md#stories-réalisées) est complété : la demande, la proposition de l'IA, ce qui a été corrigé ou refusé et pourquoi, et la vérification.
-6. **aucun secret n'est dans Git.** Le dépôt GitHub est public : aucun mot de passe, code d'espace ou clé ne figure dans le code, les tests, les documents, les captures ou les messages de commit, **y compris pour les comptes d'essai et de démonstration**. Ces valeurs restent dans `.env.local` ou dans les réglages des services. On le vérifie avant chaque commit.
+6. **aucun secret n'est dans Git.** Le dépôt GitHub est public : aucun mot de passe, code d'espace ou clé ne figure dans le code, les tests, les documents, les captures ou les messages de commit, **y compris pour les comptes d'essai et de démonstration**. Les clés restent dans `.env.local` ou dans les réglages des services ; les mots de passe et les codes restent chez vous. On le vérifie avant chaque commit.
 
-**Avant de commencer une story,** sa fiche détaillée doit être écrite. Elle l'est juste avant la construction : réserve acceptée par le porteur de projet le 2026-12-22.
+**Avant de commencer une story,** sa fiche détaillée doit être écrite. Elle l'est au plus tard juste avant la construction : réserve acceptée par le porteur de projet le 2026-12-22. Les quatre fiches du sprint 1 ont été écrites ensemble le 2026-12-23, à sa demande.
 
-**Votre accord est demandé** avant chaque migration ou réglage Supabase. Les stories concernées portent la mention « Votre accord ».
+**Votre accord est demandé** avant chaque migration ou réglage Supabase, puis vous les faites vous-même. Les stories concernées portent la mention « Votre accord ».
 
 **À la fin de chaque sprint, une seule fois :**
 
@@ -173,7 +195,7 @@ En tant que nouveau collaborateur, je veux créer mon compte, afin d'entrer dans
 - [ ] Le badge affiché est « Collaborateur », et aucun choix de rôle n'est proposé.
 - [ ] Avec un e-mail déjà inscrit ou un mot de passe de 7 caractères, le compte est refusé et la raison est écrite sous le champ.
 
-*Repères : CAP-1, INV-13, INV-21, INV-23, OKR-6. Votre accord : réglages des comptes et table des profils.*
+*Repères : CAP-1, INV-13, INV-21, INV-23, OKR-6. Votre accord : réglages des comptes et table des profils. Pour le test d'une minute, vous vous chronométrez d'abord ; l'essai avec une autre personne se fait plus tard, au plus tard les 26 et 27 janvier, et ne bloque pas la story.*
 
 #### 1.2 — Se connecter et protéger les pages
 
@@ -436,20 +458,9 @@ En tant que nouvel arrivant, je veux trouver une bibliothèque déjà remplie, a
 
 *Repères : CAP-11, INV-3, OKR-1, OKR-4. Votre accord : chargement des données. Les documents sont fictifs. Les jeux de test sont relus par vous (OQ-2). Vous choisissez les mots de passe et les codes. À couper au début du lot (A10).*
 
-#### 2.14 — Ouvrir l'application en ligne
-
-En tant que membre du jury, je veux ouvrir NexaMind AI depuis mon navigateur, afin de l'essayer sans rien installer.
-
-- [ ] `https://nexamind.kerynovia.com` affiche la connexion sur ordinateur et sur téléphone.
-- [ ] Les trois comptes de démonstration fonctionnent, et un PDF de plus de 4,5 Mo s'ajoute.
-- [ ] L'e-mail de mot de passe oublié arrive, et son lien ouvre l'adresse en ligne.
-- [ ] Sans connexion, l'adresse d'un document mène à la page de connexion.
-
-*Repères : CAP-1, CAP-3, INV-1, OQ-4. À couper au début du lot (A10). Votre accord : second projet Supabase, compte Vercel et ligne DNS chez OVH.*
-
 ### L'epic 2 est terminé quand
 
-- les 15 à 20 documents et les 3 comptes de démonstration sont en ligne ;
+- les 15 à 20 documents et les 3 comptes de démonstration sont chargés dans la base de développement ;
 - seul l'administrateur modifie le document d'un autre ;
 - les 10 questions pièges, jouées comme des recherches avec un second compte, donnent **0 fuite**.
 
@@ -519,12 +530,12 @@ En tant que collaborateur, je veux savoir que je suis hors connexion, afin de ne
 
 ### Jalon : tout marche sans IA
 
-L'epic 3 est terminé quand vous réussissez ce parcours en ligne, **sans clé Gemini dans l'application** :
+L'epic 3 est terminé quand vous réussissez ce parcours sur l'ordinateur de développement, **sans clé Gemini dans l'application** :
 
 - [ ] un nouveau compte s'inscrit et arrive sur l'accueil (avec les premiers pas, si la 3.3 est faite) ;
 - [ ] il ajoute un document partagé, le retrouve par la recherche, le modifie et le supprime ;
 - [ ] il crée son espace, y range un dossier, le verrouille, puis un second compte ne trouve rien ;
-- [ ] l'administrateur reclasse un document et gère une catégorie (si les 2.11 et 2.12 sont faites ; sinon, à rejouer avant le 25 janvier) ;
+- [ ] l'administrateur reclasse un document et gère une catégorie (si les 2.11 et 2.12 sont faites ; sinon, à rejouer avant la soutenance) ;
 - [ ] aucun bouton, lien ou texte ne parle d'une fonction d'IA absente.
 
 ## Epic 4 — IA (E03 + E04)
@@ -685,6 +696,17 @@ En tant que collaborateur, je veux passer d'un document ou d'une recherche à l'
 
 *Repères : CAP-7, CAP-8, S4. Elle complète la palette de la story 3.4.*
 
+#### 2.14 — Ouvrir l'application en ligne
+
+En tant que membre du jury, je veux ouvrir NexaMind AI depuis mon navigateur, afin de l'essayer sans rien installer.
+
+- [ ] `https://nexamind.kerynovia.com` affiche la connexion sur ordinateur et sur téléphone.
+- [ ] Les trois comptes de démonstration fonctionnent, et un PDF de plus de 4,5 Mo s'ajoute.
+- [ ] L'e-mail de mot de passe oublié arrive, et son lien ouvre l'adresse en ligne.
+- [ ] Sans connexion, l'adresse d'un document mène à la page de connexion.
+
+*Repères : CAP-1, CAP-3, INV-1, OQ-4. À couper au début du sprint 10 (A10). Cette story garde son numéro, mais elle se fait après l'IA : la mise en ligne a lieu à la séquence 12. Votre accord : second projet Supabase, compte Vercel et ligne DNS chez OVH.*
+
 #### 4.13 — Prouver la qualité avant le jury *(E03 + E04)*
 
 En tant que porteur de projet, je veux jouer les questions de contrôle en ligne, afin de prouver au jury que l'assistant est fiable.
@@ -699,6 +721,7 @@ En tant que porteur de projet, je veux jouer les questions de contrôle en ligne
 
 ### L'epic 4 est terminé quand
 
+- l'application est en ligne (story 2.14) ;
 - les 5 critères de la story 4.13 sont à « oui » en ligne ;
 - sur 3 ajouts, un nouveau document est cité en moins d'1 minute (OKR-5) ;
 - une personne qui découvre l'application obtient sa première réponse en moins de 3 minutes, sans aide (OKR-6).
@@ -821,24 +844,26 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 ## Si le temps manque
 
-**Le risque principal vient de l'ordre choisi.** Le PRD dit que le jury évalue d'abord E01 à E04. Or l'IA arrive en dernier : un retard la toucherait directement. C'est pourquoi sa date de début, le 11 janvier, ne bouge pas.
+**D'abord, on prend plus de temps** : les dates sont des repères et la qualité passe avant [Décision du 2026-12-23]. Ce qui suit sert seulement si vous décidez de garder les dates.
+
+**Le risque principal vient de l'ordre choisi.** Le PRD dit que le jury évalue d'abord E01 à E04. Or l'IA arrive en dernier : un retard la toucherait directement. C'est pourquoi on surveille son début, prévu vers le 11 janvier. Le délai peut être allongé si besoin.
 
 **Déjà en option :** 1.9, 3.2, 3.5 et 4.12.
 
 **Si le sprint 5 n'est pas fini le 8 janvier :** on fait seulement la 3.1, puis on commence l'IA. Les 3.3 et 3.4 sont reportées.
 
-**Reporter n'est pas retirer.** Un report est une décision datée. La fonction reste exigée par le PRD ; si elle n'est pas construite le 25 janvier, elle est signalée « non livrée ».
+**Reporter n'est pas retirer.** Un report est une décision datée. La fonction reste exigée par le PRD ; si elle n'est pas construite pour la soutenance, elle est signalée « non livrée ».
 
 **Si le retard continue, reportez dans cet ordre :**
 
 1. **4.10, le résumé automatique.** Le PRD permet de le faire passer après l'assistant.
-2. **2.12, la gestion des catégories.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD.
-3. **2.11, la gestion des documents par l'administrateur.** À reporter après l'IA, mais à faire avant le 25 janvier : c'est une exigence du PRD. Le critère « filtre Erreur » de la 4.3 est alors reporté avec elle.
+2. **2.12, la gestion des catégories.** À reporter après l'IA, mais à faire avant la soutenance : c'est une exigence du PRD.
+3. **2.11, la gestion des documents par l'administrateur.** À reporter après l'IA, mais à faire avant la soutenance : c'est une exigence du PRD. Le critère « filtre Erreur » de la 4.3 est alors reporté avec elle.
 4. **« À lire aussi », dans la 4.6.** Le reste de la story est construit normalement.
 
 **Si vous prenez de l'avance,** ajoutez les options dans cet ordre : 3.5, 3.2, 4.12, 1.9.
 
-**À ne jamais reporter après le 25 janvier :** 2.8, 2.10, 2.13, 2.14, 4.1 à 4.9, 4.11 et 4.13. Elles portent la protection des données, la démonstration en ligne, la recherche, les sources et la preuve de qualité.
+**À ne jamais laisser de côté avant la soutenance :** 2.8, 2.10, 2.13, 2.14, 4.1 à 4.9, 4.11 et 4.13. Elles portent la protection des données, la démonstration en ligne, la recherche, les sources et la preuve de qualité.
 
 ## Décisions et hypothèses
 
@@ -849,7 +874,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | Ordre | Comptes, bibliothèque, tableau de bord, puis IA |
 | Accueil avant l'IA | Une barre de recherche par mots exacts, remplacée ensuite par la barre de question |
 | Options | Stories 1.9, 3.2, 3.5 et 4.12 |
-| Calendrier | Application terminée et testée le 25 janvier 2027 ; soutenance au plus tard le 1er février |
+| Calendrier | Application terminée et testée le 25 janvier 2027 ; soutenance au plus tard le 1er février. Assoupli le 2026-12-23 : ces dates sont des repères |
 | Accessibilité | Clavier à chaque story ; NVDA une fois par sprint |
 | Espace archivé | Lecture seule : aucun document ne peut être déplacé |
 
@@ -886,13 +911,25 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | N8 | Toutes les sources citées sont affichées, 8 au maximum | 4.5a |
 | N9 | Critères précisés pour « À lire aussi » et le résumé | 4.6, 4.10 |
 
+### Vos règles de formation du 2026-12-23
+
+| Point | Décision | Où |
+|---|---|---|
+| F1 | Migrations écrites dans `supabase/migrations/` et lancées par vous dans le SQL Editor ; pas d'outil Supabase en ligne de commande | [Règles de ma formation](#règles-de-ma-formation), [ARCHITECTURE.md](ARCHITECTURE.md#changements-et-vérifications-de-la-base) |
+| F2 | Aucun script ne se connecte avec un compte d'essai ; sécurité vérifiée par un script SQL qui annule tout | Règle 4, fiches 1.1 à 1.4 |
+| F3 | IA à la séquence 9, mise en ligne à la séquence 12 : la 2.14 passe du sprint 5 au sprint 10 | Tableau des sprints, 2.14 |
+| F4 | Le test d'une minute avec une autre personne ne bloque pas la 1.1 | 1.1 |
+| F5 | Droits donnés explicitement à chaque rôle, droits inutiles retirés, contrôle par le script SQL | ARCHITECTURE.md, fiches 1.1 et 1.4 |
+| F6 | Séquences 9 et 12 sans date imposée ; les dates sont des repères, la qualité passe avant | Calendrier, Si le temps manque |
+| F7 | Les fiches 1.1 à 1.4 sont validées | [Suivi du sprint 1](suivi-sprint-1.md) |
+
 **Les découpages prévus (A10).** Ils se font en écrivant les fiches, au début du lot, sans retirer aucun critère.
 
 | Story | Quand | Coupe envisagée |
 |---|---|---|
 | 2.1 | Début d'E02 (sprint 3) | Ajouter un texte et lire sa page, puis afficher la liste |
 | 2.13 | Début d'E02, pour le sprint 5 | Documents et jeux de test, puis comptes et chargement |
-| 2.14 | Début d'E02, pour le sprint 5 | Application en ligne, puis e-mails et vérifications |
+| 2.14 | Début du sprint 10 | Application en ligne, puis e-mails et vérifications |
 | 4.1 | Début d'E03 (sprint 7) | Préparer un nouveau document, puis modification et erreurs |
 | 2.8, 4.5a, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
 
@@ -930,5 +967,7 @@ Alignés le 2026-12-22, avec l'accord du porteur de projet.
 Alignés de nouveau le 2026-12-22, après le [contrôle de préparation](controle-preparation.md) : PRD v1.12 (avec HTML et PDF), ARCHITECTURE.md v1.4, EXPERIENCE.md, DESIGN.md, plan-sprints.md et tickets du lot E01.
 
 Alignés le 2026-12-23, après le troisième contrôle : ARCHITECTURE.md v1.5, EXPERIENCE.md, plan-sprints.md et tickets du lot E01. Le PRD ne change pas.
+
+Alignés de nouveau le 2026-12-23, sur les [règles de la formation](#règles-de-ma-formation) : PRD v1.13 (avec HTML et PDF), ARCHITECTURE.md v1.6, plan-sprints.md, suivi-sprint-1.md, controle-preparation.md, journal-vibe-coding.md et tickets.
 
 Les fiches détaillées des stories d'E02 à E05 seront créées au début de chaque lot.

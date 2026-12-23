@@ -152,14 +152,19 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - Decision: 2026-12-22 — validé par le porteur de projet : E01 crée un compte administrateur de développement (tâche 4) ; celui du jury arrive en E02 avec les données de démonstration.
 - Decision: 2026-12-22 — validé par le porteur de projet : E01 livre l'espace personnel et la fonction « cet espace est-il ouvert ? » ; E02 relie chaque document personnel à un espace.
 - Decision: 2026-12-22 — validé par le porteur de projet : la liste des utilisateurs est construite en E01 (tâche 4).
-- Decision: 2026-12-22 — validé par le porteur de projet : la mise en ligne sur Vercel et le second projet Supabase se font en E02, avec les données de démonstration.
+- Decision: 2026-12-22 — validé par le porteur de projet : la mise en ligne sur Vercel et le second projet Supabase se font en E02, avec les données de démonstration. Remplacé le 2026-12-23 : après l'IA, à la séquence 12.
 - Decision: 2026-12-22 — validé par le porteur de projet : le menu montre seulement les pages déjà construites ; ses liens apparaissent au fil des lots.
 - Assumption: le compteur d'essais revient à zéro après un bon code ou à la fin du blocage.
 - Decision: 2026-12-22 — validé par le porteur de projet : un espace archivé s'ouvre en lecture seule ; aucun document ne peut en être déplacé.
 - Decision: 2026-12-22 — validé par le porteur de projet : le test avec NVDA se fait une fois à la fin de chaque sprint ; le clavier et les tests de sécurité restent à chaque tâche.
-- Decision: 2026-12-22 — réserve acceptée par le porteur de projet : la fiche détaillée de chaque tâche est écrite juste avant sa construction. Une tâche sans fiche n'est pas prête et ne commence pas.
+- Decision: 2026-12-22 — réserve acceptée par le porteur de projet : la fiche détaillée de chaque tâche est écrite juste avant sa construction (celles des tâches 1 à 4 ont été écrites ensemble le 2026-12-23, à sa demande). Une tâche sans fiche n'est pas prête et ne commence pas.
 - Decision: 2026-12-22 — validé par le porteur de projet : le dépôt GitHub est public ; aucun mot de passe, code ou clé n'y figure, y compris pour les comptes d'essai (règle commune 6 de docs/epics.md).
 - Decision: 2026-12-22 — validé par le porteur de projet : le nom et le rôle sont lisibles par tout utilisateur connecté, pour afficher l'auteur d'un document ; l'e-mail et la date d'inscription sont réservés à l'administrateur.
 - Decision: 2026-12-23 — validé par le porteur de projet : chaque page et chaque action vérifie auprès de Supabase que la session existe encore ; « Se déconnecter » ferme seulement la session de l'appareil utilisé.
+- Decision: 2026-12-23 — demandé par le porteur de projet (règles de sa formation) : les migrations sont écrites dans `supabase/migrations/` et il les lance dans le SQL Editor ; pas d'outil Supabase en ligne de commande.
+- Decision: 2026-12-23 — demandé par le porteur de projet (règles de sa formation) : aucun script ne se connecte avec un compte d'essai ; il teste à l'écran, et lance lui-même un script SQL de sécurité qui annule tout à la fin.
+- Decision: 2026-12-23 — demandé par le porteur de projet : le test d'une minute avec une autre personne ne bloque pas la tâche 1 ; il se chronomètre d'abord.
+- Decision: 2026-12-23 — demandé par le porteur de projet : chaque migration qui crée une table active la RLS, donne explicitement les droits nécessaires à chaque rôle et retire les autres ; le script de vérification les contrôle (docs/ARCHITECTURE.md, Changements et vérifications de la base).
+- Decision: 2026-12-23 — les fiches des tâches 1 à 4 sont validées par le porteur de projet.
 - Open question: (porteur de projet, seulement si la tâche 9 est construite) que faire si le nouveau code choisi est identique à celui d'un espace archivé ? Le refuser révélerait l'ancien code.
 - Assumption: la tâche 9 modifiera d'abord AD-5, dont la liste fermée n'autorise ni l'archivage ni la suppression d'un espace.
