@@ -16,16 +16,18 @@ const schemaEtat = z.discriminatedUnion("etat", [
   z.object({ etat: z.literal("bloque"), secondes: z.number() }),
   z.object({ etat: z.literal("ouvert"), secondes: z.number() }),
 ]);
-const schemaCodeFaux = z.object({
-  etat: z.literal("code_faux"),
-  essais_restants: z.number(),
-});
+/** Les réponses propres à l'envoi d'un code : elles ne changent pas l'espace. */
+const schemaRefusCode = z.discriminatedUnion("etat", [
+  z.object({ etat: z.literal("code_faux"), essais_restants: z.number() }),
+  z.object({ etat: z.literal("existe_deja") }),
+]);
 
 export type EtatEspace = z.infer<typeof schemaEtat>;
+type RefusCode = z.infer<typeof schemaRefusCode>;
 type Panne = { etat: "panne" };
 
 export type ReponseEtat = EtatEspace | Panne | { etat: "session_expiree" };
-export type ReponseCode = ReponseEtat | z.infer<typeof schemaCodeFaux>;
+export type ReponseCode = ReponseEtat | RefusCode;
 
 /** Une réponse inattendue est une panne : elle n'ouvre jamais rien. */
 export function lireReponseEtat(donnees: unknown): EtatEspace | Panne {
@@ -35,9 +37,52 @@ export function lireReponseEtat(donnees: unknown): EtatEspace | Panne {
 
 export function lireReponseCode(
   donnees: unknown,
-): EtatEspace | Panne | z.infer<typeof schemaCodeFaux> {
-  const resultat = schemaCodeFaux.safeParse(donnees);
+): EtatEspace | Panne | RefusCode {
+  const resultat = schemaRefusCode.safeParse(donnees);
   return resultat.success ? resultat.data : lireReponseEtat(donnees);
+}
+
+// Les règles d'affichage du minuteur. L'écran masque à temps, la base décide.
+
+/** Ce que l'écran montre après une réponse de la base. */
+export function lireAffichage(reponse: EtatEspace) {
+  const secondes = "secondes" in reponse ? reponse.secondes : 0;
+  const etat =
+    reponse.etat === "ouvert" && secondes <= 0 ? "verrouille" : reponse.etat;
+  return {
+    etat,
+    secondes,
+    avertir: etat === "ouvert" && secondes <= DELAI_AVERTISSEMENT,
+  } as const;
+}
+
+/** Les heures sont en millisecondes, le résultat en secondes. */
+export function secondesRestantes(echeance: number, maintenant: number) {
+  return Math.max(0, Math.ceil((echeance - maintenant) / 1000));
+}
+
+/** À chaque seconde : masquer, avertir, ou seulement continuer à compter. */
+export function suiteDuMinuteur(
+  etat: "ouvert" | "bloque",
+  reste: number,
+): "fin" | "avertir" | "continuer" {
+  if (reste === 0) return "fin";
+  if (etat === "ouvert" && reste <= DELAI_AVERTISSEMENT) return "avertir";
+  return "continuer";
+}
+
+/** Un signal d'activité au plus par minute, et jamais après l'échéance. */
+export function doitSignaler(
+  maintenant: number,
+  dernierSignal: number,
+  echeance: number,
+): boolean {
+  return maintenant - dernierSignal >= 60_000 && maintenant < echeance;
+}
+
+/** Sans réponse à « Verrouiller », la base garde l'espace ouvert jusqu'à l'heure. */
+export function etatApresEchec(echeance: number, maintenant: number) {
+  return maintenant < echeance ? "ouvert" : "verrouille";
 }
 
 /** 899 secondes donne « 14:59 ». */

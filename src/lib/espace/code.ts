@@ -16,6 +16,14 @@ export function codeComplet(cases: Cases): string | null {
 }
 
 /**
+ * Le code, seulement quand son dernier chiffre manquant vient d'arriver.
+ * Corriger un code déjà complet ne le « termine » pas une seconde fois.
+ */
+export function codeTermine(avant: Cases, apres: Cases): string | null {
+  return codeComplet(avant) ? null : codeComplet(apres);
+}
+
+/**
  * Range dans les cases ce qui vient d'être tapé, collé ou rempli par un
  * gestionnaire de mots de passe, et dit quelle case reçoit ensuite le curseur.
  */

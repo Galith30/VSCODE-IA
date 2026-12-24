@@ -2,7 +2,7 @@
 
 import {
   LONGUEUR_CODE,
-  codeComplet,
+  codeTermine,
   saisirChiffres,
   type Cases,
 } from "@/lib/espace/code";
@@ -40,8 +40,8 @@ export function CasesCode({
     const suite = saisirChiffres(depart, index, texte);
     onChange(suite.cases);
     if (suite.focus !== index) focaliserCase(id, suite.focus);
-    const code = codeComplet(suite.cases);
-    if (code && code !== codeComplet(cases)) onComplet?.(code);
+    const code = codeTermine(cases, suite.cases);
+    if (code) onComplet?.(code);
   };
 
   const surTouche = (touche: string, index: number): boolean => {
@@ -56,6 +56,11 @@ export function CasesCode({
     }
     if (touche === "ArrowRight" && index < LONGUEUR_CODE - 1) {
       focaliserCase(id, index + 1);
+      return true;
+    }
+    // Le même chiffre ne change pas la case : le navigateur ne prévient pas.
+    if (/^[0-9]$/.test(touche) && touche === cases[index]) {
+      focaliserCase(id, Math.min(index + 1, LONGUEUR_CODE - 1));
       return true;
     }
     return false;
@@ -74,7 +79,7 @@ export function CasesCode({
           id={`${id}-${index}`}
           type="text"
           inputMode="numeric"
-          autoComplete="one-time-code"
+          autoComplete="off"
           aria-label={`Chiffre ${index + 1} sur ${LONGUEUR_CODE}`}
           aria-invalid={erreur || undefined}
           disabled={desactive}
@@ -82,7 +87,9 @@ export function CasesCode({
           onFocus={(evenement) => evenement.target.select()}
           onChange={(evenement) => saisir(cases, index, evenement.target.value)}
           onKeyDown={(evenement) => {
-            if (surTouche(evenement.key, index)) evenement.preventDefault();
+            const { key, ctrlKey, metaKey, altKey } = evenement;
+            if (ctrlKey || metaKey || altKey) return;
+            if (surTouche(key, index)) evenement.preventDefault();
           }}
           onPaste={(evenement) => {
             evenement.preventDefault();

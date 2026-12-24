@@ -22,7 +22,7 @@ const ID = "ouvrir-code";
 
 /** La saisie du code, quand l'espace est verrouillé ou bloqué. */
 export function FenetreCode() {
-  const { etat, restant, ouvrir, setFenetre } = useEspace();
+  const { etat, restant, dejaCree, ouvrir, setFenetre } = useEspace();
   const [cases, setCases] = useState(CASES_VIDES);
   const [enCours, setEnCours] = useState(false);
   const [panne, setPanne] = useState(false);
@@ -68,7 +68,19 @@ export function FenetreCode() {
       id={ID}
       titre="Votre espace personnel est verrouillé"
       icone={<RondCadenas />}
-      description="Saisissez votre code à 6 chiffres pour l'ouvrir."
+      description={
+        dejaCree ? (
+          <>
+            <strong className="text-text">
+              Votre espace existe déjà. Son code est celui que vous avez choisi
+              la première fois.
+            </strong>{" "}
+            Saisissez-le pour l&apos;ouvrir.
+          </>
+        ) : (
+          "Saisissez votre code à 6 chiffres pour l'ouvrir."
+        )
+      }
       libelleFermer="Fermer sans ouvrir"
       onFermer={() => setFenetre(null)}
     >
@@ -113,7 +125,9 @@ export function FenetreCode() {
             <p className="font-semibold">
               Impossible de vérifier votre code. Réessayez.
             </p>
-            <p>Cet échec ne compte pas comme un essai raté.</p>
+            <p>
+              Vérifiez votre connexion. Votre essai a peut-être été compté.
+            </p>
           </EncadreErreur>
         )}
         {bloque && <Blocage restant={restant} />}

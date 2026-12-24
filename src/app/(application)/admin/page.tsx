@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Squelette } from "@/components/squelette";
 import { libelleRole } from "@/lib/comptes/profil";
 import { formaterJour } from "@/lib/dates";
-import { exigerProfil, lireProfil } from "@/lib/donnees/session";
+import { exigerAdministrateur, lireProfil } from "@/lib/donnees/session";
 import { listerUtilisateurs } from "@/lib/donnees/utilisateurs";
 
 import { ErreurUtilisateurs } from "./erreur-utilisateurs";
@@ -27,8 +26,7 @@ export default function PageAdministration() {
 }
 
 async function Administration() {
-  const profil = await exigerProfil();
-  if (profil.role !== "administrateur") notFound();
+  await exigerAdministrateur();
 
   return (
     <div className="grid gap-5">

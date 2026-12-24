@@ -199,7 +199,7 @@ sequenceDiagram
 ### Trajet 3 — Ouvrir l'espace personnel
 
 1. Le navigateur envoie le code au serveur.
-2. Le serveur vérifie d'abord le blocage, puis le code. Une panne ne compte pas comme un essai.
+2. Le serveur vérifie d'abord le blocage, puis le code. Une panne avant cette vérification ne compte pas comme un essai ; si la réponse se perd après, l'essai est compté.
 3. Si le code est bon, la base note « espace ouvert pour cette session ».
 4. Dès lors, les règles RLS laissent passer les documents personnels de cette session.
 5. Après 15 minutes sans activité, la base ne les laisse plus passer, même si l'écran est resté ouvert.

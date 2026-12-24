@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 
@@ -58,4 +58,11 @@ export async function exigerProfil(): Promise<Profil> {
       retour: (await headers()).get(ENTETE_ADRESSE),
     }),
   );
+}
+
+/** Pour toute autre personne, la page est introuvable, sans dire qu'elle existe. */
+export async function exigerAdministrateur(): Promise<Profil> {
+  const profil = await exigerProfil();
+  if (profil.role !== "administrateur") notFound();
+  return profil;
 }

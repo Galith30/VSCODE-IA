@@ -60,5 +60,6 @@ Verify: Avec deux navigateurs, ouvrir dans l'un laisse l'autre verrouillé ; 5 c
 - Decision: 2026-12-24 — demandé par le porteur de projet : la clé `service_role` n'est pas utilisée. Des fonctions de la base font le travail avec la session de l'utilisateur (docs/ARCHITECTURE.md, AD-4 et AD-5).
 - Decision: 2026-12-24 — demandé par le porteur de projet : enchaîner les stories 1.4 à 1.7 sans attendre une validation entre deux. Cette fiche est écrite juste avant la construction ; elle est validée par le porteur de projet le même jour, après ses essais.
 - Decision: 2026-12-24 — validé par le porteur de projet : le blocage empêche toute nouvelle ouverture ; un espace déjà ouvert avec le bon code le reste. S'il se verrouille pendant le blocage, il faut en attendre la fin.
+- Decision: 2026-12-24 — validé par le porteur de projet, après la relecture : pendant une panne, l'écran dit que l'essai a peut-être été compté. E01-REQ-30 reste vraie pour une panne avant la vérification.
 - L'ouverture est liée à la session de Supabase : se déconnecter la supprime automatiquement.
 - Deux onglets d'un même navigateur partagent la même session, donc le même état.

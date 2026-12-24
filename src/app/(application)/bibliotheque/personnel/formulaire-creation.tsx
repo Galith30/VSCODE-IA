@@ -28,6 +28,17 @@ export function FormulaireCreation() {
     if (echec) encadre.current?.focus();
   }, [echec]);
 
+  // Next.js garde en mémoire la page quittée : un code non envoyé n'y reste pas.
+  useEffect(
+    () => () => {
+      setCode(CASES_VIDES);
+      setConfirmation(CASES_VIDES);
+      setCompris(false);
+      setDifferents(false);
+    },
+    [],
+  );
+
   const premier = codeComplet(code);
   const second = codeComplet(confirmation);
   const raison =

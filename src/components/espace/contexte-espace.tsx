@@ -19,16 +19,20 @@ import {
 } from "@/app/(application)/actions";
 import { adresseConnexion } from "@/lib/adresses";
 import {
-  DELAI_AVERTISSEMENT,
+  doitSignaler,
+  etatApresEchec,
+  lireAffichage,
+  secondesRestantes,
+  suiteDuMinuteur,
   type ReponseCode,
   type ReponseEtat,
 } from "@/lib/espace/etat";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
-/** Un signal d'activité au plus par minute. */
-const INTERVALLE_SIGNAL = 60_000;
 /** Relie les onglets d'un même navigateur, qui partagent la même session. */
 const CANAL = "nexamind-espace";
+/** Le canal de cet onglet : un message ne revient pas à celui qui l'envoie. */
+let canalOnglet: BroadcastChannel | null = null;
 
 type Etat =
   | "chargement"
@@ -46,6 +50,8 @@ type Espace = {
   avertir: boolean;
   /** Le dernier « Verrouiller » n'a pas atteint le serveur. */
   echecVerrouillage: boolean;
+  /** Une création a été refusée : l'espace existait déjà, avec son premier code. */
+  dejaCree: boolean;
   fenetre: "code" | "oublie" | null;
   setFenetre: (fenetre: "code" | "oublie" | null) => void;
   appliquer: (reponse: ReponseEtat) => void;
@@ -77,10 +83,7 @@ async function demander<Reponse extends { etat: string }>(
 
 /** Prévient les autres onglets, par exemple avant de quitter l'application. */
 export function annoncerAuxOnglets(message: "verrouille" | "change") {
-  if (typeof BroadcastChannel === "undefined") return;
-  const canal = new BroadcastChannel(CANAL);
-  canal.postMessage(message);
-  canal.close();
+  canalOnglet?.postMessage(message);
 }
 
 /**
@@ -94,6 +97,7 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
   const [restant, setRestant] = useState(0);
   const [avertir, setAvertir] = useState(false);
   const [echecVerrouillage, setEchecVerrouillage] = useState(false);
+  const [dejaCree, setDejaCree] = useState(false);
   const [fenetre, setFenetre] = useState<Espace["fenetre"]>(null);
 
   /** L'heure de fin, selon l'horloge de cet appareil. */
@@ -120,20 +124,18 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
       return;
     }
 
-    const secondes = "secondes" in reponse ? reponse.secondes : 0;
-    if (reponse.etat === "ouvert" && secondes === 0) {
-      setEtat("verrouille");
-      setAvertir(false);
-      return;
+    const affichage = lireAffichage(reponse);
+    echeance.current = Date.now() + affichage.secondes * 1000;
+    finVerifiee.current = affichage.avertir;
+    setEtat(affichage.etat);
+    setRestant(affichage.secondes);
+    setAvertir(affichage.avertir);
+    if (affichage.etat === "ouvert") {
+      setFenetre(null);
+      setDejaCree(false);
+    } else {
+      setEchecVerrouillage(false);
     }
-    const finProche =
-      reponse.etat === "ouvert" && secondes <= DELAI_AVERTISSEMENT;
-    echeance.current = Date.now() + secondes * 1000;
-    finVerifiee.current = finProche;
-    setEtat(reponse.etat);
-    setRestant(secondes);
-    setAvertir(finProche);
-    if (reponse.etat === "ouvert") setFenetre(null);
   }, []);
 
   const relire = useCallback(async () => {
@@ -142,9 +144,37 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
     if (depart === generation.current) appliquer(reponse);
   }, [appliquer]);
 
+  const verrouiller = async () => {
+    const depart = ++generation.current;
+    // Masqué tout de suite, sans attendre le serveur.
+    setEtat("verrouille");
+    setAvertir(false);
+    setEchecVerrouillage(false);
+    const reponse = await demander(verrouillerMonEspace);
+    // Même si un code a été envoyé entre-temps, les autres onglets doivent savoir.
+    if (reponse.etat !== "panne") annoncerAuxOnglets("verrouille");
+    if (depart !== generation.current) return;
+    if (reponse.etat === "panne") {
+      // Le serveur le croit encore ouvert : on ne fait pas croire le contraire.
+      const suite = etatApresEchec(echeance.current, Date.now());
+      finVerifiee.current = false;
+      setEchecVerrouillage(suite === "ouvert");
+      setEtat(suite);
+      return;
+    }
+    appliquer(reponse);
+  };
+
   const envoyerCode = async (action: () => Promise<ReponseCode>) => {
     const depart = ++generation.current;
     const reponse = await demander(action);
+    if (reponse.etat === "existe_deja") {
+      // La première création a pu ouvrir l'espace sans que l'écran le sache. On
+      // le referme : le premier code est demandé pendant qu'on s'en souvient.
+      setDejaCree(true);
+      await verrouiller();
+      return reponse;
+    }
     if (depart !== generation.current) return reponse;
     if (reponse.etat !== "code_faux" && reponse.etat !== "panne") {
       setEchecVerrouillage(false);
@@ -153,25 +183,6 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
       annoncerAuxOnglets("change");
     }
     return reponse;
-  };
-
-  const verrouiller = async () => {
-    const depart = ++generation.current;
-    // Masqué tout de suite, sans attendre le serveur.
-    setEtat("verrouille");
-    setAvertir(false);
-    setEchecVerrouillage(false);
-    const reponse = await demander(verrouillerMonEspace);
-    if (depart !== generation.current) return;
-    if (reponse.etat === "panne") {
-      // Le serveur le croit encore ouvert : on ne fait pas croire le contraire.
-      finVerifiee.current = false;
-      setEchecVerrouillage(true);
-      setEtat(Date.now() < echeance.current ? "ouvert" : "verrouille");
-      return;
-    }
-    appliquer(reponse);
-    annoncerAuxOnglets("verrouille");
   };
 
   const prolonger = async () => {
@@ -189,22 +200,20 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (etat !== "ouvert" && etat !== "bloque") return;
     const surSeconde = () => {
-      const reste = Math.max(
-        0,
-        Math.ceil((echeance.current - Date.now()) / 1000),
-      );
+      const reste = secondesRestantes(echeance.current, Date.now());
+      const suite = suiteDuMinuteur(etat, reste);
       setRestant(reste);
-      if (reste === 0) {
+      if (suite === "fin") {
         generation.current += 1;
         setEtat("verrouille");
         setAvertir(false);
+        setEchecVerrouillage(false);
+        // Une prolongation a pu arriver à temps dans la base, d'ici ou d'un
+        // autre onglet : l'écran masque d'abord, puis suit sa réponse.
+        void relire();
         return;
       }
-      if (
-        etat === "ouvert" &&
-        reste <= DELAI_AVERTISSEMENT &&
-        !finVerifiee.current
-      ) {
+      if (suite === "avertir" && !finVerifiee.current) {
         // Un autre onglet a pu prolonger : on demande avant d'avertir.
         finVerifiee.current = true;
         void relire().then(() => {
@@ -227,8 +236,9 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
     if (etat !== "ouvert" || avertir) return;
     const surActivite = () => {
       const maintenant = Date.now();
-      if (maintenant - dernierSignal.current < INTERVALLE_SIGNAL) return;
-      if (maintenant >= echeance.current) return;
+      if (!doitSignaler(maintenant, dernierSignal.current, echeance.current)) {
+        return;
+      }
       dernierSignal.current = maintenant;
       const depart = generation.current;
       void demander(signalerMonActivite).then((reponse) => {
@@ -250,15 +260,20 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const canal = new BroadcastChannel(CANAL);
+    canalOnglet = canal;
     canal.onmessage = ({ data }) => {
       if (data === "verrouille") {
         generation.current += 1;
         setAvertir(false);
+        setEchecVerrouillage(false);
         setEtat((actuel) => (actuel === "ouvert" ? "verrouille" : actuel));
       }
       void relire();
     };
-    return () => canal.close();
+    return () => {
+      canalOnglet = null;
+      canal.close();
+    };
   }, [relire]);
 
   return (
@@ -268,6 +283,7 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
         restant,
         avertir: avertir && etat === "ouvert",
         echecVerrouillage,
+        dejaCree,
         fenetre,
         setFenetre,
         appliquer,

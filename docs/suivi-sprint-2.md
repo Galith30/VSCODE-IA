@@ -3,7 +3,7 @@
 > **Objectif :** chacun possède un espace que personne d'autre ne peut ouvrir.
 > **Fin conseillée :** 30 décembre 2026. C'est un repère : la qualité passe avant.
 > **Résultat à montrer :** l'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail.
-> **Mis à jour le :** 24 décembre 2026. Les stories 1.5, 1.6 et 1.7 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Il reste la 1.8, qui attend les e-mails.
+> **Mis à jour le :** 24 décembre 2026. Les stories 1.5, 1.6 et 1.7 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). La relecture BMAD est faite ; ses corrections sont construites, testées et validées. Il reste la 1.8, qui attend les e-mails.
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -25,7 +25,9 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 | Fichier SQL à lancer, dans cet ordre | Story | Date | Résultat |
 |---|---|---|---|
 | [Migration des espaces](../supabase/migrations/0003_espaces_personnels.sql), une seule fois | 1.5 à 1.7 | 24 décembre | Lancée par moi, avec succès. |
-| [Vérification des espaces](../supabase/verifications/0003_espaces_personnels.sql) : « OK » attendu sur 43 lignes | 1.5 à 1.7 | 24 décembre | Lancée par moi. 43 lignes « OK » sur 43. |
+| [Vérification des espaces](../supabase/verifications/0003_espaces_personnels.sql) : « OK » attendu sur 43 lignes | 1.5 à 1.7 | 24 décembre | Lancée par moi. 43 lignes « OK » sur 43, avant la relecture. |
+| [Migration « espace déjà créé »](../supabase/migrations/0004_espace_deja_cree.sql), une seule fois : elle remplace seulement la fonction `creer_espace` | 1.5 | 24 décembre | Lancée par moi, avec succès. |
+| [Vérification des espaces](../supabase/verifications/0003_espaces_personnels.sql), à relancer : « OK » attendu sur 50 lignes | 1.5 à 1.7 | 24 décembre | Lancée par moi. 50 lignes « OK » sur 50. |
 
 ## Ce que l'IA a vérifié (24 décembre)
 
@@ -42,7 +44,16 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 - [x] **Décision :** après 5 codes faux, toute nouvelle ouverture est bloquée 15 minutes partout, mais un espace déjà ouvert avec le bon code le reste.
 - [x] Accord pour le commit, donné le 24 décembre. L'envoi sur GitHub se fait par moi.
 
-**À savoir :** la relecture BMAD par des relecteurs séparés n'a pas été faite pour ce lot.
+## Relecture BMAD (24 décembre)
+
+- [x] Quatre relecteurs indépendants ont relu le code, le SQL et les tests. Aucun n'a trouvé de moyen de voir l'espace d'une autre personne.
+- [x] 20 remarques gardées, 18 rejetées. Le détail est dans le [plan de la story 1.6](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-ouvre-et-verrouille-son-espace-avec-son-code-plan.md).
+- [x] **Décision 1 :** si l'espace existe déjà, l'écran le dit et rappelle que le premier code reste le bon. La base ne dit jamais si le nouveau code est identique, et n'ouvre pas l'espace.
+- [x] **Décision 2 :** pendant une panne, l'écran dit que l'essai a peut-être été compté.
+- [x] Les 20 corrections sont construites par l'IA. Contrôles : 112 tests automatiques, 50 vérifications SQL sur une base locale, lint et construction sans erreur, 58 essais à l'écran sur 58 avec un faux Supabase. Ces essais ont montré un défaut de plus, corrigé aussi : sur la page de création, corriger un code déjà complet envoyait le curseur dans la confirmation.
+- [x] Migration 0004 et vérification, lancées par moi dans Supabase.
+- [x] Essais à l'écran refaits par moi, avec mon vrai projet Supabase : tout fonctionne comme prévu.
+- [x] Accord pour le commit des corrections, donné le 24 décembre. L'envoi sur GitHub se fait par moi.
 
 ## À la fin du sprint
 

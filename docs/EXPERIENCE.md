@@ -351,10 +351,11 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | État de l'espace | Ce qu'on voit |
 |---|---|
 | **À créer** (premier accès) | « Créez votre code personnel ». Explication : « Ce code à 6 chiffres protège vos dossiers clients. Il est **unique, non modifiable et non récupérable**. » Conseil : « Évitez votre date de naissance ou 123456. » 6 cases, puis « Confirmez votre code » (6 cases). Case à cocher « J'ai compris que ce code ne pourra être ni changé ni récupéré » obligatoire. Bouton « Créer mon espace », **inactif tant que les deux codes ne sont pas complets et la case cochée** (la raison est écrite sous le bouton) [PRD INV-24, risques]. Si les deux codes diffèrent : « Les deux codes ne sont pas identiques. » |
+| **Existe déjà** | L'espace a déjà été créé : la réponse à une première création s'est perdue, ou un autre appareil l'a créé. La fenêtre du code s'ouvre : « Votre espace existe déjà. Son code est celui que vous avez choisi la première fois. Saisissez-le pour l'ouvrir. » L'espace reste verrouillé, et rien ne dit si le code qui vient d'être tapé est le bon [Décision du 2026-12-24]. |
 | **Verrouillé** | La **fenêtre du code** s'ouvre par-dessus l'onglet, dont le contenu reste masqué (blocs hachurés vides) : cadenas ambre, « Votre espace personnel est verrouillé », « Saisissez votre code à 6 chiffres pour l'ouvrir. », les 6 cases, rappel « Code unique, non modifiable et non récupérable », bouton « Ouvrir mon espace », lien « Code oublié ? ». Aucun titre ni nombre de documents personnels n'est visible [PRD INV-5]. |
 | Vérification | Les cases sont bloquées, « Vérification… ». |
 | **Code faux** | Cases en rouge, secousse légère (supprimée si animations réduites), « Code incorrect. Il vous reste {n} essais. » Les cases se vident, focus sur la première [PRD INV-8]. |
-| **Vérification impossible** | Le serveur ne répond pas : « Impossible de vérifier votre code. Réessayez. » + bouton « Réessayer ». Les cases gardent le code. **Cet échec ne compte pas comme un essai raté** [Décision]. |
+| **Vérification impossible** | Le serveur ne répond pas : « Impossible de vérifier votre code. Réessayez. » + bouton « Réessayer ». Les cases gardent le code. Dessous : « Vérifiez votre connexion. Votre essai a peut-être été compté. » Une panne avant la vérification ne compte pas comme un essai ; si la coupure arrive après, l'essai est déjà compté, et l'écran ne peut pas le savoir [Décision du 2026-12-24]. |
 | **Bloqué** (5 erreurs) | « Trop d'essais. Réessayez dans 14:59 » (compte à rebours) et « Votre espace est bloqué jusqu'à {heure}. » Cases et bouton désactivés. Le lien « Code oublié ? » reste disponible [PRD INV-8]. |
 | **Ouvert — complet** | Bandeau vert : « 🔓 Espace ouvert · il se verrouille après 15 minutes sans activité. » + « Verrouiller maintenant ». Puis la liste de ses documents personnels (même présentation que les partagés, bord ambre pâle, badge « 🔒 Personnel »), recherche, « + Ajouter un dossier client » [PRD INV-7]. |
 | **Ouvert — vide** | « Votre espace est prêt. Ajoutez votre premier dossier client : il ne sera visible que par vous. » + « Ajouter un dossier client ». |
@@ -646,6 +647,8 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D48 | « Se déconnecter » ne ferme que l'appareil utilisé (2026-12-23) | [États communs](#états-communs) |
 | D49 | Tous les documents cités sont affichés en source, 8 au maximum ; « À lire aussi » en propose 3 au maximum (2026-12-23) | [Composants](#composants--comportements) |
 | D50 | Le blocage après 5 codes faux empêche les nouvelles ouvertures, sans refermer un espace déjà ouvert (2026-12-24) | [Mon espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
+| D51 | Créer un espace qui existe déjà : l'écran rappelle que le premier code reste le bon, sans ouvrir l'espace ni comparer les codes (2026-12-24) | [Mon espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
+| D52 | Pendant une panne, l'écran dit que l'essai a peut-être été compté, au lieu de promettre le contraire (2026-12-24) | [Mon espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 
 ## Vérification BMAD
 

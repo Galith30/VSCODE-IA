@@ -57,4 +57,5 @@ Verify: L'espace se crée avec deux codes identiques ; un second compte et l'adm
 
 - Decision: 2026-12-24 — demandé par le porteur de projet : la clé `service_role` n'est pas utilisée. Des fonctions de la base font le travail avec la session de l'utilisateur (docs/ARCHITECTURE.md, AD-4 et AD-5).
 - Decision: 2026-12-24 — demandé par le porteur de projet : enchaîner les stories 1.4 à 1.7 sans attendre une validation entre deux. Cette fiche est écrite juste avant la construction ; elle est validée par le porteur de projet le même jour, après ses essais.
+- Decision: 2026-12-24 — validé par le porteur de projet, après la relecture : si l'espace existe déjà, `creer_espace` répond toujours `existe_deja` (migration 0004). Elle ne compare pas les codes, n'ouvre pas l'espace, et l'écran rappelle que le premier code reste le bon.
 - Le secret `SECRET_CODES_ESPACE` est créé par le porteur de projet. S'il change, tous les codes existants deviennent inutilisables.

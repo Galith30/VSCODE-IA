@@ -1,5 +1,5 @@
 -- Vérification de sécurité des espaces personnels (stories 1.5, 1.6 et 1.7).
--- À lancer dans le SQL Editor de Supabase, après la migration 0003.
+-- À lancer dans le SQL Editor de Supabase, après les migrations 0003 et 0004.
 --
 -- Le script crée deux comptes fictifs, joue les ouvertures, les codes faux, le
 -- blocage, l'expiration et les accès interdits, affiche « OK » ou « ÉCHEC »
@@ -126,7 +126,22 @@ begin
     values ('La base garde une empreinte lente, pas la preuve reçue',
             empreinte like '$2_$10$%' and position(bonne in empreinte) = 0);
 
-    perform pg_temp.jouer(lea, lea_ordi, format('select public.creer_espace(%L)', fausse));
+    -- Une seconde création, avec un autre code puis avec le même.
+    valeur := pg_temp.jouer(lea, lea_tel, format('select public.creer_espace(%L)', fausse));
+    insert into resultats (test, reussi, detail)
+    values ('Créer une seconde fois, avec un autre code : « existe déjà »',
+            valeur::jsonb = '{"etat": "existe_deja"}', valeur);
+
+    valeur := pg_temp.jouer(lea, lea_tel, format('select public.creer_espace(%L)', bonne));
+    insert into resultats (test, reussi, detail)
+    values ('Créer une seconde fois, avec le même code : exactement la même réponse',
+            valeur::jsonb = '{"etat": "existe_deja"}', valeur);
+
+    valeur := pg_temp.jouer(lea, lea_tel, etat);
+    insert into resultats (test, reussi, detail)
+    values ('Créer une seconde fois n''ouvre pas l''espace',
+            valeur::jsonb ->> 'etat' = 'verrouille', valeur);
+
     select count(*) into nombre from public.espaces_personnels
     where proprietaire_id = lea and empreinte_code = empreinte;
     insert into resultats (test, reussi)
@@ -190,6 +205,19 @@ begin
     values ('Le 5e code faux bloque pour 15 minutes, tous appareils confondus',
             valeur::jsonb = '{"etat": "bloque", "secondes": 900}', valeur);
 
+    -- L'heure enregistrée, et non la réponse toute faite ci-dessus.
+    valeur := pg_temp.jouer(lea, lea_tel, etat);
+    insert into resultats (test, reussi, detail)
+    values ('Le blocage enregistré dure vraiment 15 minutes',
+            valeur::jsonb ->> 'etat' = 'bloque'
+              and (valeur::jsonb ->> 'secondes')::int between 890 and 900, valeur);
+
+    valeur := pg_temp.jouer(lea, lea_tel, format('select public.creer_espace(%L)', bonne));
+    insert into resultats (test, reussi, detail)
+    values ('Pendant le blocage, créer une seconde fois ne débloque et ne dit rien',
+            valeur::jsonb = '{"etat": "existe_deja"}'
+              and pg_temp.jouer(lea, lea_tel, etat)::jsonb ->> 'etat' = 'bloque', valeur);
+
     valeur := pg_temp.jouer(lea, lea_tel, ouvrir);
     insert into resultats (test, reussi, detail)
     values ('Pendant le blocage, même le bon code est refusé, sur l''autre appareil aussi',
@@ -201,6 +229,25 @@ begin
     insert into resultats (test, reussi, detail)
     values ('Après le blocage, les essais repartent de 5',
             valeur::jsonb = '{"etat": "code_faux", "essais_restants": 4}', valeur);
+
+    -- Décision du 24 décembre : un espace déjà ouvert le reste.
+    perform pg_temp.jouer(lea, lea_ordi, ouvrir);
+    for nombre in 1..5 loop
+      perform pg_temp.jouer(lea, lea_tel, rater);
+    end loop;
+    valeur := pg_temp.jouer(lea, lea_ordi, etat);
+    insert into resultats (test, reussi, detail)
+    values ('5 codes faux sur un appareil laissent ouvert l''espace déjà ouvert sur l''autre',
+            valeur::jsonb ->> 'etat' = 'ouvert'
+              and pg_temp.jouer(lea, lea_tel, etat)::jsonb ->> 'etat' = 'bloque', valeur);
+
+    perform pg_temp.jouer(lea, lea_ordi, 'select public.verrouiller_espace()');
+    valeur := pg_temp.jouer(lea, lea_ordi, ouvrir);
+    insert into resultats (test, reussi, detail)
+    values ('S''il est verrouillé pendant le blocage, il faut en attendre la fin',
+            valeur::jsonb ->> 'etat' = 'bloque', valeur);
+    update public.espaces_personnels
+    set bloque_jusqu_a = clock_timestamp() - interval '1 second' where id = espace;
   exception when others then
     insert into resultats (test, reussi, detail)
     values ('Ouverture et verrouillage', false, sqlerrm);

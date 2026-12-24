@@ -33,11 +33,16 @@ export function Fenetre({
   children,
 }: Props) {
   const fenetre = useRef<HTMLDialogElement>(null);
+  const affichee = useRef(false);
 
   useLayoutEffect(() => {
     const element = fenetre.current;
+    affichee.current = true;
     if (element && !element.open) element.showModal();
-    return () => element?.close();
+    return () => {
+      affichee.current = false;
+      element?.close();
+    };
   }, []);
 
   return (
@@ -49,6 +54,12 @@ export function Fenetre({
       onCancel={(evenement) => {
         evenement.preventDefault();
         onFermer();
+      }}
+      // Au second Échap, le navigateur peut fermer sans demander : tant que
+      // l'application l'affiche, la fenêtre revient.
+      onClose={(evenement) => {
+        const element = evenement.currentTarget;
+        if (affichee.current && !element.open) element.showModal();
       }}
       className="mx-auto mt-auto mb-0 max-h-dvh w-full max-w-none overflow-y-auto rounded-t-lg bg-surface p-5 text-text shadow-float backdrop:bg-veil md:m-auto md:max-w-[440px] md:rounded-lg md:p-6"
     >

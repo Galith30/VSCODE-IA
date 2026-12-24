@@ -3,14 +3,21 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CASES_VIDES,
   codeComplet,
+  codeTermine,
   estUnCode,
   saisirChiffres,
 } from "@/lib/espace/code";
 import {
+  doitSignaler,
+  etatApresEchec,
   formaterRebours,
+  lireAffichage,
   lireReponseCode,
   lireReponseEtat,
+  secondesRestantes,
+  suiteDuMinuteur,
 } from "@/lib/espace/etat";
+import { formaterJour } from "@/lib/dates";
 import { calculerPreuve } from "@/lib/espace/preuve";
 
 vi.mock("server-only", () => ({}));
@@ -78,6 +85,61 @@ describe("les réponses de la base", () => {
       expect(lireReponseCode(donnees)).toEqual({ etat: "panne" });
     },
   );
+});
+
+it("ne termine un code qu'une fois, même si on le corrige ensuite", () => {
+  const presque = ["4", "8", "2", "9", "1", ""];
+  const complet = ["4", "8", "2", "9", "1", "3"];
+  expect(codeTermine(CASES_VIDES, presque)).toBeNull();
+  expect(codeTermine(presque, complet)).toBe("482913");
+  expect(codeTermine(complet, ["7", "8", "2", "9", "1", "3"])).toBeNull();
+});
+
+describe("ce que l'écran montre", () => {
+  it.each([
+    [{ etat: "ouvert", secondes: 61 }, "ouvert", false],
+    [{ etat: "ouvert", secondes: 60 }, "ouvert", true],
+    [{ etat: "ouvert", secondes: 0 }, "verrouille", false],
+    [{ etat: "bloque", secondes: 30 }, "bloque", false],
+    [{ etat: "verrouille" }, "verrouille", false],
+  ] as const)("après la réponse %o", (reponse, etat, avertir) => {
+    expect(lireAffichage(reponse)).toMatchObject({ etat, avertir });
+  });
+
+  it.each([
+    ["ouvert", 61, "continuer"],
+    ["ouvert", 60, "avertir"],
+    ["ouvert", 1, "avertir"],
+    ["ouvert", 0, "fin"],
+    ["bloque", 30, "continuer"],
+    ["bloque", 0, "fin"],
+  ] as const)("%s, avec %i secondes restantes", (etat, reste, suite) => {
+    expect(suiteDuMinuteur(etat, reste)).toBe(suite);
+  });
+
+  it("compte les secondes, sans passer sous zéro", () => {
+    expect(secondesRestantes(10_000, 9_001)).toBe(1);
+    expect(secondesRestantes(10_000, 10_000)).toBe(0);
+    expect(secondesRestantes(10_000, 90_000)).toBe(0);
+  });
+
+  it("reste ouvert si « Verrouiller » échoue, mais jamais après l'heure", () => {
+    expect(etatApresEchec(10_000, 9_999)).toBe("ouvert");
+    expect(etatApresEchec(10_000, 10_000)).toBe("verrouille");
+  });
+
+  it("signale l'activité une fois par minute au plus, et jamais trop tard", () => {
+    expect(doitSignaler(159_999, 100_000, 900_000)).toBe(false);
+    expect(doitSignaler(160_000, 100_000, 900_000)).toBe(true);
+    expect(doitSignaler(900_000, 100_000, 900_000)).toBe(false);
+  });
+});
+
+it("donne la date d'inscription à l'heure de Paris", () => {
+  // Sur un ordinateur réglé sur UTC ou sur New York, ces dates seraient fausses.
+  expect(formaterJour("2026-12-23T23:30:00Z")).toBe("24 déc. 2026");
+  // Et sur un ordinateur réglé sur Tokyo, celle-ci.
+  expect(formaterJour("2026-12-23T22:30:00Z")).toBe("23 déc. 2026");
 });
 
 it("affiche le compte à rebours", () => {

@@ -9,6 +9,7 @@ import {
 } from "@/lib/espace/etat";
 import { createClient } from "@/lib/supabase/server";
 
+import { noterEchecBase } from "./journal";
 import { lireProfil } from "./session";
 
 // Chaque fonction utilise la session de la personne connectée, jamais la clé
@@ -30,7 +31,11 @@ async function appeler(
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(fonction);
-  return error ? { etat: "panne" } : lireReponseEtat(data);
+  if (error) {
+    noterEchecBase(fonction, error.code);
+    return { etat: "panne" };
+  }
+  return lireReponseEtat(data);
 }
 
 export const lireEspace = () => appeler("etat_espace");
@@ -55,7 +60,11 @@ async function envoyerCode(
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(fonction, { preuve });
-  return error ? { etat: "panne" } : lireReponseCode(data);
+  if (error) {
+    noterEchecBase(fonction, error.code);
+    return { etat: "panne" };
+  }
+  return lireReponseCode(data);
 }
 
 export const creerEspace = (code: string) => envoyerCode("creer_espace", code);
