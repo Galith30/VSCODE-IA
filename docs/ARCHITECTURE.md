@@ -1,10 +1,10 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.6.0
+version: 1.7.0
 status: final
 created: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - EXPERIENCE.md
@@ -23,7 +23,7 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions. La version 1.6, du même jour, applique les [règles de la formation](epics.md#règles-de-ma-formation).
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions. La version 1.6, du même jour, applique les [règles de la formation](epics.md#règles-de-ma-formation). La version 1.7 du 2026-12-24 retire la clé secrète de l'espace personnel et de la liste des utilisateurs (AD-4 et AD-5).
 
 **D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.13](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
@@ -228,8 +228,8 @@ erDiagram
 | **Utilisateur** (`auth.users`) | E-mail et mot de passe, gérés par Supabase Auth | Le serveur seul |
 | **Profil** (`profils`) | Nom affiché, rôle. L'e-mail n'y est pas, pour ne pas le montrer à tous. | Tout utilisateur connecté |
 | **Préférence** (`preferences`) | Étape « document ouvert » faite ou non, carte « Premiers pas » fermée ou non ; en option, visite en cours et visite précédente. Créée par la story 3.3 [Décision]. | Son propriétaire |
-| **Espace personnel** (`espaces_personnels`) | Empreinte du code, essais ratés, fin du blocage, état actif ou archivé | Le serveur seul |
-| **Ouverture** (`ouvertures_espace`) | Quelle session a ouvert quel espace, et la dernière activité | Le serveur seul |
+| **Espace personnel** (`espaces_personnels`) | Empreinte du code, essais ratés, fin du blocage ; état actif ou archivé avec la story 1.9 | Les fonctions de la base seules |
+| **Ouverture** (`ouvertures_espace`) | Quelle session a ouvert quel espace, et la dernière activité | Les fonctions de la base seules |
 | **Catégorie** (`categories`) | Nom, et marque « réservée » pour « Dossiers clients » | Tout utilisateur connecté |
 | **Document** (`documents`) | Titre, texte, résumé, catégorie, mots-clés, visibilité, format, lien vers le fichier ; auteur, date d'ajout, « modifié par » et date ; statut, raison d'une erreur, numéro de version | Partagé : tous. Personnel : son auteur, espace ouvert |
 | **Passage** (`passages`) | Morceau de texte, vecteur de 768 nombres | Comme son document |
@@ -300,13 +300,17 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-4 — Le code à 6 chiffres est vérifié par le serveur seul
 - **Concerne :** E01 (INV-6, INV-8, INV-23 à INV-25).
 - **Évite :** des essais illimités ou un code lisible en cas de vol de la base.
-- **Règle :** la base garde une empreinte lente du code, calculée avec un secret du serveur. Le serveur compte les essais en une seule opération, pour que des essais simultanés soient tous comptés. Le blocage vaut pour tous les appareils. Aucune fonction ne permet de changer un code (INV-24).
+- **Règle :** la base garde une empreinte lente du code, calculée avec un secret du serveur (`SECRET_CODES_ESPACE`). La base compte les essais en une seule opération, pour que des essais simultanés soient tous comptés. Le blocage vaut pour tous les appareils. Aucune fonction ne permet de changer un code (INV-24).
 - **Pourquoi :** il n'existe qu'un million de codes possibles ; sans secret, une base volée permettrait de les essayer tous.
+
+- **Comment, sans la clé secrète [Décision du 2026-12-24] :** le serveur mélange le code au secret et envoie cette « preuve » à une fonction de la base, avec la session de l'utilisateur. La fonction retrouve l'espace de cette personne, compte l'essai et répond. Les deux tables sont fermées à tous les rôles. Un navigateur qui appelle la fonction directement ne peut pas fabriquer de preuve, et ses essais sont comptés aussi.
+- **À savoir :** changer `SECRET_CODES_ESPACE` rend tous les codes existants inutilisables. Le même secret doit donc être gardé en lieu sûr, hors de Git.
 
 ### AD-5 — La clé secrète Supabase est réservée à une liste fermée
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
-- **Règle :** la clé secrète sert uniquement à : créer, vérifier, ouvrir et fermer l'espace personnel, écrire les passages et le statut d'un document, supprimer un fichier après vérification des droits, compter les demandes de lien, compter l'usage et le coût de l'IA, donner à l'administrateur la liste des utilisateurs avec leur e-mail, charger les données de démonstration. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, supprimer un fichier après vérification des droits, compter les demandes de lien, compter l'usage et le coût de l'IA, charger les données de démonstration. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Retirés de la liste [Décision du 2026-12-24] :** l'espace personnel (AD-4) et la liste des utilisateurs. Pour celle-ci, une fonction de la base vérifie elle-même que la personne est administrateur. À la fin de la story 1.7, l'application n'utilise nulle part la clé secrète.
 - **Pourquoi :** cette clé ouvre tout ; moins elle sert, moins on se trompe.
 
 ### AD-6 — Les fichiers vont directement du navigateur à Supabase

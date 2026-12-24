@@ -10,26 +10,46 @@ import {
   type ReactNode,
 } from "react";
 
-import { ACCUEIL } from "@/lib/adresses";
+import { ACCUEIL, ADMINISTRATION, ESPACE } from "@/lib/adresses";
 
 import { BoutonDeconnexion } from "./bouton-deconnexion";
 import { LienCookies } from "./cookies";
-import { IconeAccueil, IconeFermer, IconeMenu } from "./icones";
+import { Coffre, EtatEspace } from "./espace/coffre";
+import { FenetresEspace } from "./espace/fenetres-espace";
+import {
+  IconeAccueil,
+  IconeCadenas,
+  IconeFermer,
+  IconeMenu,
+  IconeUtilisateurs,
+} from "./icones";
 import { Logo } from "./logo";
 
 /** Seulement les pages déjà construites. */
-const LIENS = [{ href: ACCUEIL, libelle: "Tableau de bord", Icone: IconeAccueil }];
+const LIENS = [
+  { href: ACCUEIL, libelle: "Tableau de bord", Icone: IconeAccueil },
+  { href: ESPACE, libelle: "Mon espace personnel", Icone: IconeCadenas },
+];
 
 const boutonIcone =
   "grid size-11 place-items-center rounded-md text-text-muted hover:bg-background hover:text-text lg:hidden";
 
-type Props = { identite: ReactNode; children: ReactNode };
+type Props = {
+  identite: ReactNode;
+  /** Le lien « Administration », préparé par le serveur selon le rôle. */
+  administration: ReactNode;
+  children: ReactNode;
+};
 
 /**
  * Le menu et le contenu. Dès 1024 px, le menu est une colonne fixe ; en
  * dessous, c'est un volet ouvert par le bouton ☰.
  */
-export function CadreApplication({ identite, children }: Props) {
+export function CadreApplication({
+  identite,
+  administration,
+  children,
+}: Props) {
   const [ouvert, setOuvert] = useState(false);
   const boutonOuvrir = useRef<HTMLButtonElement>(null);
   const boutonFermer = useRef<HTMLButtonElement>(null);
@@ -90,17 +110,20 @@ export function CadreApplication({ identite, children }: Props) {
         <Link href={ACCUEIL} className="rounded-md py-1.5">
           <Logo />
         </Link>
-        <button
-          ref={boutonOuvrir}
-          type="button"
-          aria-expanded={ouvert}
-          aria-controls="menu"
-          onClick={() => setOuvert(true)}
-          className={boutonIcone}
-        >
-          <IconeMenu className="size-6" />
-          <span className="sr-only">Ouvrir le menu</span>
-        </button>
+        <div className="flex items-center gap-1">
+          <EtatEspace />
+          <button
+            ref={boutonOuvrir}
+            type="button"
+            aria-expanded={ouvert}
+            aria-controls="menu"
+            onClick={() => setOuvert(true)}
+            className={boutonIcone}
+          >
+            <IconeMenu className="size-6" />
+            <span className="sr-only">Ouvrir le menu</span>
+          </button>
+        </div>
       </header>
 
       {ouvert && (
@@ -144,20 +167,21 @@ export function CadreApplication({ identite, children }: Props) {
         </div>
 
         <nav aria-label="Menu principal">
-          <ul className="grid gap-0.5">
+          <ul
+            className="grid gap-0.5"
+            onClick={(evenement) => {
+              if ((evenement.target as Element).closest("a")) setOuvert(false);
+            }}
+          >
             {LIENS.map((lien) => (
-              <li key={lien.href}>
-                <Suspense
-                  fallback={<LienMenu {...lien} surClic={() => setOuvert(false)} />}
-                >
-                  <LienMenuSitue {...lien} surClic={() => setOuvert(false)} />
-                </Suspense>
-              </li>
+              <LienMenu key={lien.href} {...lien} />
             ))}
+            {administration}
           </ul>
         </nav>
 
         <div className="mt-auto grid gap-3 border-t border-border px-2 pt-3">
+          <Coffre fermerMenu={() => setOuvert(false)} />
           {identite}
           <BoutonDeconnexion />
           <LienCookies />
@@ -172,24 +196,47 @@ export function CadreApplication({ identite, children }: Props) {
       >
         {children}
       </main>
+
+      <FenetresEspace />
     </div>
   );
 }
 
-type LienProps = (typeof LIENS)[number] & {
-  actif?: boolean;
-  surClic: () => void;
-};
+type LienProps = (typeof LIENS)[number];
 
-function LienMenuSitue(props: LienProps) {
-  return <LienMenu {...props} actif={usePathname() === props.href} />;
+export function LienAdministration() {
+  return (
+    <LienMenu
+      href={ADMINISTRATION}
+      libelle="Administration"
+      Icone={IconeUtilisateurs}
+    />
+  );
 }
 
-function LienMenu({ href, libelle, Icone, actif = false, surClic }: LienProps) {
+function LienMenu(props: LienProps) {
+  return (
+    <li>
+      <Suspense fallback={<Lien {...props} />}>
+        <LienSitue {...props} />
+      </Suspense>
+    </li>
+  );
+}
+
+function LienSitue(props: LienProps) {
+  return <Lien {...props} actif={usePathname() === props.href} />;
+}
+
+function Lien({
+  href,
+  libelle,
+  Icone,
+  actif = false,
+}: LienProps & { actif?: boolean }) {
   return (
     <Link
       href={href}
-      onClick={surClic}
       aria-current={actif ? "page" : undefined}
       className="flex min-h-11 items-center gap-2.5 rounded-md px-2.5 text-label text-text-muted hover:bg-background hover:text-text aria-[current=page]:bg-ai-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary lg:min-h-10"
     >

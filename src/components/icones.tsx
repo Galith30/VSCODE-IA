@@ -74,6 +74,24 @@ export const IconeReessayer = (props: Props) => (
     <path d="M20 3.5v5h-5" />
   </Icone>
 );
+export const IconeCadenas = (props: Props) => (
+  <Icone {...props}>
+    <rect x="4" y="10" width="16" height="11" rx="2" />
+    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+  </Icone>
+);
+export const IconeCadenasOuvert = (props: Props) => (
+  <Icone {...props}>
+    <rect x="4" y="10" width="16" height="11" rx="2" />
+    <path d="M8 10V7a4 4 0 0 1 7.7-1.5" />
+  </Icone>
+);
+export const IconeUtilisateurs = (props: Props) => (
+  <Icone {...props}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6" />
+  </Icone>
+);
 export const IconeRoue = ({ className = "size-[18px]" }: Props) => (
   <Icone className={`animate-spin ${className}`}>
     <path d="M12 3a9 9 0 1 0 9 9" />

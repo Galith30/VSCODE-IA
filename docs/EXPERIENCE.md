@@ -1,7 +1,7 @@
 ---
 name: NexaMind AI
 status: final
-updated: 2026-12-23
+updated: 2026-12-24
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - DESIGN.md
@@ -94,7 +94,8 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 |---|---|
 | Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. Accroche : « La mémoire de NexaWorks, au même endroit. » À la place de la promesse « Des réponses sourcées » : « Des documents classés et partagés ». Les textes d'origine reviennent avec l'assistant. |
 | Connexion, avant la story 1.8 | Le lien « Mot de passe oublié ? » est absent. |
-| Menu | Pas de lien « Assistant IA ». |
+| Menu | Pas de lien « Assistant IA ». Avant la story 2.1, un lien « Mon espace personnel » remplace « Bibliothèque ». |
+| Espace personnel vide, avant la story 2.8 | « Votre espace est prêt. Vous pourrez y ranger vos dossiers clients : ils ne seront visibles que par vous, jamais partagés. » Pas de bouton d'ajout. |
 | Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
 | Premiers pas ([S5](#touches-signature)) | La deuxième étape est « Ouvrir un document ». Elle devient « Poser une première question » avec l'assistant. |
 | Bibliothèque et espace personnel | Champ « Rechercher un mot… ». Recherche par mots exacts, sans message de secours ni mention de « pertinence ». Pas de lien vers l'assistant. |
@@ -365,7 +366,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 - **Règle du verrouillage :** l'inactivité se mesure sur le serveur [PRD INV-25] ; l'avertissement 1 minute avant est décrit dans [Composants](#composants--comportements). Au verrouillage, tout document personnel affiché est masqué immédiatement et l'écran revient à « Verrouillé ».
 - **Ce qui compte comme activité [Décision] :** tout clic, toute frappe au clavier et tout défilement dans l'application. L'application le signale au serveur au plus une fois par minute. Ainsi, l'espace ne se ferme pas pendant que l'utilisateur rédige un long document.
 - **Déconnexion :** elle verrouille l'espace immédiatement [Décision].
-- **Un code par appareil [Décision du 2026-12-22] :** ouvrir l'espace sur l'ordinateur ne l'ouvre pas sur le téléphone. Le blocage après 5 erreurs vaut, lui, pour tous les appareils.
+- **Un code par appareil [Décision du 2026-12-22] :** ouvrir l'espace sur l'ordinateur ne l'ouvre pas sur le téléphone. Le blocage après 5 erreurs vaut, lui, pour tous les appareils : il empêche toute nouvelle ouverture pendant 15 minutes. Un espace déjà ouvert avec le bon code le reste ; s'il se verrouille pendant le blocage, il faut en attendre la fin [Décision du 2026-12-24].
 
 ### Écran 7 — Document
 
@@ -644,6 +645,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D47 | L'adresse d'un document personnel verrouillé demande le code à son propriétaire, sans titre ni nombre | [Document](#écran-7--document) |
 | D48 | « Se déconnecter » ne ferme que l'appareil utilisé (2026-12-23) | [États communs](#états-communs) |
 | D49 | Tous les documents cités sont affichés en source, 8 au maximum ; « À lire aussi » en propose 3 au maximum (2026-12-23) | [Composants](#composants--comportements) |
+| D50 | Le blocage après 5 codes faux empêche les nouvelles ouvertures, sans refermer un espace déjà ouvert (2026-12-24) | [Mon espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
 
 ## Vérification BMAD
 

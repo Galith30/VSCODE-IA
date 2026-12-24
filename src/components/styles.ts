@@ -9,3 +9,6 @@ export const boutonSecondaire = `${base} border border-border-strong bg-surface 
 /** Un lien au milieu d'un texte, avec une zone assez haute pour le doigt. */
 export const lien =
   "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2 hover:text-primary-hover md:min-h-6";
+
+/** Action légère, sans fond : « Code oublié ? ». */
+export const boutonDiscret = `${base} text-primary hover:bg-ai-soft`;

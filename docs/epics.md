@@ -228,12 +228,12 @@ En tant qu'utilisateur, je veux un menu et un bouton de déconnexion, afin de me
 
 En tant qu'administrateur, je veux voir la liste des comptes, afin de savoir qui utilise la plateforme.
 
-- [ ] En administrateur, je vois le nom, l'e-mail, le rôle et la date d'inscription de chaque compte.
-- [ ] La liste ne donne aucune information sur les espaces personnels.
-- [ ] En collaborateur, le lien « Administration » est absent, l'adresse `/admin` affiche la page introuvable, et la base refuse les e-mails et les dates d'inscription.
-- [ ] Si la liste ne charge pas, je lis un message d'erreur avec « Réessayer ».
+- [x] En administrateur, je vois le nom, l'e-mail, le rôle et la date d'inscription de chaque compte.
+- [x] La liste ne donne aucune information sur les espaces personnels.
+- [x] En collaborateur, le lien « Administration » est absent, l'adresse `/admin` affiche la page introuvable, et la base refuse les e-mails et les dates d'inscription.
+- [x] Si la liste ne charge pas, je lis un message d'erreur avec « Réessayer ».
 
-*Repères : CAP-12, INV-12, INV-13, INV-21, INV-22. Votre accord : compte administrateur de développement et clé secrète Supabase.*
+*Repères : CAP-12, INV-12, INV-13, INV-21, INV-22. Votre accord : compte administrateur de développement. Sans clé secrète Supabase, à votre demande du 2026-12-24.*
 
 ### Sprint 2
 
@@ -241,10 +241,10 @@ En tant qu'administrateur, je veux voir la liste des comptes, afin de savoir qui
 
 En tant qu'utilisateur, je veux créer un espace protégé par un code à 6 chiffres, afin d'y ranger mes dossiers clients à l'abri.
 
-- [ ] Avec deux codes identiques et la case « J'ai compris » cochée, mon espace s'ouvre, vide.
-- [ ] Avec deux codes différents, je lis « Les deux codes ne sont pas identiques. » et l'espace n'est pas créé.
-- [ ] Aucun écran ne permet de changer le code après la création.
-- [ ] Avec un second compte ou en administrateur, je ne vois rien de cet espace.
+- [x] Avec deux codes identiques et la case « J'ai compris » cochée, mon espace s'ouvre, vide.
+- [x] Avec deux codes différents, je lis « Les deux codes ne sont pas identiques. » et l'espace n'est pas créé.
+- [x] Aucun écran ne permet de changer le code après la création.
+- [x] Avec un second compte ou en administrateur, je ne vois rien de cet espace.
 
 *Repères : CAP-2, INV-12, INV-21 à INV-24, OKR-4. Votre accord : tables des espaces et secret du serveur.*
 
@@ -252,10 +252,10 @@ En tant qu'utilisateur, je veux créer un espace protégé par un code à 6 chif
 
 En tant qu'utilisateur, je veux ouvrir et verrouiller mon espace, afin de décider quand mes dossiers sont visibles.
 
-- [ ] Avec le bon code, l'espace s'ouvre dans ce navigateur et reste verrouillé dans l'autre.
-- [ ] « Verrouiller » masque aussitôt l'espace.
-- [ ] Un code faux affiche le nombre d'essais restants.
-- [ ] Après 5 codes faux, les deux navigateurs sont bloqués 15 minutes, même après un rechargement.
+- [x] Avec le bon code, l'espace s'ouvre dans ce navigateur et reste verrouillé dans l'autre.
+- [x] « Verrouiller » masque aussitôt l'espace.
+- [x] Un code faux affiche le nombre d'essais restants.
+- [x] Après 5 codes faux, toute nouvelle ouverture est bloquée 15 minutes dans les deux navigateurs, même après un rechargement. Un espace déjà ouvert avec le bon code le reste *(précisé le 2026-12-24)*.
 
 *Repères : CAP-2, INV-5, INV-6, INV-8, INV-9 (message provisoire « Code oublié ? »), INV-24, INV-25, OKR-4. Votre accord : migration des essais et du blocage.*
 
@@ -263,9 +263,9 @@ En tant qu'utilisateur, je veux ouvrir et verrouiller mon espace, afin de décid
 
 En tant qu'utilisateur, je veux que mon espace se referme tout seul, afin que personne ne le lise si je m'éloigne.
 
-- [ ] Sans rien toucher, un avertissement s'affiche à 14 minutes, puis l'espace se verrouille à 15.
-- [ ] Avec « Rester ouvert », le délai repart à 15 minutes.
-- [ ] Une fois l'espace expiré, cliquer ou taper ne le rouvre pas : le code est demandé.
+- [x] Sans rien toucher, un avertissement s'affiche à 14 minutes, puis l'espace se verrouille à 15.
+- [x] Avec « Rester ouvert », le délai repart à 15 minutes.
+- [x] Une fois l'espace expiré, cliquer ou taper ne le rouvre pas : le code est demandé.
 
 *Repères : CAP-2, INV-5, INV-7, INV-25, S3. Votre accord : migration du délai.*
 

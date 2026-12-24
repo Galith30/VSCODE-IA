@@ -1,6 +1,8 @@
 export const ACCUEIL = "/";
 export const CONNEXION = "/connexion";
 export const INSCRIPTION = "/inscription";
+export const ESPACE = "/bibliotheque/personnel";
+export const ADMINISTRATION = "/admin";
 
 /** En-tête posé par le portier : l'adresse demandée, lue par les pages. */
 export const ENTETE_ADRESSE = "x-adresse-demandee";

@@ -166,5 +166,8 @@ Chaque collaborateur entre dans l'application en moins d'une minute et possède 
 - Decision: 2026-12-23 — demandé par le porteur de projet : le test d'une minute avec une autre personne ne bloque pas la tâche 1 ; il se chronomètre d'abord.
 - Decision: 2026-12-23 — demandé par le porteur de projet : chaque migration qui crée une table active la RLS, donne explicitement les droits nécessaires à chaque rôle et retire les autres ; le script de vérification les contrôle (docs/ARCHITECTURE.md, Changements et vérifications de la base).
 - Decision: 2026-12-23 — les fiches des tâches 1 à 4 sont validées par le porteur de projet.
+- Decision: 2026-12-24 — demandé par le porteur de projet : la clé `service_role` n'est pas utilisée. L'espace personnel et la liste des utilisateurs passent par des fonctions de la base (docs/ARCHITECTURE.md, AD-4 et AD-5, version 1.7). Cela remplace, dans la fiche de la tâche 4, tout ce qui parle de clé secrète.
+- 2026-12-24 — les fiches des tâches 5 à 7 sont écrites juste avant leur construction ; elles sont validées par le porteur de projet le même jour, après ses essais.
+- Decision: 2026-12-24 — validé par le porteur de projet : après 5 codes faux, toute nouvelle ouverture est bloquée 15 minutes sur tous les appareils ; un espace déjà ouvert avec le bon code le reste (INV-8, E01-REQ-29).
 - Open question: (porteur de projet, seulement si la tâche 9 est construite) que faire si le nouveau code choisi est identique à celui d'un espace archivé ? Le refuser révélerait l'ancien code.
 - Assumption: la tâche 9 modifiera d'abord AD-5, dont la liste fermée n'autorise ni l'archivage ni la suppression d'un espace.

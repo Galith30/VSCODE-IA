@@ -3,7 +3,7 @@
 > **Objectif :** chacun entre dans l'application avec le bon rôle.
 > **Période :** du 23 au 27 décembre 2026, sans le 25 décembre. Ces dates sont des repères : la qualité passe avant.
 > **Résultat à montrer :** un collaborateur s'inscrit, se déconnecte et se reconnecte ; l'administrateur voit la liste des comptes.
-> **Mis à jour le :** 23 décembre 2026. Les stories 1.1, 1.2 et 1.3 sont terminées : c'est le premier lot. La 1.4 est prête à commencer, dans un second lot.
+> **Mis à jour le :** 24 décembre 2026. Les 4 stories sont terminées. La 1.4 a été faite dans le second lot. La suite du lot est dans le [suivi du sprint 2](suivi-sprint-2.md).
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-1). La décision de départ est dans le [contrôle de préparation](controle-preparation.md).
 
@@ -14,7 +14,7 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-1). La décis
 | **1.1** Créer son compte | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-nouveau-collaborateur-cree-son-compte.md) | Pendant la story : les réglages Supabase, la migration et le script de vérification, que je lance moi-même | Mer. 23 décembre |
 | **1.2** Se connecter et protéger les pages | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-se-connecte-et-les-pages-sont-protegees.md) | Un compte d'essai à supprimer dans Supabase pendant les tests | Jeu. 24 décembre |
 | **1.3** Utiliser le menu et se déconnecter | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-se-repere-dans-le-menu-et-se-deconnecte.md) | Rien de particulier | Sam. 26 décembre |
-| **1.4** Consulter la liste des utilisateurs | **Prête** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-l-administrateur-consulte-la-liste-des-utilisateurs.md) | Mon accord pour créer le compte administrateur de développement ; la clé secrète Supabase, placée par moi dans `.env.local` ; le SQL, lancé par moi | Dim. 27 décembre |
+| **1.4** Consulter la liste des utilisateurs | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-l-administrateur-consulte-la-liste-des-utilisateurs.md) | Le SQL, lancé par moi : migration, rôle administrateur, vérification. Plus besoin de clé secrète Supabase | Dim. 27 décembre |
 
 Les stories se font dans cet ordre : chacune a besoin de la précédente. Une story par jour est un repère : je prends plus de temps si besoin.
 
@@ -70,6 +70,9 @@ Ces points étaient déjà décidés. Ils sont dans les fiches.
 |---|---|---|---|
 | [Migration des profils](../supabase/migrations/0001_profils.sql), une seule fois | 1.1 | 23 décembre | Lancée par moi. L'IA a vérifié en lecture seule que la table, ses droits et la création automatique du profil sont en place. |
 | [Vérification des profils](../supabase/verifications/0001_profils.sql) : « OK » attendu sur 18 lignes | 1.1 | 23 décembre | Lancée par moi. 18 lignes « OK » sur 18. |
+| [Rôle administrateur](../supabase/operations/donner-role-administrateur.sql), avec l'adresse tapée dans le SQL Editor | 1.4 | 24 décembre | Lancé par moi. |
+| [Migration de la liste](../supabase/migrations/0002_liste_utilisateurs.sql), une seule fois | 1.4 | 24 décembre | Lancée par moi, avec succès. |
+| [Vérification de la liste](../supabase/verifications/0002_liste_utilisateurs.sql) : « OK » attendu sur 16 lignes | 1.4 | 24 décembre | Lancée par moi. 16 lignes « OK » sur 16. |
 
 ## Avant de commencer la 1.1
 
@@ -91,7 +94,7 @@ Ces points étaient déjà décidés. Ils sont dans les fiches.
 
 ## À la fin du sprint, le 27 décembre
 
-- [ ] Les 4 stories sont terminées.
+- [x] Les 4 stories sont terminées (24 décembre).
 - [ ] Les écrans du sprint sont testés avec le lecteur d'écran NVDA.
 - [ ] Les comptes d'essai devenus inutiles sont supprimés dans Supabase, par moi.
 - [ ] Le temps réel par story est noté ci-dessous.
@@ -102,4 +105,4 @@ Ces points étaient déjà décidés. Ils sont dans les fiches.
 | 1.1 | 23 décembre | à compléter |
 | 1.2 | 23 décembre | à compléter |
 | 1.3 | 23 décembre | à compléter |
-| 1.4 | | |
+| 1.4 | 24 décembre | à compléter |

@@ -7,6 +7,7 @@ import { adresseConnexion } from "@/lib/adresses";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
 import { EncadreErreur } from "./encadre";
+import { annoncerAuxOnglets } from "./espace/contexte-espace";
 import { IconeDeconnexion, IconeRoue } from "./icones";
 import { boutonSecondaire } from "./styles";
 
@@ -17,6 +18,8 @@ export function BoutonDeconnexion() {
     } catch {
       return true;
     }
+    // La base a refermé l'espace avec la session ; les autres onglets le masquent.
+    annoncerAuxOnglets("verrouille");
     return ouvrirPage(adresseConnexion({ message: "deconnecte" }));
   }, false);
 

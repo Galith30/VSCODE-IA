@@ -20,7 +20,15 @@
   --color-border-strong: #64748b;
   --color-focus: #4f46e5;
 
+  /* L'ambre est réservé à l'espace personnel. */
+  --color-personal: #b45309;
+  --color-personal-soft: #fffbeb;
+  --color-personal-border: #fde68a;
+  --color-personal-ring: #d97706;
+
   --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  --color-success-border: #a7f3d0;
   --color-danger: #b91c1c;
   --color-danger-soft: #fef2f2;
   --color-danger-border: #fecaca;
@@ -48,6 +56,10 @@
   --text-small--line-height: 1.4;
   --text-small--font-weight: 500;
 
+  --text-code-digit: 1.25rem;
+  --text-code-digit--line-height: 1;
+  --text-code-digit--font-weight: 600;
+
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -59,6 +71,16 @@
   --animate-skeleton:
     apparition 0.2s 0.3s both, pulsation 1.6s 0.5s ease-in-out infinite;
 
+  --animate-secousse: secousse 0.3s ease-in-out;
+
+  @keyframes secousse {
+    25% {
+      transform: translateX(-6px);
+    }
+    75% {
+      transform: translateX(6px);
+    }
+  }
   @keyframes apparition {
     from {
       opacity: 0;
@@ -99,7 +121,8 @@ button {
     transition: none !important;
   }
   .animate-skeleton,
-  .animate-spin {
+  .animate-spin,
+  .animate-secousse {
     animation: none;
   }
 }
