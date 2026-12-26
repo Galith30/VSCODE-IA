@@ -48,19 +48,17 @@ export async function demanderLien(email: string): Promise<ReponseDemande> {
   }
 
   const { error: refus } = await supabase.auth.resetPasswordForEmail(email);
-  if (refus) {
-    noterEchecCompte("l'envoi du lien", refus.code);
-    // Supabase ne tente l'envoi que si le compte existe. Afficher un échec
-    // d'envoi révélerait donc le compte : seule une coupure du réseau, qui
-    // touche toutes les adresses, est annoncée.
-    if (refus.name === "AuthRetryableFetchError") return { etat: "panne" };
-  }
+  // Supabase ne tente l'envoi que si le compte existe. Annoncer un échec, même
+  // une coupure pendant l'envoi, révélerait donc le compte : on le note ici, et
+  // l'écran conseille de réessayer si rien n'arrive.
+  if (refus) noterEchecCompte("l'envoi du lien", refus);
   return { etat: "envoye" };
 }
 
 type CodeChangement =
   | "LIEN_REFUSE"
   | "CHANGEMENT_INTERROMPU"
+  | "SESSIONS_NON_FERMEES"
   | "TROP_DE_TENTATIVES"
   | "ERREUR_INTERNE";
 
@@ -80,12 +78,15 @@ export async function changerMotDePasse(
 
   const { auth } = creerClientSansSession();
   const dejaServi = typeof reprise === "string" && reprise !== "";
-  const acces = dejaServi ? lireReprise(lien, reprise) : null;
-  if (dejaServi && !acces) return "LIEN_REFUSE";
+  const suite = dejaServi ? lireReprise(lien, reprise) : null;
+  if (dejaServi && !suite) return "LIEN_REFUSE";
 
   // La reprise ne contient pas de quoi prolonger l'accès, d'où « aucun ».
-  const { data, error } = acces
-    ? await auth.setSession({ access_token: acces, refresh_token: "aucun" })
+  const { data, error } = suite
+    ? await auth.setSession({
+        access_token: suite.acces,
+        refresh_token: "aucun",
+      })
     : await auth.verifyOtp({ token_hash: lien, type: "recovery" });
   if (error?.status === 429) return "TROP_DE_TENTATIVES";
   if (error && estUnePanne(error)) return "ERREUR_INTERNE";
@@ -94,14 +95,17 @@ export async function changerMotDePasse(
   // À partir d'ici, le lien a servi : un échec demande un nouveau lien.
   const { error: refus } = await auth.updateUser({ password: motDePasse });
   if (refus?.code === "same_password") {
-    return { reprise: creerReprise(lien, data.session.access_token) };
+    return {
+      reprise: creerReprise(lien, data.session.access_token, suite?.fin),
+    };
   }
-  if (refus) noterEchecCompte("le changement de mot de passe", refus.code);
+  if (refus) noterEchecCompte("le changement de mot de passe", refus);
 
   // Les ouvertures d'espace disparaissent avec les sessions (migration 0003).
-  const { error: nonFermees } = await auth.signOut({ scope: "global" });
-  if (nonFermees) {
-    noterEchecCompte("la fermeture des sessions", nonFermees.code);
-  }
-  return refus ? "CHANGEMENT_INTERROMPU" : null;
+  const fermer = async () => (await auth.signOut({ scope: "global" })).error;
+  const nonFermees = (await fermer()) && (await fermer());
+  if (nonFermees) noterEchecCompte("la fermeture des sessions", nonFermees);
+
+  if (refus) return "CHANGEMENT_INTERROMPU";
+  return nonFermees ? "SESSIONS_NON_FERMEES" : null;
 }

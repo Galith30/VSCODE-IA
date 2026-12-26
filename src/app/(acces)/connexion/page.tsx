@@ -8,18 +8,16 @@ import { IconeCoche, IconeConstellation } from "@/components/icones";
 import { Logo } from "@/components/logo";
 import { Squelette } from "@/components/squelette";
 import { lien } from "@/components/styles";
-import { INSCRIPTION, adresseInterne } from "@/lib/adresses";
+import {
+  INSCRIPTION,
+  adresseInterne,
+  type MessageConnexion,
+} from "@/lib/adresses";
 
+import { MESSAGES_CONNEXION } from "../messages";
 import { FormulaireConnexion } from "./formulaire-connexion";
 
 export const metadata: Metadata = { title: "Connexion" };
-
-const MESSAGES: Record<string, string | undefined> = {
-  deconnecte: "Vous êtes déconnecté.",
-  "mot-de-passe-modifie":
-    "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
-  "session-expiree": "Votre session a expiré. Reconnectez-vous.",
-};
 
 const PROMESSES = [
   "Des documents classés et partagés",
@@ -76,8 +74,8 @@ export default function PageConnexion({
 async function Contenu({ searchParams }: { searchParams: Parametres }) {
   const { message, retour } = await searchParams;
   const information =
-    typeof message === "string" && Object.hasOwn(MESSAGES, message)
-      ? MESSAGES[message]
+    typeof message === "string" && Object.hasOwn(MESSAGES_CONNEXION, message)
+      ? MESSAGES_CONNEXION[message as MessageConnexion]
       : undefined;
 
   return (

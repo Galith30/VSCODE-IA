@@ -127,10 +127,15 @@ export async function enregistrerMotDePasse(
   }
   switch (echec) {
     case null:
-      // Toutes les sessions du compte sont fermées : ce navigateur les oublie.
+    case "SESSIONS_NON_FERMEES":
+      // Le mot de passe est changé : ce navigateur oublie sa session.
       await fermerSession();
       return {
-        destination: adresseConnexion({ message: "mot-de-passe-modifie" }),
+        destination: adresseConnexion({
+          message: echec
+            ? "mot-de-passe-modifie-appareils"
+            : "mot-de-passe-modifie",
+        }),
       };
     case "LIEN_REFUSE":
       return { lienPerdu: "refuse" };

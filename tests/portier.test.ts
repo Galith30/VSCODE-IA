@@ -6,17 +6,17 @@ import { updateSession } from "@/lib/supabase/proxy";
 // Aucune connexion à Supabase : ses réponses sont imitées ici.
 const COOKIE = "sb-essai-auth-token";
 
-function requete(methode = "GET", adresse = "/", destination = "document") {
+function requete(methode = "GET", adresse = "/", destination = "document", fin = 1) {
   const base64 = (valeur: object) =>
     Buffer.from(JSON.stringify(valeur)).toString("base64url");
-  const jeton = `${base64({ alg: "HS256", typ: "JWT" })}.${base64({ sub: "1", exp: 1 })}.x`;
+  const jeton = `${base64({ alg: "HS256", typ: "JWT" })}.${base64({ sub: "1", exp: fin })}.x`;
   // Une session dont le jeton est périmé : Supabase doit la prolonger.
   const session = base64({
     access_token: jeton,
     refresh_token: "ancien",
     token_type: "bearer",
     expires_in: 3600,
-    expires_at: 1,
+    expires_at: fin,
     user: { id: "1" },
   });
   return new NextRequest(`http://localhost:3000${adresse}`, {
@@ -74,4 +74,15 @@ it("ne perd pas le message si une page se charge en arrière-plan avant le clic"
   expect(accueil.headers.get("location")).toContain("message=session-expiree");
   expect(accueil.cookies.getAll()).toEqual([]);
   expect(connexion.cookies.getAll()).toEqual([]);
+});
+
+it.each([
+  ["/mot-de-passe-oublie", null],
+  ["/nouveau-mot-de-passe?jeton=x", null],
+  ["/connexion", "http://localhost:3000/"],
+])("connecté, %s mène à %s", async (adresse, destination) => {
+  vi.stubGlobal("fetch", async () => Response.json({ id: "1", aud: "authenticated" }));
+  const demain = Math.floor(Date.now() / 1000) + 86_400;
+  const reponse = await updateSession(requete("GET", adresse, "document", demain));
+  expect(reponse.headers.get("location")).toBe(destination);
 });

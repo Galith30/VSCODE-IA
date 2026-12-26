@@ -84,6 +84,11 @@ export function FenetreCookies() {
               <strong>Un repère dans ce navigateur</strong> retient que vous
               avez lu ce message.
             </li>
+            <li>
+              <strong>Un numéro au hasard</strong>, changé à chaque ouverture de
+              votre espace personnel, aide vos onglets à se verrouiller
+              ensemble. Il ne dit rien de vous.
+            </li>
           </ul>
           <p className="mt-2">
             Comme ils servent seulement au fonctionnement de l&apos;application,

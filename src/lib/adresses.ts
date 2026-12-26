@@ -31,9 +31,16 @@ export function adresseInterne(valeur: unknown): string {
   return url.pathname + url.search + url.hash;
 }
 
+/** Les messages que la page de connexion sait afficher. */
+export type MessageConnexion =
+  | "deconnecte"
+  | "session-expiree"
+  | "mot-de-passe-modifie"
+  | "mot-de-passe-modifie-appareils";
+
 /** L'adresse de la connexion, avec le message à afficher et la page de retour. */
 export function adresseConnexion(options: {
-  message?: "deconnecte" | "session-expiree" | "mot-de-passe-modifie";
+  message?: MessageConnexion;
   retour?: string | null;
 }): string {
   const parametres = new URLSearchParams();

@@ -14,7 +14,7 @@ import { ACCUEIL, ADMINISTRATION, ESPACE } from "@/lib/adresses";
 
 import { BoutonDeconnexion } from "./bouton-deconnexion";
 import { LienCookies } from "./cookies";
-import { Coffre, EtatEspace } from "./espace/coffre";
+import { Coffre, EchecVerrouillage, EtatEspace } from "./espace/coffre";
 import { FenetresEspace } from "./espace/fenetres-espace";
 import {
   IconeAccueil,
@@ -125,6 +125,11 @@ export function CadreApplication({
           </button>
         </div>
       </header>
+
+      {/* Sur téléphone et tablette, le coffre est caché dans le menu fermé. */}
+      <div inert={ouvert} className="px-4 pt-3 empty:hidden lg:hidden">
+        <EchecVerrouillage />
+      </div>
 
       {ouvert && (
         <div

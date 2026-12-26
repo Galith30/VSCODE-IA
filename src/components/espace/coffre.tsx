@@ -85,7 +85,7 @@ export function Coffre({ fermerMenu }: { fermerMenu: () => void }) {
           Vos dossiers clients sont masqués.
         </p>
       )}
-      {espace.echecVerrouillage && <EchecVerrouillage />}
+      <EchecVerrouillage />
       {/* Un seul bouton pour les deux états : il garde le focus. */}
       <button
         type="button"
@@ -109,6 +109,8 @@ export function Coffre({ fermerMenu }: { fermerMenu: () => void }) {
 
 /** Tant que le serveur n'a pas confirmé un verrouillage demandé. */
 export function EchecVerrouillage() {
+  const { echecVerrouillage } = useEspace();
+  if (!echecVerrouillage) return null;
   return (
     <p role="alert" className="text-small text-danger">
       Votre espace est masqué, mais le serveur ne répond pas. Nous réessayons de

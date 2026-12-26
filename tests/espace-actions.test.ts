@@ -1,12 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  creerMonEspace,
-  lireMonEspace,
-  ouvrirMonEspace,
-  signalerMonActivite,
-  verrouillerMonEspace,
-} from "@/app/(application)/actions";
+import { POST } from "@/app/api/espace/route";
 import { listerUtilisateurs } from "@/lib/donnees/utilisateurs";
 
 const { rpc, lireProfil } = vi.hoisted(() => ({
@@ -18,6 +12,28 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("@/lib/donnees/session", () => ({ lireProfil }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) }));
+
+const NOTRE_SITE = "http://localhost:3000";
+const envoyer = (demande: unknown, entetes = {}, signal?: AbortSignal) =>
+  POST(
+    new Request(`${NOTRE_SITE}/api/espace`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        host: "localhost:3000",
+        origin: NOTRE_SITE,
+        ...entetes,
+      },
+      body: JSON.stringify(demande),
+      signal,
+    }),
+  );
+const lireMonEspace = async () => (await envoyer({ action: "lire" })).json();
+const verrouillerMonEspace = async () => (await envoyer({ action: "verrouiller" })).json();
+const signalerMonActivite = async () => (await envoyer({ action: "signaler" })).json();
+const ouvrirMonEspace = async (code: unknown) => (await envoyer({ action: "ouvrir", code })).json();
+const creerMonEspace = async (code: unknown, confirmation: unknown, compris: unknown) =>
+  (await envoyer({ action: "creer", code, confirmation, compris })).json();
 
 const connecte = { etat: "connecte", profil: { id: "compte-1" } };
 
@@ -58,9 +74,51 @@ it("dit que l'espace existe déjà", async () => {
   expect(await creerMonEspace("482913", "482913", true)).toEqual({ etat: "existe_deja" });
 });
 
+it("ferme l'espace avant d'essayer un code : « ouvert » prouve alors que le code est juste", async () => {
+  rpc.mockResolvedValue({ data: { etat: "bloque", secondes: 60 }, error: null });
+  await ouvrirMonEspace("482913");
+  expect(rpc.mock.calls.map(([fonction]) => fonction)).toEqual(["verrouiller_espace", "ouvrir_espace"]);
+});
+
+it("n'essaie pas le code si la fermeture échoue", async () => {
+  const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+  rpc.mockResolvedValue({ data: null, error: { code: "57014" } });
+  expect(await ouvrirMonEspace("482913")).toEqual({ etat: "panne" });
+  expect(rpc.mock.calls.map(([fonction]) => fonction)).toEqual(["verrouiller_espace"]);
+  journal.mockRestore();
+});
+
 it("transmet un code faux, avec les essais restants", async () => {
   rpc.mockResolvedValue({ data: { etat: "code_faux", essais_restants: 4 }, error: null });
   expect(await ouvrirMonEspace("482913")).toEqual({ etat: "code_faux", essais_restants: 4 });
+});
+
+describe("la route refuse, sans toucher à la base,", () => {
+  it.each([
+    ["un autre site", { origin: "https://exemple.invalid" }],
+    ["une origine cachée", { origin: "null" }],
+    ["un simple formulaire", { "Content-Type": "text/plain" }],
+  ])("%s", async (_cas, entetes) => {
+    expect((await envoyer({ action: "verrouiller" }, entetes)).status).toBe(403);
+    expect(lireProfil).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("une demande illisible ou inconnue", async () => {
+    expect((await envoyer(null)).status).toBe(400);
+    expect(await (await envoyer({ action: "autre" })).json()).toEqual({ etat: "panne" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each(["verrouiller", "ouvrir"])("« %s », si le navigateur a abandonné entre-temps", async (action) => {
+    const abandon = new AbortController();
+    lireProfil.mockImplementationOnce(async () => {
+      abandon.abort();
+      return connecte;
+    });
+    await envoyer({ action, code: "482913" }, {}, abandon.signal);
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });
 
 describe("n'appelle pas la base", () => {
@@ -105,10 +163,14 @@ describe("un échec de la base", () => {
 
   it("est une panne, pas un code faux ; seul le code d'erreur est noté", async () => {
     // La pire erreur possible : elle répète tout ce qui a été envoyé.
-    rpc.mockImplementation(async (_fonction, { preuve }) => ({
-      data: null,
-      error: { code: "22023", message: `${preuve} 482913`, details: preuve, hint: preuve },
-    }));
+    rpc.mockImplementation(async (_fonction, envoi) => {
+      if (!envoi) return { data: { etat: "verrouille" }, error: null };
+      const { preuve } = envoi;
+      return {
+        data: null,
+        error: { code: "22023", message: `${preuve} 482913`, details: preuve, hint: preuve },
+      };
+    });
     expect(await ouvrirMonEspace("482913")).toEqual({ etat: "panne" });
     expect(await creerMonEspace("482913", "482913", true)).toEqual({ etat: "panne" });
     expect(journal.mock.calls).toEqual([

@@ -3,7 +3,7 @@
 > **Objectif :** chacun possède un espace que personne d'autre ne peut ouvrir.
 > **Fin conseillée :** 30 décembre 2026. C'est un repère : la qualité passe avant.
 > **Résultat à montrer :** l'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail.
-> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. Il reste la durée de connexion à construire (choix B), les vérifications de fin de sprint, et la 1.9, en option.
+> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. La relecture de la 1.8 est corrigée et validée. Il reste la durée de connexion à construire (choix B), les vérifications de fin de sprint, et la 1.9, en option.
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -91,6 +91,36 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 
 - [x] Durée de connexion : il faudra se reconnecter après avoir fermé le navigateur (choix B). La règle est dans [EXPERIENCE.md](EXPERIENCE.md#composants--comportements).
 - [ ] Construire cette règle, avant la mise en ligne.
+
+**Relecture de la 1.8 (26 décembre)**
+
+- [x] Quatre relecteurs indépendants : 9 points à corriger, 5 reportés, 3 fausses alertes. Le détail est dans le [plan de la story 1.8](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md).
+- [x] Les 9 points sont corrigés par l'IA, avec d'abord un test qui montre chaque défaut du code.
+- [x] « Verrouiller maintenant » (points 4 à 6), relu par un relecteur indépendant après correction. Première relecture : 10 défauts, dont 3 graves ; 9 corrigés et 1 limite acceptée. Seconde relecture : ces 9 corrections sont confirmées, 6 défauts plus rares trouvés ; 5 corrigés et 1 réduit, noté comme limite. **Ces dernières corrections sont vérifiées par les tests, pas par une troisième relecture.**
+- [x] Le script des espaces joue maintenant un collaborateur B contre l'espace de A : 62 « OK » attendus. Celui des demandes de lien : 21 « OK » attendus. Vérifiés par l'IA sur une base locale.
+- [x] Contrôles de l'IA : 197 tests automatiques sur 197, lint et construction sans erreur, 103 essais à l'écran avec un faux Supabase, tous réussis. Un essai échouait par moments à cause de son propre déroulement ; corrigé, puis réussi trois fois de suite.
+- [x] Les deux scripts, relancés par moi dans Supabase le 26 décembre : 62 lignes « OK » sur 62, et 21 sur 21.
+- [x] Mes 4 essais à l'écran, avec mon vrai projet Supabase : réussis.
+- [x] Accord pour le commit donné le 26 décembre. L'envoi sur GitHub se fait par moi.
+
+**Limites connues du verrouillage**
+
+Les deux premières sont acceptées par moi le 26 décembre.
+
+- Une très vieille demande de verrouillage peut encore refermer un espace rouvert : il suffit de retaper le code.
+- Un code juste, envoyé pendant une panne de plus de 10 secondes, peut ouvrir l'espace dans la base plus tard, pour 15 minutes au plus. Une page rechargée l'afficherait alors.
+- Sur une adresse sans « https » (sauf `localhost`), l'ordre des demandes n'est garanti que dans un même onglet.
+- À la mise en ligne : vérifier que Vercel arrête bien les demandes abandonnées par le navigateur (réglage à chercher dans leur documentation).
+
+**Reporté : 5 points à ne pas oublier**
+
+| Point | Quand le revoir |
+|---|---|
+| 1. La réponse à une demande de lien est peut-être plus lente si le compte existe. Non mesuré ; l'inscription dit déjà qu'une adresse a un compte | Plus tard |
+| 2. Une demande compte même si aucun e-mail ne part. Une personne qui connaît mon adresse peut bloquer mes demandes pendant une heure | **À revoir avant une vraie mise en ligne** |
+| 3. Le message est peu clair si Supabase refuse le mot de passe, ou si le réseau coupe pendant le changement : il faut un nouveau lien | Plus tard |
+| 4. Le nettoyage des anciennes demandes n'a pas d'index adapté. Il faudrait une migration 0006 | **À revoir avant une vraie mise en ligne** |
+| 5. Le remplissage par Edge et le nouvel essai de la page n'ont pas de test automatique : il faudrait installer un outil | Plus tard |
 
 ## À la fin du sprint
 

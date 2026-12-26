@@ -80,14 +80,6 @@ export function doitSignaler(
   return maintenant - dernierSignal >= 60_000 && maintenant < echeance;
 }
 
-/**
- * Sans réponse à « Verrouiller », l'espace reste masqué, mais la base le croit
- * ouvert jusqu'à l'échéance : il faut redemander jusque-là.
- */
-export function doitRedemander(echeance: number, maintenant: number) {
-  return maintenant < echeance;
-}
-
 /** 899 secondes donne « 14:59 ». */
 export function formaterRebours(secondes: number): string {
   const deuxChiffres = (nombre: number) => String(nombre).padStart(2, "0");

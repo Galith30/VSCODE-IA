@@ -15,3 +15,23 @@
 - source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-se-connecte-et-les-pages-sont-protegees-plan.md`
   summary: Les cookies de session peuvent être lus par un script de la page.
   evidence: Gravité moyenne, non vérifiée. À trancher avec AD-6 : si l'envoi de fichiers depuis le navigateur n'a pas besoin de la session, passer les cookies en `httpOnly`.
+
+- source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md`
+  summary: La réponse à une demande de lien est peut-être plus lente si le compte existe.
+  evidence: Non mesuré ; l'inscription dit déjà qu'une adresse a un compte (`src/lib/donnees/mot-de-passe.ts`).
+
+- source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md`
+  summary: **À revoir avant une vraie mise en ligne.** Une demande de lien compte même si aucun e-mail ne part, et un tiers qui connaît une adresse peut bloquer ses demandes pendant une heure.
+  evidence: La limite est par adresse, sans tenir compte de qui demande (`supabase/migrations/0005_demandes_de_lien.sql`).
+
+- source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md`
+  summary: Message peu clair si Supabase refuse le nouveau mot de passe, ou si le réseau coupe pendant le changement : il faut un nouveau lien.
+  evidence: Le lien est consommé avant le changement (`src/lib/donnees/mot-de-passe.ts`).
+
+- source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md`
+  summary: **À revoir avant une vraie mise en ligne.** Le nettoyage des demandes de lien n'a pas d'index adapté.
+  evidence: Sans effet visible avec peu de comptes ; demanderait une migration 0006.
+
+- source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md`
+  summary: Le remplissage par Edge et le nouvel essai de la page n'ont pas de test automatique.
+  evidence: Il faudrait installer un outil de test de page (`src/components/champ.tsx`).

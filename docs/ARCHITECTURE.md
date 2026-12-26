@@ -237,7 +237,7 @@ erDiagram
 | **Message** (`messages`) | Question ou réponse, état, marque « utilise du personnel » | Son auteur ; espace ouvert si la marque est présente |
 | **Source citée** (`sources_citees`) | Document cité, sa visibilité et l'extrait utilisé. Si le document est supprimé, l'extrait est effacé (AD-7). | Comme son message |
 | **Usage IA** (`usages_ia`) | Durées, tokens et résultat de chaque appel, sans aucun texte | Le serveur seul |
-| **Demande de lien** (`demandes_lien`) | Empreinte de l'e-mail, calculée avec un secret du serveur, et heure de la demande ; effacée après une heure | La fonction `compter_demande_lien` seule |
+| **Demande de lien** (`demandes_lien`) | Empreinte de l'e-mail, calculée avec un secret du serveur, et heure de la demande. Elle ne compte plus après une heure, et elle est effacée à la demande suivante, de n'importe qui | La fonction `compter_demande_lien` seule |
 
 Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout. **Un document personnel est toujours dans « Dossiers clients », et un document partagé jamais** : la base le vérifie (INV-31). Une catégorie ordinaire ne contient donc que des documents partagés, et l'administrateur ne peut pas deviner l'existence d'un document caché.
 
@@ -366,7 +366,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
   2. Le lien ouvre notre page « Nouveau mot de passe ». Il est consommé seulement au clic sur « Enregistrer », car certains outils de sécurité ouvrent les liens à l'avance.
   3. Notre serveur accepte 3 demandes par heure et par adresse, que le compte existe ou non.
   4. Après le changement, toutes les sessions et tous les espaces personnels ouverts sont fermés.
-  5. Supabase ne reconnaît un mot de passe identique à l'ancien qu'après avoir consommé le lien. Le serveur remet alors à la page une « reprise » : l'accès ouvert par le lien, chiffré avec un secret du serveur, valable 10 minutes et seulement avec ce lien. Elle reste dans la mémoire de la page, sans cookie, et ne sert plus après le changement. Le lien de l'e-mail, lui, reste refusé partout.
+  5. Supabase ne reconnaît un mot de passe identique à l'ancien qu'après avoir consommé le lien. Le serveur remet alors à la page une « reprise » : l'accès ouvert par le lien, chiffré avec un secret du serveur, valable seulement avec ce lien et 10 minutes après le premier essai, sans prolongation. Elle reste dans la mémoire de la page, sans cookie, et ne sert plus après le changement. Le lien de l'e-mail, lui, reste refusé partout.
 - **Limite connue :** une personne qui interroge Supabase directement évite notre compteur. Les limites de Supabase restent actives : une demande par minute, et 30 e-mails par heure au total au départ.
 - **Pourquoi :** Supabase garde la partie sensible, et Resend ne fait que transporter l'e-mail.
 
@@ -455,6 +455,8 @@ Le serveur renvoie toujours un **code stable** et jamais de détail technique. L
 | 3 derniers documents ouverts (Ctrl + K) | Liés au compte. Seuls leurs identifiants sont gardés, jamais les titres : la base redonne les titres autorisés, donc rien de personnel si l'espace est verrouillé. Effacés à la déconnexion volontaire, conservés si la session expire. |
 | Cookie de connexion | Le seul cookie de l'application. Effacé à la déconnexion. Aucun cookie de publicité ni de mesure d'audience ; en ajouter un obligerait à demander l'accord. |
 | Fenêtre des cookies déjà lue | Un simple repère, sans lien avec le compte. Conservé à la déconnexion. |
+| Dernière ouverture de l'espace | Un numéro au hasard, changé à chaque bon code. Il relie les onglets : une ancienne demande de verrouillage ne referme pas un espace rouvert depuis. Il n'ouvre rien et ne dit rien de la personne. |
+| Verrouillage en attente | Le numéro de l'ouverture à refermer, tant que la base ne l'a pas confirmé. Une page rechargée ou un onglet neuf reste ainsi masqué et reprend les essais. Effacé à la confirmation. |
 | Texte d'un document personnel | Jamais enregistré dans le navigateur. Le formulaire en cours reste seulement en mémoire, dans la page ouverte. |
 
 Un autre compte connecté sur le même ordinateur ne voit jamais les données liées au compte. La déconnexion volontaire les efface dans tous les onglets.

@@ -3,11 +3,18 @@ import { cookies } from "next/headers";
 
 import { getSupabaseEnv } from "./env";
 
-export async function createClient() {
+/** `signal` : abandonne les appels en cours si le navigateur a renoncé. */
+export async function createClient(signal?: AbortSignal) {
   const { url, publishableKey } = getSupabaseEnv();
   const cookieStore = await cookies();
 
   return createServerClient(url, publishableKey, {
+    ...(signal && {
+      global: {
+        fetch: (adresse: RequestInfo | URL, options?: RequestInit) =>
+          fetch(adresse, { ...options, signal }),
+      },
+    }),
     cookies: {
       getAll() {
         return cookieStore.getAll();

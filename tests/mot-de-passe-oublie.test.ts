@@ -3,6 +3,8 @@ import {
   AuthRetryableFetchError,
   AuthWeakPasswordError,
 } from "@supabase/supabase-js";
+import { readFileSync } from "node:fs";
+
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,6 +12,9 @@ import {
   demanderNouveauLien,
   enregistrerMotDePasse,
 } from "@/app/(acces)/actions";
+import { MESSAGES_CONNEXION } from "@/app/(acces)/messages";
+import { NOUVEAU_MOT_DE_PASSE } from "@/lib/adresses";
+import { lireJeton } from "@/lib/comptes/lien";
 import { updateSession } from "@/lib/supabase/proxy";
 
 const simule = vi.hoisted(() => ({
@@ -79,13 +84,19 @@ describe("demander un lien", () => {
     expect(c).not.toBe(a);
   });
 
+  // Les erreurs telles que la bibliothèque les rend vraiment : un refus de
+  // Resend (500 à 504) y porte le même nom qu'une coupure du réseau.
   it.each([
-    ["trop rapproché", new AuthApiError("x", 429, "over_email_send_rate_limit")],
-    ["refusé par le service d'envoi", new AuthApiError("x", 500, "unexpected_failure")],
-  ])("ne révèle pas le compte si l'envoi est %s", async (_cas, error) => {
+    ["trop rapproché", new AuthApiError("x", 429, "over_email_send_rate_limit"), "over_email_send_rate_limit"],
+    ["refusé par Resend", new AuthRetryableFetchError("Error sending to lea@example.invalid", 500), "500"],
+    ["trop long", new AuthRetryableFetchError("x", 504), "504"],
+    ["coupé en route", new AuthRetryableFetchError("x", 0), "0"],
+  ])("même réponse, compte ou non, si l'envoi est %s ; l'erreur est notée", async (_cas, error, trace_) => {
     simule.resetPasswordForEmail.mockResolvedValue({ data: null, error });
     expect(await demander()).toEqual({ envoye: true });
-    expect(JSON.stringify(trace.mock.calls)).not.toContain("example.invalid");
+    const notes = JSON.stringify(trace.mock.calls);
+    expect(notes).toContain(trace_);
+    expect(notes).not.toContain("example.invalid");
   });
 
   it.each([
@@ -104,14 +115,6 @@ describe("demander un lien", () => {
     simule.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202" } });
     expect(await demander()).toHaveProperty("refus.message");
     expect(simule.resetPasswordForEmail).not.toHaveBeenCalled();
-  });
-
-  it("annonce une coupure du réseau", async () => {
-    simule.resetPasswordForEmail.mockResolvedValue({
-      data: null,
-      error: new AuthRetryableFetchError("x", 0),
-    });
-    expect(await demander()).toHaveProperty("refus.message");
   });
 
   it("refuse une adresse mal écrite", async () => {
@@ -137,6 +140,23 @@ describe("choisir un nouveau mot de passe", () => {
   ])("ne consomme pas le lien si les mots de passe sont %s", async (_cas, champs, champ) => {
     expect(await enregistrer(champs)).toHaveProperty(`refus.erreurs.${champ}`);
     expect(simule.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("réessaie une fois de fermer les sessions", async () => {
+    simule.signOut.mockResolvedValueOnce({ error: new AuthRetryableFetchError("x", 503) });
+    expect(await enregistrer()).toEqual({
+      destination: "/connexion?message=mot-de-passe-modifie",
+    });
+    expect(simule.signOut).toHaveBeenCalledTimes(2);
+  });
+
+  it("le dit si les autres appareils sont peut-être encore connectés", async () => {
+    simule.signOut.mockResolvedValue({ error: new AuthRetryableFetchError("x", 503) });
+    expect(await enregistrer()).toEqual({
+      destination: "/connexion?message=mot-de-passe-modifie-appareils",
+    });
+    expect(simule.signOut).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(trace.mock.calls)).toContain("503");
   });
 
   it("refuse un lien expiré ou déjà utilisé", async () => {
@@ -226,6 +246,21 @@ describe("choisir un nouveau mot de passe", () => {
       horloge.mockRestore();
     });
 
+    it("compte les 10 minutes depuis le premier essai, sans les prolonger", async () => {
+      const depart = Date.now();
+      const horloge = vi.spyOn(Date, "now").mockReturnValue(depart);
+      const premiere = await refuser();
+      horloge.mockReturnValue(depart + 9 * 60_000);
+      simule.updateUser.mockResolvedValueOnce({
+        data: {},
+        error: new AuthApiError("x", 422, "same_password"),
+      });
+      const { reprise } = (await enregistrer({ reprise: premiere })) as { reprise: string };
+      horloge.mockReturnValue(depart + 11 * 60_000);
+      expect(await enregistrer({ reprise })).toEqual({ lienPerdu: "refuse" });
+      horloge.mockRestore();
+    });
+
     it("refuse la reprise quand Supabase a déjà fermé l'accès", async () => {
       const reprise = await refuser();
       simule.setSession.mockResolvedValue({
@@ -248,3 +283,25 @@ it.each(["/mot-de-passe-oublie", `/nouveau-mot-de-passe?jeton=${JETON}`])(
     expect(reponse.headers.get("location")).toBeNull();
   },
 );
+
+it("le lien de l'e-mail mène à la page, avec un jeton qu'elle sait lire", () => {
+  const modele = readFileSync("supabase/emails/mot-de-passe-oublie.html", "utf8");
+  const lien = modele.match(/href="([^"]+)"/)?.[1] ?? "";
+  const adresse = new URL(
+    lien
+      .replace("{{ .SiteURL }}", "http://localhost:3000")
+      .replace("{{ .TokenHash }}", JETON),
+  );
+  expect(adresse.pathname).toBe(NOUVEAU_MOT_DE_PASSE);
+  expect([...adresse.searchParams.keys()]).toEqual(["jeton"]);
+  expect(lireJeton(adresse.searchParams.get("jeton"))).toBe(JETON);
+});
+
+it("la connexion dit si les autres appareils sont vraiment déconnectés", () => {
+  expect(MESSAGES_CONNEXION["mot-de-passe-modifie"]).toBe(
+    "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
+  );
+  expect(MESSAGES_CONNEXION["mot-de-passe-modifie-appareils"]).toContain(
+    "vos autres appareils sont peut-être encore connectés",
+  );
+});

@@ -4,7 +4,7 @@
 -- Le script joue des demandes avec des empreintes inventées, affiche « OK » ou
 -- « ÉCHEC » pour chaque test, puis ANNULE TOUT (rollback, à la fin).
 -- Il n'envoie aucun e-mail et ne contient aucune adresse.
--- Résultat attendu : « OK » sur toutes les lignes.
+-- Résultat attendu : « OK » sur les 21 lignes.
 
 begin;
 
@@ -91,6 +91,23 @@ begin
     select count(*) into nombre from public.demandes_lien where empreinte = une_adresse;
     insert into resultats (test, reussi, detail)
     values ('La demande refusée n''est pas comptée', nombre = 3, nombre || ' demandes');
+
+    -- Demandes faites il y a 50, 20 et 5 minutes : la plus ancienne compte.
+    update public.demandes_lien d
+    set demandee_le = now() - v.age
+    from (select ctid as ligne,
+                 (array[interval '50 minutes', interval '20 minutes', interval '5 minutes'])
+                   [row_number() over ()] as age
+          from public.demandes_lien where empreinte = une_adresse) v
+    where d.ctid = v.ligne;
+    execute 'set local role anon';
+    reponse := public.compter_demande_lien(une_adresse);
+    execute 'reset role';
+    insert into resultats (test, reussi, detail)
+    values ('L''attente part de la plus ancienne demande : encore 10 minutes',
+            (reponse ->> 'autorisee')::boolean = false
+              and (reponse ->> 'secondes')::int between 590 and 600,
+            reponse::text);
 
     update public.demandes_lien set demandee_le = now() - interval '61 minutes'
     where empreinte = une_adresse;

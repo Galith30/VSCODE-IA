@@ -54,7 +54,7 @@ export function FormulaireDemande() {
       <EncadreInfo ref={confirmation}>
         Si un compte existe avec cette adresse, vous allez recevoir un e-mail.
         Le lien est valable 30 minutes. Pensez à regarder dans vos courriers
-        indésirables.
+        indésirables. Si rien n&apos;arrive après quelques minutes, réessayez.
       </EncadreInfo>
     );
   }

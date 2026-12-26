@@ -7,19 +7,20 @@ import { adresseConnexion } from "@/lib/adresses";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
 import { EncadreErreur } from "./encadre";
-import { annoncerAuxOnglets } from "./espace/contexte-espace";
+import { useEspace } from "./espace/contexte-espace";
 import { IconeDeconnexion, IconeRoue } from "./icones";
 import { boutonSecondaire } from "./styles";
 
 export function BoutonDeconnexion() {
+  const { masquer } = useEspace();
   const [echec, action, enCours] = useActionState(async () => {
     try {
       if (!(await deconnecter())) return true;
     } catch {
       return true;
     }
-    // La base a refermé l'espace avec la session ; les autres onglets le masquent.
-    annoncerAuxOnglets("verrouille");
+    // La base a refermé l'espace avec la session ; tous les onglets le masquent.
+    masquer();
     return ouvrirPage(adresseConnexion({ message: "deconnecte" }));
   }, false);
 

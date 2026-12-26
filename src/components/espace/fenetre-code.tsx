@@ -23,8 +23,7 @@ const ID = "ouvrir-code";
 
 /** La saisie du code, quand l'espace est verrouillé ou bloqué. */
 export function FenetreCode() {
-  const { etat, restant, dejaCree, echecVerrouillage, ouvrir, setFenetre } =
-    useEspace();
+  const { etat, restant, dejaCree, ouvrir, setFenetre } = useEspace();
   const [cases, setCases] = useState(CASES_VIDES);
   const [enCours, setEnCours] = useState(false);
   const [panne, setPanne] = useState(false);
@@ -129,7 +128,7 @@ export function FenetreCode() {
             {echec.essaisRestants > 1 ? "s" : ""}.
           </p>
         )}
-        {echecVerrouillage && <EchecVerrouillage />}
+        <EchecVerrouillage />
         {panne && (
           <EncadreErreur>
             <p className="font-semibold">

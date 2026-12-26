@@ -14,13 +14,20 @@ const DUREE = 10 * 60_000;
 const cle = () =>
   Buffer.from(melangerAuSecret("reprise-mot-de-passe"), "hex");
 
-/** `lien` : le jeton de l'e-mail, sans lequel la reprise ne s'ouvre pas. */
-export function creerReprise(lien: string, acces: string): string {
+/**
+ * `lien` : le jeton de l'e-mail, sans lequel la reprise ne s'ouvre pas.
+ * `fin` : à redonner pour une reprise suivante, qui ne prolonge pas la première.
+ */
+export function creerReprise(
+  lien: string,
+  acces: string,
+  fin = Date.now() + DUREE,
+): string {
   const depart = randomBytes(12);
   const chiffre = createCipheriv("aes-256-gcm", cle(), depart);
   chiffre.setAAD(Buffer.from(lien));
   const contenu = Buffer.concat([
-    chiffre.update(JSON.stringify({ acces, fin: Date.now() + DUREE }), "utf8"),
+    chiffre.update(JSON.stringify({ acces, fin }), "utf8"),
     chiffre.final(),
   ]);
   return Buffer.concat([depart, chiffre.getAuthTag(), contenu]).toString(
@@ -28,8 +35,11 @@ export function creerReprise(lien: string, acces: string): string {
   );
 }
 
-/** Rend l'accès, ou `null` si la reprise est fausse, périmée ou d'un autre lien. */
-export function lireReprise(lien: string, reprise: string): string | null {
+/** Rend l'accès et sa fin, ou `null` si la reprise est fausse, périmée ou d'un autre lien. */
+export function lireReprise(
+  lien: string,
+  reprise: string,
+): { acces: string; fin: number } | null {
   try {
     const octets = Buffer.from(reprise, "base64url");
     const dechiffre = createDecipheriv(
@@ -46,7 +56,7 @@ export function lireReprise(lien: string, reprise: string): string | null {
         dechiffre.final(),
       ]).toString("utf8"),
     );
-    return Date.now() < fin ? acces : null;
+    return Date.now() < fin ? { acces, fin } : null;
   } catch {
     return null;
   }

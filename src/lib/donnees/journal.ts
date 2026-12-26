@@ -13,7 +13,17 @@ export function noterEchecBase(fonction: string, code: unknown) {
 }
 
 /** La même trace, pour un échec du service des comptes. Jamais d'adresse e-mail. */
-export function noterEchecCompte(action: string, code: unknown) {
-  const connu = typeof code === "string" && /^[a-z_]{3,50}$/.test(code);
-  console.error(`Comptes : ${action} a échoué (${connu ? code : "sans code"}).`);
+export function noterEchecCompte(
+  action: string,
+  erreur: { name?: string; status?: number; code?: string },
+) {
+  const { name = "", status, code = "" } = erreur;
+  const details = [
+    /^[A-Za-z]{3,50}$/.test(name) && name,
+    typeof status === "number" && `statut ${status}`,
+    /^[a-z_]{3,50}$/.test(code) && code,
+  ].filter(Boolean);
+  console.error(
+    `Comptes : ${action} a échoué (${details.join(", ") || "sans détail"}).`,
+  );
 }

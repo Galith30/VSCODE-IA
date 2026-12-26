@@ -162,7 +162,7 @@ Une story est **terminée** quand :
 1. la réponse à chacun de ses critères est « oui », vérifiée par vous dans le navigateur ;
 2. les contraintes C1 à C4 d'[EXPERIENCE.md](EXPERIENCE.md#contraintes-impératives) sont respectées sur ses écrans : couleurs de confidentialité, états vide, chargement, erreur et complet, boutons interdits absents, ordinateur et téléphone ;
 3. l'écran s'utilise au clavier seul ;
-4. si elle touche la base, un script SQL, lancé par vous dans le SQL Editor, vérifie que la base refuse les accès interdits, même sans passer par l'écran, puis annule tout ;
+4. si elle touche la base, un script SQL, lancé par vous dans le SQL Editor, vérifie que la base refuse les accès interdits, même sans passer par l'écran, puis annule tout. **Le script SQL joue un compte B contre un compte A** : B est un collaborateur ordinaire qui a lui-même des données, il essaie de lire, modifier et supprimer celles de A, et à la fin rien n'a changé chez A [Décision du 2026-12-26] ;
 5. le [journal de bord](journal-vibe-coding.md#stories-réalisées) est complété : la demande, la proposition de l'IA, ce qui a été corrigé ou refusé et pourquoi, et la vérification.
 6. **aucun secret n'est dans Git.** Le dépôt GitHub est public : aucun mot de passe, code d'espace ou clé ne figure dans le code, les tests, les documents, les captures ou les messages de commit, **y compris pour les comptes d'essai et de démonstration**. Les clés restent dans `.env.local` ou dans les réglages des services ; les mots de passe et les codes restent chez vous. On le vérifie avant chaque commit.
 
@@ -273,12 +273,12 @@ En tant qu'utilisateur, je veux que mon espace se referme tout seul, afin que pe
 
 En tant qu'utilisateur, je veux recevoir un lien par e-mail, afin de choisir un nouveau mot de passe sans aide.
 
-- [ ] « Mot de passe oublié ? » apparaît sur la connexion ; l'e-mail arrive, et son lien me permet de choisir un nouveau mot de passe.
-- [ ] Utilisé une seconde fois, le lien est refusé et un nouveau lien m'est proposé.
-- [ ] Après le changement, un second navigateur déjà connecté est déconnecté dès la page ou l'action suivante.
-- [ ] Une quatrième demande dans l'heure est refusée, avec le temps d'attente.
+- [x] « Mot de passe oublié ? » apparaît sur la connexion ; l'e-mail arrive, et son lien me permet de choisir un nouveau mot de passe.
+- [x] Utilisé une seconde fois, le lien est refusé et un nouveau lien m'est proposé.
+- [x] Après le changement, un second navigateur déjà connecté est déconnecté dès la page ou l'action suivante.
+- [x] Une quatrième demande dans l'heure est refusée, avec le temps d'attente.
 
-*Repères : CAP-1, INV-22 à INV-24, INV-30. Déjà prêt : Resend, le domaine `envoi.kerynovia.com` vérifié et les lignes DNS chez OVH. Reste à faire : la clé Resend et, avec votre accord, l'envoi des e-mails dans Supabase.*
+*Repères : CAP-1, INV-22 à INV-24, INV-30. Resend, le domaine `envoi.kerynovia.com` et l'envoi des e-mails dans Supabase sont réglés depuis le 24 décembre.*
 
 #### 1.9 — Retrouver un espace au code oublié *(en option)*
 
@@ -287,6 +287,7 @@ En tant qu'utilisateur, je veux archiver un espace dont j'ai oublié le code, af
 - [ ] « Code oublié ? » archive mon espace et m'en fait créer un nouveau, vide.
 - [ ] L'ancien code rouvre l'archive en lecture seule, avec sa date de suppression ; aucun document ne peut en être déplacé.
 - [ ] Le code d'une archive de plus de 30 jours est refusé comme un code faux.
+- [ ] Le script SQL joue B contre A : B, qui a son propre espace, ne peut ni archiver l'espace de A, ni voir, ouvrir ou supprimer son archive, même avec l'ancien code de A ; rien n'a changé chez A.
 
 *Repères : CAP-2, INV-9, INV-28, INV-29. Votre accord : migration et suppression automatique.*
 
@@ -407,6 +408,7 @@ En tant que collaborateur, je veux modifier et supprimer mes dossiers clients, a
 - [ ] Je modifie puis je supprime un dossier personnel, espace ouvert.
 - [ ] Si l'espace se verrouille pendant que j'écris, ma saisie est masquée, puis revient après le bon code.
 - [ ] Aucun écran ne permet de partager un dossier personnel : je lis « Un document personnel ne peut jamais être partagé. »
+- [ ] Le script SQL joue B contre A : B, son propre espace ouvert, ne peut ni lire, ni modifier, ni supprimer un dossier personnel de A, ni son fichier ; un administrateur non plus. A lui-même est refusé si son espace est verrouillé, et ne peut pas rendre son dossier partagé.
 
 *Repères : CAP-4, INV-3, INV-4, INV-5, INV-32 (fichier).*
 
@@ -432,6 +434,7 @@ En tant qu'administrateur, je veux modifier, reclasser et supprimer tout documen
 - [ ] Je supprime le document partagé d'un collaborateur ; il disparaît de la bibliothèque, et son fichier n'est plus téléchargeable.
 - [ ] La liste d'administration ne montre aucun document personnel d'un autre.
 - [ ] En collaborateur, ces boutons et cette page restent inaccessibles.
+- [ ] Le script SQL joue B contre A : B, collaborateur, ne peut ni modifier, ni reclasser, ni supprimer un document partagé de A, ni son fichier. L'administrateur le peut, mais ne peut ni voir, ni modifier, ni supprimer un document personnel de A.
 
 *Repères : CAP-12, INV-10, INV-11, INV-12, INV-21.*
 
@@ -556,6 +559,7 @@ En tant que collaborateur, je veux que mon document soit préparé automatiqueme
 - [ ] Il est lisible pendant la préparation.
 - [ ] Si je modifie son texte, il repasse par « En préparation », puis « Prêt ».
 - [ ] Si l'IA est coupée, il affiche « Erreur », la raison et « Réessayer », et reste lisible.
+- [ ] Le script SQL joue B contre A : B, son propre espace ouvert, ne lit aucun passage d'un document personnel de A, ne modifie ni ne supprime aucun passage de A, et ne peut pas relancer la préparation d'un document personnel de A ; un administrateur non plus. A lui-même n'y accède pas si son espace est verrouillé.
 
 *Repères : CAP-6, INV-22, INV-25, INV-26, OKR-5. À couper au début du lot (A10). Votre accord : extension pgvector et table des passages.*
 
@@ -603,6 +607,7 @@ En tant que collaborateur, je veux poser une question en langage courant, afin d
 - [ ] À une question hors sujet, je lis « Je n'ai pas trouvé cette information », sans source.
 - [ ] Une question de plus de 2 000 caractères est refusée, et mon texte est conservé.
 - [ ] « Copier la réponse » copie le texte de la réponse.
+- [ ] Le script SQL joue B contre A : B, qui a ses propres conversations, ne peut ni lire, ni modifier, ni supprimer les conversations, les messages et les sources de A, ni ajouter un message dans une conversation de A ; un administrateur non plus.
 
 *Repères : CAP-8, INV-14, INV-15, INV-17, INV-18, INV-19, OKR-1, OKR-2. La réponse arrive en une seule fois ; un simple message fait patienter. Dans cette story, l'assistant lit seulement les documents partagés. Taille à surveiller (A10). Votre accord : tables des conversations, messages et sources.*
 
