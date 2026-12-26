@@ -7,23 +7,10 @@ import {
 } from "@/lib/donnees/espace";
 import { estUnCode } from "@/lib/espace/code";
 import type { ReponseCode, ReponseEtat } from "@/lib/espace/etat";
+import { vientDeNosPages } from "@/lib/origine";
 
 // Une route, et non des actions serveur : Next fait passer les actions une par
 // une, sans pouvoir en abandonner une. Un serveur muet bloquerait la suite.
-
-/**
- * Seules nos pages peuvent appeler cette route. Un autre site ne peut pas
- * envoyer du JSON sans autorisation du navigateur, ni cacher son origine.
- */
-function vientDeNosPages({ headers }: Request) {
-  if (!headers.get("content-type")?.startsWith("application/json")) return false;
-  const hote = headers.get("x-forwarded-host") ?? headers.get("host");
-  try {
-    return new URL(headers.get("origin") ?? "").host === hote;
-  } catch {
-    return false;
-  }
-}
 
 /** La route peut être appelée sans passer par l'écran : tout est revérifié. */
 async function repondre(

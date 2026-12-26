@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 
 import { ENTETE_ADRESSE, adresseConnexion } from "@/lib/adresses";
+import { COOKIE_ACTIVITE, lireActivite } from "@/lib/comptes/activite";
 import { choisirPrenom, type Profil } from "@/lib/comptes/profil";
 import { createClient } from "@/lib/supabase/server";
 import { estUnePanne, nomsCookiesDeSession } from "@/lib/supabase/session";
@@ -22,8 +23,13 @@ export const lireProfil = cache(async (): Promise<EtatProfil> => {
   // Rien de ce qui suit n'est préparé ou gardé d'avance par Next.js (AD-14).
   await connection();
 
-  const avaitUneSession =
-    nomsCookiesDeSession((await cookies()).getAll()).length > 0;
+  const magasin = await cookies();
+  const avaitUneSession = nomsCookiesDeSession(magasin.getAll()).length > 0;
+  // Le portier l'a déjà vérifié ; il n'est pas la seule protection.
+  const activite = lireActivite(magasin.get(COOKIE_ACTIVITE)?.value);
+  if (avaitUneSession && activite?.etat !== "active") {
+    return { etat: "expiree" };
+  }
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.getUser();

@@ -20,5 +20,7 @@ export const MESSAGES_CONNEXION: Record<MessageConnexion, string> = {
     "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
   "mot-de-passe-modifie-appareils":
     "Mot de passe modifié, mais vos autres appareils sont peut-être encore connectés. Déconnectez-vous sur chacun d'eux. Ici, connectez-vous avec votre nouveau mot de passe.",
+  inactivite:
+    "Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous.",
   "session-expiree": "Votre session a expiré. Reconnectez-vous.",
 };

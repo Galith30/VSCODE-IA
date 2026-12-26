@@ -35,6 +35,7 @@ export function adresseInterne(valeur: unknown): string {
 export type MessageConnexion =
   | "deconnecte"
   | "session-expiree"
+  | "inactivite"
   | "mot-de-passe-modifie"
   | "mot-de-passe-modifie-appareils";
 

@@ -8,6 +8,7 @@ import {
   FournisseurEspace,
   InitialiserEspace,
 } from "@/components/espace/contexte-espace";
+import { SurveillanceConnexion } from "@/components/surveillance-connexion";
 import { initiales, libelleRole } from "@/lib/comptes/profil";
 import { lireEspace } from "@/lib/donnees/espace";
 import { lireProfil } from "@/lib/donnees/session";
@@ -36,6 +37,7 @@ export default function LayoutApplication({ children }: LayoutProps<"/">) {
       >
         {children}
       </CadreApplication>
+      <SurveillanceConnexion />
     </FournisseurEspace>
   );
 }

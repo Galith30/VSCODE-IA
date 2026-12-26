@@ -19,3 +19,17 @@ export function nomsCookiesDeSession(cookies: { name: string }[]): string[] {
     .map(({ name }) => name)
     .filter((nom) => /^sb-.+-auth-token(\.\d+)?$/.test(nom));
 }
+
+/**
+ * Fermer le navigateur déconnecte : le cookie de connexion n'a pas de durée.
+ * @supabase/ssr impose 400 jours et ignore son propre réglage, d'où ce passage.
+ * Une durée nulle, qui efface un cookie, est gardée.
+ */
+export function jusquALaFermeture<Options extends { maxAge?: number }>(
+  options: Options,
+): Options {
+  if (options.maxAge === 0) return options;
+  const sansDuree = { ...options };
+  delete sansDuree.maxAge;
+  return sansDuree;
+}

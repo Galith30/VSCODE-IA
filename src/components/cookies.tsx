@@ -10,8 +10,8 @@ const ID = "cookies";
 const CLE_DEJA_VU = "nexamind-cookies-vu";
 
 /**
- * Une information, pas une demande d'accord : l'application n'utilise que le
- * cookie de connexion, indispensable. Si un cookie facultatif est ajouté un
+ * Une information, pas une demande d'accord : l'application n'utilise que les
+ * cookies de connexion et d'activité, indispensables. Si un cookie facultatif est ajouté un
  * jour (mesure d'audience, publicité), il faudra un vrai choix « Refuser ».
  */
 export function FenetreCookies() {
@@ -60,7 +60,7 @@ export function FenetreCookies() {
         </h2>
         <div id="cookies-texte" className="grid gap-3">
           <p>
-            NexaMind AI utilise uniquement le cookie nécessaire à votre
+            NexaMind AI utilise uniquement les cookies nécessaires à votre
             connexion. Aucun cookie ne sert à la publicité ni à mesurer votre
             navigation.
           </p>
@@ -78,7 +78,12 @@ export function FenetreCookies() {
             <li>
               <strong>Le cookie de connexion</strong> vous évite de retaper
               votre mot de passe à chaque page. Il est effacé quand vous vous
-              déconnectez, et au plus tard après 400 jours.
+              déconnectez ou quand vous fermez le navigateur.
+            </li>
+            <li>
+              <strong>Le cookie d&apos;activité</strong> retient l&apos;heure de
+              votre dernière action, pour vous déconnecter après 30 minutes sans
+              activité. Il est effacé en même temps que le premier.
             </li>
             <li>
               <strong>Un repère dans ce navigateur</strong> retient que vous

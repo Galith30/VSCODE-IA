@@ -11,8 +11,22 @@ import {
   adresseConnexion,
 } from "@/lib/adresses";
 
+import {
+  COOKIE_ACTIVITE,
+  OPTIONS_ACTIVITE,
+  creerActivite,
+  lireActivite,
+} from "@/lib/comptes/activite";
+
 import { getSupabaseEnv } from "./env";
-import { estUnePanne, nomsCookiesDeSession } from "./session";
+import {
+  estUnePanne,
+  jusquALaFermeture,
+  nomsCookiesDeSession,
+} from "./session";
+
+/** Le temps laissé à Supabase pour fermer une session restée inactive. */
+const DELAI_FERMETURE = 3000;
 
 /**
  * Le portier : prolonge la session et oriente les visiteurs. Il n'est pas la
@@ -52,7 +66,7 @@ export async function updateSession(request: NextRequest) {
         supabaseResponse = continuer();
 
         cookiesToSet.forEach(({ name, value, options }) => {
-          supabaseResponse.cookies.set(name, value, options);
+          supabaseResponse.cookies.set(name, value, jusquALaFermeture(options));
         });
 
         Object.entries(headers).forEach(([name, value]) => {
@@ -86,8 +100,61 @@ export async function updateSession(request: NextRequest) {
     return reponse;
   };
 
+  const activite = lireActivite(request.cookies.get(COOKIE_ACTIVITE)?.value);
+
+  /** Ferme la session dans Supabase, sans faire attendre s'il ne répond pas. */
+  const fermerDansSupabase = async () => {
+    const fermer = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        await supabase.auth.admin.signOut(data.session.access_token, "local");
+      }
+    };
+    let delai: ReturnType<typeof setTimeout> | undefined;
+    const tropTard = new Promise<void>((finir) => {
+      delai = setTimeout(finir, DELAI_FERMETURE);
+    });
+    await Promise.race([fermer().catch(() => {}), tropTard]);
+    clearTimeout(delai);
+  };
+
+  /** Trop longtemps sans activité, ou repère absent ou faux : on déconnecte. */
+  const deconnecter = async () => {
+    const surLaConnexion = pathname === CONNEXION || pathname === INSCRIPTION;
+    if (!enArrierePlan) await fermerDansSupabase();
+    cookiesDeSession.forEach((nom) => request.cookies.delete(nom));
+    request.cookies.delete(COOKIE_ACTIVITE);
+
+    const reponse =
+      surLaConnexion || request.method !== "GET"
+        ? continuer()
+        : NextResponse.redirect(
+            new URL(
+              adresseConnexion({
+                message:
+                  activite?.etat === "expiree"
+                    ? "inactivite"
+                    : "session-expiree",
+                retour: adresse,
+              }),
+              request.url,
+            ),
+          );
+    reponse.headers.set("Cache-Control", "private, no-store");
+    // En arrière-plan, la vraie visite qui suit doit encore voir ces cookies.
+    if (!enArrierePlan) {
+      cookiesDeSession.forEach((nom) => reponse.cookies.delete(nom));
+      reponse.cookies.delete(COOKIE_ACTIVITE);
+    }
+    return reponse;
+  };
+
+  const avecSession = cookiesDeSession.length > 0;
+  const inactif = avecSession && activite?.etat !== "active";
+
   // Les actions vérifient elles-mêmes la session et répondent à l'écran.
   if (request.method !== "GET" && request.method !== "HEAD") {
+    if (inactif) return deconnecter();
     const { error } = await supabase.auth.getClaims();
     return error && estUnePanne(error)
       ? repondreMalgreLaPanne()
@@ -99,6 +166,12 @@ export async function updateSession(request: NextRequest) {
   if (pathname === MOT_DE_PASSE_OUBLIE || pathname === NOUVEAU_MOT_DE_PASSE) {
     return supabaseResponse;
   }
+
+  // L'écran a compté 30 minutes : la connexion s'affiche, même s'il se trompe.
+  const demandeParLEcran =
+    pathname === CONNEXION &&
+    request.nextUrl.searchParams.get("message") === "inactivite";
+  if (inactif || (avecSession && demandeParLEcran)) return deconnecter();
 
   if (pathname === CONNEXION || pathname === INSCRIPTION) {
     if (cookiesDeSession.length === 0) return supabaseResponse;
@@ -118,7 +191,21 @@ export async function updateSession(request: NextRequest) {
   const { data, error } = await supabase.auth.getClaims();
   // En cas de panne, la page affiche elle-même l'erreur et « Réessayer ».
   if (error && estUnePanne(error)) return repondreMalgreLaPanne();
-  if (data) return supabaseResponse;
+  if (data) {
+    const session = String(data.claims.session_id ?? "");
+    if (activite?.etat !== "active" || activite.session !== session) {
+      return deconnecter();
+    }
+    // Ouvrir une page est une activité ; la préparer en arrière-plan, non.
+    if (!enArrierePlan) {
+      supabaseResponse.cookies.set(
+        COOKIE_ACTIVITE,
+        creerActivite(session),
+        OPTIONS_ACTIVITE,
+      );
+    }
+    return supabaseResponse;
+  }
 
   return rediriger(
     adresseConnexion({

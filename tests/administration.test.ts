@@ -11,7 +11,14 @@ const { getUser, maybeSingle } = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ getAll: () => [{ name: "sb-abc-auth-token" }] }),
+  cookies: async () => {
+    vi.stubEnv("SECRET_CODES_ESPACE", "a".repeat(32));
+    const { creerActivite } = await import("@/lib/comptes/activite");
+    return {
+      getAll: () => [{ name: "sb-abc-auth-token" }],
+      get: () => ({ value: creerActivite("s1") }),
+    };
+  },
   headers: async () => new Headers(),
 }));
 vi.mock("@/lib/supabase/server", () => ({

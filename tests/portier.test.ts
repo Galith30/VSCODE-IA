@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { COOKIE_ACTIVITE, creerActivite } from "@/lib/comptes/activite";
 import { updateSession } from "@/lib/supabase/proxy";
+
+vi.mock("server-only", () => ({}));
 
 // Aucune connexion à Supabase : ses réponses sont imitées ici.
 const COOKIE = "sb-essai-auth-token";
@@ -9,7 +12,7 @@ const COOKIE = "sb-essai-auth-token";
 function requete(methode = "GET", adresse = "/", destination = "document", fin = 1) {
   const base64 = (valeur: object) =>
     Buffer.from(JSON.stringify(valeur)).toString("base64url");
-  const jeton = `${base64({ alg: "HS256", typ: "JWT" })}.${base64({ sub: "1", exp: fin })}.x`;
+  const jeton = `${base64({ alg: "HS256", typ: "JWT" })}.${base64({ sub: "1", exp: fin, session_id: "s1" })}.x`;
   // Une session dont le jeton est périmé : Supabase doit la prolonger.
   const session = base64({
     access_token: jeton,
@@ -22,7 +25,7 @@ function requete(methode = "GET", adresse = "/", destination = "document", fin =
   return new NextRequest(`http://localhost:3000${adresse}`, {
     method: methode,
     headers: {
-      cookie: `${COOKIE}=base64-${session}`,
+      cookie: `${COOKIE}=base64-${session}; ${COOKIE_ACTIVITE}=${creerActivite("s1")}`,
       "sec-fetch-dest": destination,
     },
   });
@@ -35,6 +38,7 @@ function supabaseRepond(statut: number, code: string) {
 }
 
 beforeEach(() => {
+  vi.stubEnv("SECRET_CODES_ESPACE", "a".repeat(32));
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://essai.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "cle-factice");
 });

@@ -238,7 +238,8 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Erreur de formulaire** | Message sous chaque champ fautif + résumé en haut du formulaire (« 2 champs à corriger ») qui reçoit le focus, avec des liens vers les champs. |
 | **Accès refusé** | Pour un document partagé d'un autre : le bouton n'existe simplement pas. Pour une adresse interdite tapée à la main (le document personnel d'un autre, `/admin` pour un collaborateur) : page « Ce contenu n'existe pas ou ne vous est pas accessible. » + « Retour à l'accueil ». On ne révèle jamais qu'un document personnel existe [PRD INV-3]. |
 | **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. Il est lié au compte : une autre personne qui se connecte ensuite ne le voit pas. |
-| **Durée de connexion** | Fermer le navigateur déconnecte : il faut se reconnecter à la prochaine ouverture. Limite connue : un navigateur réglé pour rouvrir ses onglets peut garder la connexion. L'espace personnel garde son code et ses 15 minutes [Décision du 2026-12-25 ; pas encore construit]. |
+| **Durée de connexion** | Fermer le navigateur déconnecte : il faut se reconnecter à la prochaine ouverture. Fermer un seul onglet ne déconnecte pas : il faut fermer toutes les fenêtres. Un navigateur réglé pour rouvrir ses onglets, ou qui continue en arrière-plan, peut garder la connexion : la règle suivante la ferme alors. L'espace personnel garde son code et ses 15 minutes [Décision du 2026-12-25]. |
+| **Déconnexion sans activité** | Après 30 minutes sans clic, frappe, défilement ni ouverture de page, on est déconnecté, dans tous les onglets, quels que soient les réglages du navigateur. **1 minute avant**, une fenêtre : « Êtes-vous toujours là ? », avec le temps restant et « Rester connecté » ; pendant ce temps, seul ce bouton (ou Échap) compte. Ensuite : Connexion, avec « Vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous. », puis retour à la page en cours. Limite connue : avant la fin des 30 minutes, une autre personne sur le même ordinateur trouve le compte ouvert ; en partant, il faut cliquer sur « Se déconnecter » [Décision du 2026-12-26]. |
 | **Déconnexion** | « Se déconnecter » ferme la session de l'appareil utilisé **et y verrouille l'espace personnel** ; les autres appareils restent connectés [Décision du 2026-12-23]. Le brouillon de question et la liste des derniers documents ouverts sont effacés [Décision du 2026-12-22]. Retour à la Connexion avec le message « Vous êtes déconnecté. » [Décision]. |
 | **Action réussie** | Message flottant de confirmation (« Document ajouté », « Catégorie renommée », « Document supprimé »…). |
 | **Complet** | L'écran normal décrit dans [Écrans](#écrans). |
@@ -249,7 +250,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 - **Quand :** à la première visite, sur n'importe quelle page ; ensuite avec le lien « Cookies » (connexion, inscription, bas du menu) [Décision du 2026-12-23].
 - **Contenu :** logo, « NexaMind AI respecte votre vie privée », une explication courte, « En savoir plus » et « J'ai compris ».
-- **Pas de bouton « Refuser » :** l'application n'a que le cookie de connexion, indispensable. Un vrai choix sera obligatoire si un cookie facultatif est ajouté.
+- **Pas de bouton « Refuser » :** l'application n'a que les cookies de connexion et d'activité, indispensables. Un vrai choix sera obligatoire si un cookie facultatif est ajouté.
 
 ### Écran 1 — Connexion
 

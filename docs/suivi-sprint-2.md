@@ -3,7 +3,7 @@
 > **Objectif :** chacun possède un espace que personne d'autre ne peut ouvrir.
 > **Fin conseillée :** 30 décembre 2026. C'est un repère : la qualité passe avant.
 > **Résultat à montrer :** l'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail.
-> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. La relecture de la 1.8 est corrigée et validée. Il reste la durée de connexion à construire (choix B), les vérifications de fin de sprint, et la 1.9, en option.
+> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. La relecture de la 1.8 est corrigée et validée. La durée de connexion (choix B) et la déconnexion après 30 minutes sont construites et validées. Il reste les vérifications de fin de sprint, et la 1.9, en option.
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -90,7 +90,12 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 **Décision prise le 25 décembre**
 
 - [x] Durée de connexion : il faudra se reconnecter après avoir fermé le navigateur (choix B). La règle est dans [EXPERIENCE.md](EXPERIENCE.md#composants--comportements).
-- [ ] Construire cette règle, avant la mise en ligne.
+- [x] Règle construite par l'IA le 26 décembre : le cookie de connexion n'a plus de durée. Aucun SQL ni réglage Supabase.
+- [x] Mon Edge rouvre les onglets précédents et garde la connexion. J'ai donc demandé une déconnexion après 30 minutes sans activité, vérifiée par le serveur : construite par l'IA le 26 décembre, sans SQL.
+- [x] Contrôles de l'IA : 226 tests automatiques sur 226, lint et construction sans erreur. Essais dans Edge avec un faux Supabase : tous réussis, dont Edge qui restaure la connexion après 31 minutes. Pas de relecture indépendante pour cette partie.
+- [x] Mes essais à l'écran du 26 décembre, avec mon vrai projet Supabase : réussis.
+- [ ] À revoir à l'occasion : pendant l'essai de l'avertissement, j'ai vu « Rester ouvert ». C'est le bouton de l'espace personnel (après 14 minutes), pas celui de la connexion, « Rester connecté » (après 29 minutes). Ce dernier est vérifié par l'IA seulement.
+- [x] Lot validé et accord pour le commit donné le 26 décembre. L'envoi sur GitHub se fait par moi.
 
 **Relecture de la 1.8 (26 décembre)**
 

@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { getSupabaseEnv } from "./env";
+import { jusquALaFermeture } from "./session";
 
 /** `signal` : abandonne les appels en cours si le navigateur a renoncé. */
 export async function createClient(signal?: AbortSignal) {
@@ -22,7 +23,7 @@ export async function createClient(signal?: AbortSignal) {
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, jusquALaFermeture(options));
           });
         } catch {
           // Server Components cannot write cookies; src/proxy.ts refreshes sessions.
