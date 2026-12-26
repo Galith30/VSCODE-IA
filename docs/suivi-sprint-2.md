@@ -3,7 +3,7 @@
 > **Objectif :** chacun possède un espace que personne d'autre ne peut ouvrir.
 > **Fin conseillée :** 30 décembre 2026. C'est un repère : la qualité passe avant.
 > **Résultat à montrer :** l'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail.
-> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. La relecture de la 1.8 est corrigée et validée. La durée de connexion (choix B) et la déconnexion après 30 minutes sont construites et validées. Il reste les vérifications de fin de sprint, et la 1.9, en option.
+> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. La relecture de la 1.8 est corrigée et validée. La durée de connexion (choix B) et la déconnexion après 30 minutes sont construites et validées. La 1.9, en option, est reportée. **Le sprint 2 est terminé.**
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -15,7 +15,7 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 | **1.6** Ouvrir et verrouiller son espace | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-ouvre-et-verrouille-son-espace-avec-son-code.md) |
 | **1.7** Verrouiller l'espace après 15 minutes | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-l-espace-se-referme-apres-15-minutes-sans-activite.md) |
 | **1.8** Changer un mot de passe oublié | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail.md) |
-| **1.9** Retrouver un espace au code oublié | En option | — |
+| **1.9** Retrouver un espace au code oublié | En option, **reportée** le 26 décembre | — |
 
 ## Ce que je dois faire avant de tester
 
@@ -129,13 +129,15 @@ Les deux premières sont acceptées par moi le 26 décembre.
 
 ## À la fin du sprint
 
-- [ ] Les stories prévues sont terminées, ou reportées par une décision datée.
-- [ ] Les écrans du sprint sont testés avec le lecteur d'écran NVDA.
-- [ ] Le temps réel par story est noté ci-dessous.
+- [x] Les stories prévues, 1.5 à 1.8, sont terminées.
+- [x] **Décision du 26 décembre :** la story 1.9, en option, est reportée.
+- [x] **Décision du 26 décembre :** les vérifications sont allégées, pour garder du temps pour les documents et l'IA. Les règles sont dans [epics.md](epics.md#vérifications-allégées).
 
-| Story | Date de fin réelle | Temps passé |
-|---|---|---|
-| 1.5 | 24 décembre | à compléter |
-| 1.6 | 24 décembre | à compléter |
-| 1.7 | 24 décembre | à compléter |
-| 1.8 | 26 décembre | à compléter |
+**Ce qui n'a pas été fait dans ce sprint :** les écrans n'ont pas été testés avec le lecteur d'écran NVDA. Ils le seront une seule fois, à la fin de l'application. Le temps passé par story n'a pas été noté et ne le sera plus.
+
+| Story | Date de fin réelle |
+|---|---|
+| 1.5 | 24 décembre |
+| 1.6 | 24 décembre |
+| 1.7 | 24 décembre |
+| 1.8 | 26 décembre |

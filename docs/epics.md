@@ -68,7 +68,7 @@ flowchart LR
 | Sprint | Type | Fin conseillée | Objectif | Stories | Résultat à montrer |
 |---|---|---|---|---|---|
 | **1** | Standard | **dim. 27 déc.** | Chacun entre dans l'application avec le bon rôle. | 1.1, 1.2, 1.3, 1.4 | Un collaborateur s'inscrit, se déconnecte et se reconnecte ; l'administrateur voit la liste des comptes. |
-| **2** | Standard | **mer. 30 déc.** | Chacun possède un espace que personne d'autre ne peut ouvrir. | 1.5, 1.6, 1.7, 1.8 · *en option : 1.9* | L'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail. |
+| **2** | Standard | **mer. 30 déc.** | Chacun possède un espace que personne d'autre ne peut ouvrir. | 1.5, 1.6, 1.7, 1.8 · *en option, reportée : 1.9* | L'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail. |
 | **3** | Standard | **dim. 3 janv.** | L'équipe ajoute et lit des documents partagés. | 2.1, 2.2, 2.3, 2.4, 2.5 | Un texte collé, un fichier TXT, un Markdown et un PDF sont dans la bibliothèque, classés et lisibles. |
 | **4** | Standard | **mar. 5 janv.** | Chacun gère ses documents, partagés ou personnels. | 2.6, 2.7, 2.8, 2.9 | Un dossier client personnel reste invisible pour un second compte. |
 | **5** | Standard | **ven. 8 janv.** | La bibliothèque est remplie et bien tenue. | 2.10, 2.11, 2.12, 2.13 | Sur l'ordinateur de développement, on cherche parmi 15 à 20 documents de démonstration. |
@@ -99,7 +99,7 @@ Du 23 décembre au 22 janvier, il y a 22 jours de semaine (sans le 25 décembre)
 | 3 h | 178 à 186 h | environ 4 h 45 |
 | 5 h | 134 à 142 h | environ 3 h 30 |
 
-Ce temps comprend tout : construire, tester, corriger et valider. **Après le sprint 1, comparez votre temps réel par story à ce tableau.** Ce sera la première mesure fiable.
+Ce temps comprend tout : construire, tester, corriger et valider. Le temps passé par story n'est plus noté [Décision du 2026-12-26] : le rythme se suit avec les [points de contrôle](#les-points-de-contrôle).
 
 ### Les périodes
 
@@ -108,7 +108,7 @@ Ce temps comprend tout : construire, tester, corriger et valider. **Après le sp
 | 23 décembre au 8 janvier | Sprints 1 à 5 : comptes, puis bibliothèque |
 | 9 et 10 janvier | Sprint 6 : accueil, puis jalon « sans IA » |
 | 11 au 22 janvier | Sprints 7 à 10 : l'IA, puis la mise en ligne, sur 10 jours de semaine et 1 week-end |
-| **23 et 24 janvier** | **Marge** : corriger et finir l'IA |
+| **23 et 24 janvier** | **Marge** : corriger et finir l'IA ; tester toute l'application avec NVDA, une seule fois |
 | **25 janvier** | Dernière vérification. Le soir, l'application est figée : plus aucune nouvelle fonction |
 | 26 et 27 janvier | Rejouer tous les tests en ligne, avec une personne qui découvre l'application |
 | 28 et 29 janvier | Préparer la démonstration, recharger les données, copier la base |
@@ -123,7 +123,7 @@ Ces dates sont des repères. La dernière colonne propose une solution : prendre
 
 | Date | Question | Si la réponse est non |
 |---|---|---|
-| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps par story et reporter la 4.10 si le rythme ne suit pas |
+| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Reporter la 4.10 si le rythme ne suit pas |
 | **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter la 4.10, et repousser les 2.11 et 2.12 après l'IA, mais avant la soutenance |
 | **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire **seulement la 3.1**, puis commencer l'IA le 11 |
 | **10 janvier** | Les 3.3 et 3.4 sont-elles acceptées ? | Les reporter et commencer l'IA le 11 |
@@ -159,7 +159,7 @@ Données par le porteur de projet le 2026-12-23. **Elles remplacent tout ce qui 
 
 Une story est **terminée** quand :
 
-1. la réponse à chacun de ses critères est « oui », vérifiée par vous dans le navigateur ;
+1. la réponse à chacun de ses critères est « oui » : vous vérifiez les plus importants à l'écran, dans la [liste d'essais du lot](#vérifications-allégées), et l'IA vérifie le reste avec ses tests automatiques [Décision du 2026-12-26] ;
 2. les contraintes C1 à C4 d'[EXPERIENCE.md](EXPERIENCE.md#contraintes-impératives) sont respectées sur ses écrans : couleurs de confidentialité, états vide, chargement, erreur et complet, boutons interdits absents, ordinateur et téléphone ;
 3. l'écran s'utilise au clavier seul ;
 4. si elle touche la base, un script SQL, lancé par vous dans le SQL Editor, vérifie que la base refuse les accès interdits, même sans passer par l'écran, puis annule tout. **Le script SQL joue un compte B contre un compte A** : B est un collaborateur ordinaire qui a lui-même des données, il essaie de lire, modifier et supprimer celles de A, et à la fin rien n'a changé chez A [Décision du 2026-12-26] ;
@@ -170,12 +170,24 @@ Une story est **terminée** quand :
 
 **Votre accord est demandé** avant chaque migration ou réglage Supabase, puis vous les faites vous-même. Les stories concernées portent la mention « Votre accord ».
 
-**À la fin de chaque sprint, une seule fois :**
+### Vérifications allégées
 
-- les écrans du sprint sont testés avec le lecteur d'écran NVDA ;
-- à partir de la story 2.14, la version en ligne est mise à jour.
+Décidées le 2026-12-26, pour garder du temps pour les documents et l'IA. Ici, un **lot** est un groupe de stories validées et enregistrées ensemble.
 
-**À la fin de chaque lot,** ses écrans passent un contrôle automatique d'accessibilité (Lighthouse ou axe).
+| Sujet | Règle |
+|---|---|
+| **Vos essais à l'écran** | Une seule liste à la fin de chaque lot : 8 essais au maximum, les plus importants. L'IA vérifie le reste avec ses tests automatiques. |
+| **Relecture indépendante** | Une seule fois par lot, et seulement s'il touche à la sécurité ou aux documents personnels. |
+| **Lecteur d'écran NVDA** | Une seule fois, à la fin de l'application, et non à chaque sprint. |
+| **Temps passé par story** | Il n'est plus noté. |
+| **Fonctions en plus** | L'IA n'ajoute aucune fonction qui n'est pas dans la story. Elle la propose en une ligne, sans la construire. |
+| **Scripts SQL de sécurité** | Rien ne change : voir la règle 4 ci-dessus. |
+
+### Autres contrôles
+
+**À la fin de chaque sprint,** à partir de la story 2.14, la version en ligne est mise à jour.
+
+**À la fin de chaque lot du PRD** (E01 à E05), ses écrans passent un contrôle automatique d'accessibilité (Lighthouse ou axe).
 
 **Deux navigateurs :** pour jouer deux personnes à la fois, ouvrez une fenêtre normale et une fenêtre privée.
 
@@ -293,13 +305,13 @@ En tant qu'utilisateur, je veux archiver un espace dont j'ai oublié le code, af
 
 **Question ouverte :** que faire si le nouveau code est identique à celui d'un espace archivé ? Le refuser révélerait l'ancien code. À trancher seulement si cette story est construite.
 
-**Quand la faire ?** Après la 1.7, si le temps le permet. Rien d'autre n'en dépend. Si elle est faite avant l'epic 2, la lecture des documents archivés se teste avec la story 2.8.
+**Reportée le 2026-12-26,** pour garder du temps pour les documents et l'IA. Rien d'autre n'en dépend. Elle reste possible en cas d'avance, après les autres options. En attendant, « Code oublié ? » affiche seulement son message (story 1.6).
 
 ### L'epic 1 est terminé quand
 
 - deux comptes collaborateurs et un compte administrateur existent ;
 - chacun ouvre son espace, et aucun celui d'un autre ;
-- la story 1.9 est faite, ou reportée par une décision datée.
+- la story 1.9 est faite, ou reportée par une décision datée : reportée le 2026-12-26.
 
 ## Epic 2 — Bibliothèque (E02)
 
@@ -729,6 +741,7 @@ En tant que porteur de projet, je veux jouer les questions de contrôle en ligne
 ### L'epic 4 est terminé quand
 
 - l'application est en ligne (story 2.14) ;
+- toute l'application est testée une fois avec le lecteur d'écran NVDA ;
 - les 5 critères de la story 4.13 sont à « oui » en ligne ;
 - sur 3 ajouts, un nouveau document est cité en moins d'1 minute (OKR-5) ;
 - une personne qui découvre l'application obtient sa première réponse en moins de 3 minutes, sans aide (OKR-6).
@@ -855,7 +868,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 **Le risque principal vient de l'ordre choisi.** Le PRD dit que le jury évalue d'abord E01 à E04. Or l'IA arrive en dernier : un retard la toucherait directement. C'est pourquoi on surveille son début, prévu vers le 11 janvier. Le délai peut être allongé si besoin.
 
-**Déjà en option :** 1.9, 3.2, 3.5 et 4.12.
+**Déjà en option :** 1.9 (reportée le 2026-12-26), 3.2, 3.5 et 4.12.
 
 **Si le sprint 5 n'est pas fini le 8 janvier :** on fait seulement la 3.1, puis on commence l'IA. Les 3.3 et 3.4 sont reportées.
 
@@ -882,7 +895,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | Accueil avant l'IA | Une barre de recherche par mots exacts, remplacée ensuite par la barre de question |
 | Options | Stories 1.9, 3.2, 3.5 et 4.12 |
 | Calendrier | Application terminée et testée le 25 janvier 2027 ; soutenance au plus tard le 1er février. Assoupli le 2026-12-23 : ces dates sont des repères |
-| Accessibilité | Clavier à chaque story ; NVDA une fois par sprint |
+| Accessibilité | Clavier à chaque story ; NVDA une fois par sprint. Changé le 2026-12-26 : NVDA une seule fois, à la fin de l'application |
 | Espace archivé | Lecture seule : aucun document ne peut être déplacé |
 
 ### Vos décisions après le contrôle de préparation (2026-12-22)
@@ -930,6 +943,18 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | F6 | Séquences 9 et 12 sans date imposée ; les dates sont des repères, la qualité passe avant | Calendrier, Si le temps manque |
 | F7 | Les fiches 1.1 à 1.4 sont validées | [Suivi du sprint 1](suivi-sprint-1.md) |
 
+### Vos décisions du 2026-12-26
+
+| Point | Décision | Où |
+|---|---|---|
+| V1 | La story 1.9 est reportée | 1.9, Si le temps manque |
+| V2 | NVDA une seule fois, à la fin de l'application | [Vérifications allégées](#vérifications-allégées), Calendrier, fin de l'epic 4 |
+| V3 | Le temps passé par story n'est plus noté | Calendrier |
+| V4 | Une liste de 8 essais au maximum à la fin de chaque lot ; l'IA vérifie le reste | Règle 1, Vérifications allégées |
+| V5 | Une relecture indépendante par lot, seulement pour la sécurité ou les documents personnels | Vérifications allégées |
+| V6 | Aucune fonction hors de la story : elle est proposée en une ligne | Vérifications allégées |
+| V7 | Les scripts SQL de sécurité ne changent pas | Règle 4 |
+
 **Les découpages prévus (A10).** Ils se font en écrivant les fiches, au début du lot, sans retirer aucun critère.
 
 | Story | Quand | Coupe envisagée |
@@ -976,5 +1001,7 @@ Alignés de nouveau le 2026-12-22, après le [contrôle de préparation](control
 Alignés le 2026-12-23, après le troisième contrôle : ARCHITECTURE.md v1.5, EXPERIENCE.md, plan-sprints.md et tickets du lot E01. Le PRD ne change pas.
 
 Alignés de nouveau le 2026-12-23, sur les [règles de la formation](#règles-de-ma-formation) : PRD v1.13 (avec HTML et PDF), ARCHITECTURE.md v1.6, plan-sprints.md, suivi-sprint-1.md, controle-preparation.md, journal-vibe-coding.md et tickets.
+
+Alignés le 2026-12-26, sur les [vérifications allégées](#vérifications-allégées) : plan-sprints.md et suivi-sprint-2.md. **Ces règles remplacent ce que disent encore les autres documents** (EXPERIENCE.md, suivi-sprint-1.md et ticket du lot E01).
 
 Les fiches détaillées des stories d'E02 à E05 seront créées au début de chaque lot.

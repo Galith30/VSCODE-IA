@@ -14,7 +14,7 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 | Sprint | Fin conseillée | Objectif | Stories | Ce que je pourrai montrer | Type |
 |---|---|---|---|---|---|
 | **1** | Dim. 27 décembre 2026 | Chacun entre dans l'application avec le bon rôle. | 1.1 Créer son compte<br>1.2 Se connecter et protéger les pages<br>1.3 Utiliser le menu et se déconnecter<br>1.4 Consulter la liste des utilisateurs | Un collaborateur s'inscrit, se déconnecte et se reconnecte. L'administrateur voit la liste des comptes. | Standard |
-| **2** | Mer. 30 décembre 2026 | Chacun possède un espace que personne d'autre ne peut ouvrir. | 1.5 Créer son espace personnel<br>1.6 Ouvrir et verrouiller son espace<br>1.7 Verrouiller l'espace après 15 minutes<br>1.8 Changer un mot de passe oublié<br>*En option : 1.9 Retrouver un espace au code oublié* | L'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul. Un mot de passe oublié se change par e-mail. | Standard |
+| **2** | Mer. 30 décembre 2026 | Chacun possède un espace que personne d'autre ne peut ouvrir. | 1.5 Créer son espace personnel<br>1.6 Ouvrir et verrouiller son espace<br>1.7 Verrouiller l'espace après 15 minutes<br>1.8 Changer un mot de passe oublié<br>*En option, reportée le 26 décembre : 1.9 Retrouver un espace au code oublié* | L'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul. Un mot de passe oublié se change par e-mail. | Standard |
 | **3** | Dim. 3 janvier 2027 | L'équipe ajoute et lit des documents partagés. | 2.1 Ajouter un texte partagé<br>2.2 Classer et filtrer les documents<br>2.3 Lire un document sans quitter la liste<br>2.4 Importer un fichier texte (TXT ou Markdown)<br>2.5 Importer un PDF | Un texte collé, deux fichiers texte (TXT et Markdown) et un PDF sont dans la bibliothèque, classés et lisibles. | Standard |
 | **4** | Mar. 5 janvier 2027 | Chacun gère ses documents, partagés ou personnels. | 2.6 Modifier ses documents partagés<br>2.7 Supprimer ses documents partagés<br>2.8 Ranger un dossier client dans son espace<br>2.9 Gérer ses dossiers clients sans perdre son travail | Un dossier client personnel reste invisible pour un second compte. | Standard |
 | **5** | Ven. 8 janvier 2027 | La bibliothèque est remplie et bien tenue. | 2.10 Chercher par mots exacts<br>2.11 Gérer tous les documents partagés<br>2.12 Gérer les catégories<br>2.13 Remplir la bibliothèque de démonstration | Sur mon ordinateur, on cherche parmi 15 à 20 documents de démonstration. | Standard |
@@ -34,7 +34,17 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 | Stories prévues | 24 | 14 | **38** |
 | Stories en option | 3 | 1 | **4** |
 
-**Après les sprints :** les 23 et 24 janvier servent à corriger. L'application est terminée et testée vers le **25 janvier 2027**. La semaine suivante est réservée aux tests en ligne, à la démonstration et aux répétitions, pour une soutenance vers le **1er février 2027**.
+**Après les sprints :** les 23 et 24 janvier servent à corriger, et à tester une fois toute l'application avec le lecteur d'écran NVDA. L'application est terminée et testée vers le **25 janvier 2027**. La semaine suivante est réservée aux tests en ligne, à la démonstration et aux répétitions, pour une soutenance vers le **1er février 2027**.
+
+## Comment je vérifie
+
+J'ai allégé les vérifications le 26 décembre 2026, pour garder du temps pour les documents et l'IA. Un **lot** est un groupe de stories validées et enregistrées ensemble.
+
+- **Mes essais à l'écran :** une seule liste à la fin de chaque lot, 8 essais au maximum, les plus importants. L'IA vérifie le reste avec ses tests automatiques.
+- **La sécurité :** rien ne change. Je lance moi-même les scripts qui vérifient que personne ne voit les données d'un autre.
+- **La relecture par des relecteurs indépendants :** une seule fois par lot, et seulement s'il touche à la sécurité ou aux documents personnels.
+- **Le lecteur d'écran NVDA :** une seule fois, à la fin de l'application.
+- **Les idées en plus :** l'IA me les propose en une ligne, sans les construire.
 
 ## Les points de contrôle
 
@@ -42,7 +52,7 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 
 | Date | Question | Si la réponse est non |
 |---|---|---|
-| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Mesurer le temps passé par story. Si le rythme ne suit pas, reporter le résumé en 3 points (4.10). |
+| **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Si le rythme ne suit pas, reporter le résumé en 3 points (4.10). |
 | **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter le résumé (4.10). Repousser après l'IA, mais avant la soutenance, la gestion des documents par l'administrateur (2.11) et celle des catégories (2.12). Le filtre « Erreur » de la 4.3 attend alors la 2.11. |
 | **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire seulement l'accueil (3.1). Commencer l'IA le 11. |
 | **10 janvier** | Les premiers pas (3.3) et la recherche avec Ctrl + K (3.4) sont-ils acceptés ? | Les reporter et commencer l'IA le 11. |
@@ -53,11 +63,11 @@ Ce plan présente, sans mots techniques, ce qui sera construit et à quelle date
 
 ## Les points encore ouverts
 
-**Une question à trancher**, seulement si la story 1.9 est construite : que faire si une personne choisit un nouveau code identique à celui de son ancien espace archivé ? Le refuser révélerait l'ancien code.
+**Une question à trancher**, seulement si la story 1.9, reportée, est construite un jour : que faire si une personne choisit un nouveau code identique à celui de son ancien espace archivé ? Le refuser révélerait l'ancien code.
 
 **Deux points à surveiller :**
 
-- **Le rythme réel :** il faut terminer 1 à 2 stories par jour, tests compris. Le temps passé par story sera mesuré après le sprint 1.
+- **Le rythme réel :** il faut terminer 1 à 2 stories par jour, tests compris. Je ne note plus le temps passé par story : je suis le rythme avec les points de contrôle.
 - **La date de la soutenance :** si elle change, toutes les dates se décalent avec elle.
 
 **Quatre stories seront coupées en deux** au début de leur lot, car elles sont trop grosses : 2.1, 2.13, 2.14 et 4.1. Le total de 38 stories augmentera donc, mais pas le travail prévu.
