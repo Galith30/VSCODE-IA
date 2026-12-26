@@ -11,3 +11,9 @@ export function noterEchecBase(fonction: string, code: unknown) {
   const connu = typeof code === "string" && /^[A-Z0-9]{5,8}$/.test(code);
   console.error(`Base : ${fonction} a échoué (${connu ? code : "sans code"}).`);
 }
+
+/** La même trace, pour un échec du service des comptes. Jamais d'adresse e-mail. */
+export function noterEchecCompte(action: string, code: unknown) {
+  const connu = typeof code === "string" && /^[a-z_]{3,50}$/.test(code);
+  console.error(`Comptes : ${action} a échoué (${connu ? code : "sans code"}).`);
+}

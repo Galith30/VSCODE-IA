@@ -237,7 +237,7 @@ erDiagram
 | **Message** (`messages`) | Question ou réponse, état, marque « utilise du personnel » | Son auteur ; espace ouvert si la marque est présente |
 | **Source citée** (`sources_citees`) | Document cité, sa visibilité et l'extrait utilisé. Si le document est supprimé, l'extrait est effacé (AD-7). | Comme son message |
 | **Usage IA** (`usages_ia`) | Durées, tokens et résultat de chaque appel, sans aucun texte | Le serveur seul |
-| **Demande de lien** (`demandes_lien`) | Empreinte de l'e-mail et heure de la demande | Le serveur seul |
+| **Demande de lien** (`demandes_lien`) | Empreinte de l'e-mail, calculée avec un secret du serveur, et heure de la demande ; effacée après une heure | La fonction `compter_demande_lien` seule |
 
 Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout. **Un document personnel est toujours dans « Dossiers clients », et un document partagé jamais** : la base le vérifie (INV-31). Une catégorie ordinaire ne contient donc que des documents partagés, et l'administrateur ne peut pas deviner l'existence d'un document caché.
 
@@ -366,6 +366,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
   2. Le lien ouvre notre page « Nouveau mot de passe ». Il est consommé seulement au clic sur « Enregistrer », car certains outils de sécurité ouvrent les liens à l'avance.
   3. Notre serveur accepte 3 demandes par heure et par adresse, que le compte existe ou non.
   4. Après le changement, toutes les sessions et tous les espaces personnels ouverts sont fermés.
+  5. Supabase ne reconnaît un mot de passe identique à l'ancien qu'après avoir consommé le lien. Le serveur remet alors à la page une « reprise » : l'accès ouvert par le lien, chiffré avec un secret du serveur, valable 10 minutes et seulement avec ce lien. Elle reste dans la mémoire de la page, sans cookie, et ne sert plus après le changement. Le lien de l'e-mail, lui, reste refusé partout.
 - **Limite connue :** une personne qui interroge Supabase directement évite notre compteur. Les limites de Supabase restent actives : une demande par minute, et 30 e-mails par heure au total au départ.
 - **Pourquoi :** Supabase garde la partie sensible, et Resend ne fait que transporter l'e-mail.
 

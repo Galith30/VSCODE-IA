@@ -93,7 +93,6 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 | Endroit | Ce qu'on voit en attendant l'IA |
 |---|---|
 | Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. Accroche : « La mémoire de NexaWorks, au même endroit. » À la place de la promesse « Des réponses sourcées » : « Des documents classés et partagés ». Les textes d'origine reviennent avec l'assistant. |
-| Connexion, avant la story 1.8 | Le lien « Mot de passe oublié ? » est absent. |
 | Menu | Pas de lien « Assistant IA ». Avant la story 2.1, un lien « Mon espace personnel » remplace « Bibliothèque ». |
 | Espace personnel vide, avant la story 2.8 | « Votre espace est prêt. Vous pourrez y ranger vos dossiers clients : ils ne seront visibles que par vous, jamais partagés. » Pas de bouton d'ajout. |
 | Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
@@ -205,6 +204,8 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 | **Coffre personnel** | Barre latérale | Voir [Navigation](#navigation). |
 | **Fenêtre du code** | Espace personnel, sources personnelles, ajout d'un document personnel | Fenêtre centrée (en bas de l'écran sur téléphone) : cadenas ambre, « Votre espace personnel est verrouillé », les 6 cases, rappel « Code unique, non modifiable et non récupérable », bouton « Ouvrir mon espace », lien « Code oublié ? ». ✕ referme sans ouvrir. |
 | **Avertissement de verrouillage** | Partout, espace ouvert | **1 minute avant** le verrouillage automatique (après 14 min d'inactivité), une fenêtre : « Votre espace personnel va se verrouiller dans 60 secondes. » Boutons « Rester ouvert » (principal) et « Verrouiller maintenant ». Compte à rebours lu par les lecteurs d'écran toutes les 20 s. Règle WCAG « délai réglable » [Décision — complète PRD INV-7]. |
+| **Verrouillage sans réponse du serveur** | Partout | « Verrouiller maintenant » masque l'espace tout de suite, même si le serveur ne répond pas. Message : « Votre espace est masqué, mais le serveur ne répond pas. Nous réessayons de le verrouiller : gardez cette page ouverte. » Un essai toutes les 3 secondes ; le message disparaît dès que la base confirme, ou à l'heure du verrouillage automatique [Décision du 2026-12-26]. |
+| **Erreurs d'un formulaire** | Tous les formulaires | L'erreur d'un champ, et sa ligne dans le résumé, s'effacent dès que ce champ est modifié ; les autres restent. Un message général s'efface à la première modification. Un champ rempli par le navigateur compte comme une saisie. E-mail vide : « Saisissez votre adresse e-mail. » [Demande du 2026-12-25]. |
 | **Fenêtre de confirmation** | Suppression, code oublié | Titre qui nomme l'objet, conséquence en une phrase, bouton d'action (rouge pour supprimer) et « Annuler ». Le focus va sur « Annuler » à l'ouverture. Échap = Annuler. |
 | **Message flottant** | Partout | Confirme une action réussie (« Document ajouté »). Annoncé aux lecteurs d'écran. Jamais pour une erreur bloquante (celles-ci restent affichées dans la page). |
 | **Statut de document** | Listes, page document | Pastille + mot : « En préparation » (gris-bleu) → « Prêt » (vert), mis à jour sans recharger la page, ou « Erreur » (rouge) avec la raison et « Réessayer » [PRD cycle de vie du document]. |
@@ -237,6 +238,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | **Erreur de formulaire** | Message sous chaque champ fautif + résumé en haut du formulaire (« 2 champs à corriger ») qui reçoit le focus, avec des liens vers les champs. |
 | **Accès refusé** | Pour un document partagé d'un autre : le bouton n'existe simplement pas. Pour une adresse interdite tapée à la main (le document personnel d'un autre, `/admin` pour un collaborateur) : page « Ce contenu n'existe pas ou ne vous est pas accessible. » + « Retour à l'accueil ». On ne révèle jamais qu'un document personnel existe [PRD INV-3]. |
 | **Session expirée** | Retour à la Connexion avec « Votre session a expiré. Reconnectez-vous. » puis retour à la page en cours. Le brouillon de question en cours est conservé [Décision]. Il est lié au compte : une autre personne qui se connecte ensuite ne le voit pas. |
+| **Durée de connexion** | Fermer le navigateur déconnecte : il faut se reconnecter à la prochaine ouverture. Limite connue : un navigateur réglé pour rouvrir ses onglets peut garder la connexion. L'espace personnel garde son code et ses 15 minutes [Décision du 2026-12-25 ; pas encore construit]. |
 | **Déconnexion** | « Se déconnecter » ferme la session de l'appareil utilisé **et y verrouille l'espace personnel** ; les autres appareils restent connectés [Décision du 2026-12-23]. Le brouillon de question et la liste des derniers documents ouverts sont effacés [Décision du 2026-12-22]. Retour à la Connexion avec le message « Vous êtes déconnecté. » [Décision]. |
 | **Action réussie** | Message flottant de confirmation (« Document ajouté », « Catégorie renommée », « Document supprimé »…). |
 | **Complet** | L'écran normal décrit dans [Écrans](#écrans). |
@@ -440,6 +442,8 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Chargement | Bouton « Envoi… » (étape 1) ou « Enregistrement… » (étape 2), avec une roue. |
 | Lien expiré ou déjà utilisé | « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau. » + « Recevoir un nouveau lien ». |
 | Trop de demandes | « Vous avez demandé trop de liens. Réessayez dans {n} minutes. » |
+| Changement interrompu | « Le changement n'a pas pu se terminer, et ce lien a déjà servi. Demandez-en un nouveau. » + « Recevoir un nouveau lien ». |
+| Même mot de passe qu'avant | Sous le champ : « Ce mot de passe est déjà le vôtre. Choisissez-en un autre. » Les deux champs sont vidés, et rien n'est changé ni fermé. On peut réessayer pendant 10 minutes sur la même page, sans nouveau lien ; après, ou si la page est rechargée : lien déjà utilisé [Demande du 2026-12-25]. |
 | Mots de passe différents | Sous le champ de confirmation : « Les deux mots de passe ne sont pas identiques. » |
 | Complet | Retour à la Connexion avec le message de succès. |
 

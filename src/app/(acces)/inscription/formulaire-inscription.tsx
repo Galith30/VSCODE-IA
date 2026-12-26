@@ -8,10 +8,9 @@ import {
   FormulaireCompte,
   type EtatFormulaire,
 } from "@/components/formulaire-compte";
-import { IconeCoche } from "@/components/icones";
+import { ReglesMotDePasse } from "@/components/regles-mot-de-passe";
 import { lien } from "@/components/styles";
 import { CONNEXION } from "@/lib/adresses";
-import { REGLES_MOT_DE_PASSE } from "@/lib/comptes/mot-de-passe";
 import {
   MESSAGE_EMAIL_DEJA_UTILISE,
   validerInscription,
@@ -75,7 +74,7 @@ export function FormulaireInscription() {
         autoComplete="family-name"
         autoFocus
         value={nom}
-        onChange={(evenement) => setNom(evenement.target.value)}
+        onValeur={setNom}
         erreur={etat.erreurs?.nom}
       />
       <Champ
@@ -85,7 +84,7 @@ export function FormulaireInscription() {
         type="text"
         autoComplete="given-name"
         value={prenom}
-        onChange={(evenement) => setPrenom(evenement.target.value)}
+        onValeur={setPrenom}
         erreur={etat.erreurs?.prenom}
       />
       <Champ
@@ -95,7 +94,7 @@ export function FormulaireInscription() {
         type="email"
         autoComplete="email"
         value={email}
-        onChange={(evenement) => setEmail(evenement.target.value)}
+        onValeur={setEmail}
         erreur={
           erreurEmail === MESSAGE_EMAIL_DEJA_UTILISE ? (
             <>
@@ -116,40 +115,10 @@ export function FormulaireInscription() {
         type="password"
         autoComplete="new-password"
         value={motDePasse}
-        onChange={(evenement) => setMotDePasse(evenement.target.value)}
+        onValeur={setMotDePasse}
         erreur={etat.erreurs?.motDePasse}
         aide={<ReglesMotDePasse motDePasse={motDePasse} />}
       />
     </FormulaireCompte>
-  );
-}
-
-/** Chaque règle se coche en direct, pendant la saisie. */
-function ReglesMotDePasse({ motDePasse }: { motDePasse: string }) {
-  return (
-    <ul className="grid gap-1 sm:grid-cols-2">
-      {REGLES_MOT_DE_PASSE.map(({ libelle, respectee }) => {
-        const ok = respectee(motDePasse);
-        return (
-          <li
-            key={libelle}
-            className={`flex items-center gap-1.5 ${ok ? "text-success" : ""}`}
-          >
-            <span
-              aria-hidden="true"
-              className="grid size-4 shrink-0 place-items-center"
-            >
-              {ok ? (
-                <IconeCoche className="size-4" />
-              ) : (
-                <span className="size-1.5 rounded-full bg-border-strong" />
-              )}
-            </span>
-            {libelle}
-            {ok && <span className="sr-only"> : c&apos;est bon</span>}
-          </li>
-        );
-      })}
-    </ul>
   );
 }

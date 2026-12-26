@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { Champ } from "@/components/champ";
@@ -7,6 +8,8 @@ import {
   FormulaireCompte,
   type EtatFormulaire,
 } from "@/components/formulaire-compte";
+import { lien } from "@/components/styles";
+import { MOT_DE_PASSE_OUBLIE } from "@/lib/adresses";
 import { validerConnexion, type ChampConnexion } from "@/lib/comptes/validation";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
@@ -60,7 +63,7 @@ export function FormulaireConnexion({ retour }: { retour: string }) {
         autoComplete="email"
         autoFocus
         value={email}
-        onChange={(evenement) => setEmail(evenement.target.value)}
+        onValeur={setEmail}
         erreur={etat.erreurs?.email}
       />
       <Champ
@@ -70,9 +73,12 @@ export function FormulaireConnexion({ retour }: { retour: string }) {
         type="password"
         autoComplete="current-password"
         value={motDePasse}
-        onChange={(evenement) => setMotDePasse(evenement.target.value)}
+        onValeur={setMotDePasse}
         erreur={etat.erreurs?.motDePasse}
       />
+      <Link href={MOT_DE_PASSE_OUBLIE} className={`${lien} justify-self-start`}>
+        Mot de passe oublié ?
+      </Link>
     </FormulaireCompte>
   );
 }

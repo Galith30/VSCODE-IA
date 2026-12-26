@@ -104,6 +104,7 @@ export function FormulaireCreation() {
             onChange={(cases) => {
               setCode(cases);
               setDifferents(false);
+              setEchec(false);
             }}
             onComplet={() => focaliserCase(ID_CONFIRMATION)}
           />
@@ -119,6 +120,7 @@ export function FormulaireCreation() {
             onChange={(cases) => {
               setConfirmation(cases);
               setDifferents(false);
+              setEchec(false);
             }}
             erreur={differents}
             decritPar={differents ? `${ID_CONFIRMATION}-erreur` : undefined}

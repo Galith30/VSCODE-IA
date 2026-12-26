@@ -1,25 +1,54 @@
 "use client";
 
-import { useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
+import { ChampsModifies } from "./champs-modifies";
 import { IconeAlerte } from "./icones";
 
-type Props = Omit<ComponentProps<"input">, "className"> & {
+type Props = Omit<
+  ComponentProps<"input">,
+  "className" | "onChange" | "value" | "ref"
+> & {
   id: string;
   name: string;
   libelle: string;
+  value: string;
+  onValeur: (valeur: string) => void;
   erreur?: ReactNode;
   aide?: ReactNode;
 };
 
 /** Un champ avec son libellé, son aide et son erreur, reliés pour les lecteurs d'écran. */
-export function Champ({ id, libelle, erreur, aide, ...input }: Props) {
+export function Champ({
+  id,
+  libelle,
+  onValeur,
+  erreur: erreurRecue,
+  aide,
+  ...input
+}: Props) {
+  const element = useRef<HTMLInputElement>(null);
+  const erreur = useContext(ChampsModifies).has(input.name) ? null : erreurRecue;
   const [visible, setVisible] = useState(false);
   const estMotDePasse = input.type === "password";
   const description =
     [erreur && `${id}-erreur`, aide && `${id}-aide`]
       .filter(Boolean)
       .join(" ") || undefined;
+
+  // Le navigateur peut remplir la case avant que React soit prêt. Sans cette
+  // lecture, React la croit vide et l'efface à la première frappe.
+  useLayoutEffect(() => {
+    const affichee = element.current?.value ?? "";
+    if (affichee !== input.value) onValeur(affichee);
+  });
 
   return (
     <div className="grid gap-1.5">
@@ -29,6 +58,8 @@ export function Champ({ id, libelle, erreur, aide, ...input }: Props) {
       <div className="relative">
         <input
           {...input}
+          ref={element}
+          onChange={(evenement) => onValeur(evenement.target.value)}
           id={id}
           type={estMotDePasse && visible ? "text" : input.type}
           aria-invalid={erreur ? true : undefined}

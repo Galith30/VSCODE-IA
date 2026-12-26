@@ -9,7 +9,7 @@ import {
 } from "@/lib/espace/code";
 import {
   doitSignaler,
-  etatApresEchec,
+  doitRedemander,
   formaterRebours,
   lireAffichage,
   lireReponseCode,
@@ -123,9 +123,9 @@ describe("ce que l'écran montre", () => {
     expect(secondesRestantes(10_000, 90_000)).toBe(0);
   });
 
-  it("reste ouvert si « Verrouiller » échoue, mais jamais après l'heure", () => {
-    expect(etatApresEchec(10_000, 9_999)).toBe("ouvert");
-    expect(etatApresEchec(10_000, 10_000)).toBe("verrouille");
+  it("redemande un verrouillage sans réponse, jusqu'à l'échéance", () => {
+    expect(doitRedemander(10_000, 9_999)).toBe(true);
+    expect(doitRedemander(10_000, 10_000)).toBe(false);
   });
 
   it("signale l'activité une fois par minute au plus, et jamais trop tard", () => {

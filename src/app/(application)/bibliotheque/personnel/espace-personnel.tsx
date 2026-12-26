@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 
 import { EncadreErreur } from "@/components/encadre";
-import { EchecVerrouillage } from "@/components/espace/coffre";
 import { useEspace } from "@/components/espace/contexte-espace";
 import { RondCadenas } from "@/components/espace/elements";
 import {
@@ -78,7 +77,7 @@ export function EspacePersonnel() {
 
 /** Vide pour l'instant : l'ajout d'un dossier client arrive avec la story 2.8. */
 function EspaceOuvert() {
-  const { verrouiller, echecVerrouillage } = useEspace();
+  const { verrouiller } = useEspace();
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-success-border bg-success-soft px-3.5 py-3 font-medium text-success">
@@ -95,7 +94,6 @@ function EspaceOuvert() {
           Verrouiller maintenant
         </button>
       </div>
-      {echecVerrouillage && <EchecVerrouillage />}
       <div className="grid justify-items-center gap-2.5 rounded-lg border border-border bg-surface px-6 py-10 text-center shadow-flat">
         <RondCadenas />
         <h2 className="text-h2">Votre espace est prêt</h2>

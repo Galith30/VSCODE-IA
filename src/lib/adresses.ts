@@ -1,6 +1,8 @@
 export const ACCUEIL = "/";
 export const CONNEXION = "/connexion";
 export const INSCRIPTION = "/inscription";
+export const MOT_DE_PASSE_OUBLIE = "/mot-de-passe-oublie";
+export const NOUVEAU_MOT_DE_PASSE = "/nouveau-mot-de-passe";
 export const ESPACE = "/bibliotheque/personnel";
 export const ADMINISTRATION = "/admin";
 
@@ -31,7 +33,7 @@ export function adresseInterne(valeur: unknown): string {
 
 /** L'adresse de la connexion, avec le message à afficher et la page de retour. */
 export function adresseConnexion(options: {
-  message?: "deconnecte" | "session-expiree";
+  message?: "deconnecte" | "session-expiree" | "mot-de-passe-modifie";
   retour?: string | null;
 }): string {
   const parametres = new URLSearchParams();

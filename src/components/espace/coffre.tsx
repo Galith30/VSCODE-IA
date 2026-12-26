@@ -107,10 +107,12 @@ export function Coffre({ fermerMenu }: { fermerMenu: () => void }) {
   );
 }
 
+/** Tant que le serveur n'a pas confirmé un verrouillage demandé. */
 export function EchecVerrouillage() {
   return (
     <p role="alert" className="text-small text-danger">
-      Impossible de verrouiller. Vérifiez votre connexion puis réessayez.
+      Votre espace est masqué, mais le serveur ne répond pas. Nous réessayons de
+      le verrouiller : gardez cette page ouverte.
     </p>
   );
 }

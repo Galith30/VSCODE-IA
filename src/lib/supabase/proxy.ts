@@ -6,6 +6,8 @@ import {
   CONNEXION,
   ENTETE_ADRESSE,
   INSCRIPTION,
+  MOT_DE_PASSE_OUBLIE,
+  NOUVEAU_MOT_DE_PASSE,
   adresseConnexion,
 } from "@/lib/adresses";
 
@@ -90,6 +92,12 @@ export async function updateSession(request: NextRequest) {
     return error && estUnePanne(error)
       ? repondreMalgreLaPanne()
       : supabaseResponse;
+  }
+
+  // Ouvertes à tous, connectés ou non : le lien reçu par e-mail doit marcher
+  // partout, et la page ne le consomme qu'au clic sur « Enregistrer ».
+  if (pathname === MOT_DE_PASSE_OUBLIE || pathname === NOUVEAU_MOT_DE_PASSE) {
+    return supabaseResponse;
   }
 
   if (pathname === CONNEXION || pathname === INSCRIPTION) {

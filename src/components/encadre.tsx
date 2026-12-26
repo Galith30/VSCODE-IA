@@ -20,9 +20,11 @@ export function EncadreErreur({ children, ref }: Props) {
   );
 }
 
-export function EncadreInfo({ children }: Props) {
+export function EncadreInfo({ children, ref }: Props) {
   return (
     <div
+      ref={ref}
+      tabIndex={ref ? -1 : undefined}
       role="status"
       className={`${base} border-border bg-surface-sunken text-text`}
     >

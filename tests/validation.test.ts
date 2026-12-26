@@ -100,6 +100,13 @@ describe("validerConnexion", () => {
     });
   });
 
+  it("distingue une adresse vide d'une adresse mal écrite", () => {
+    expect(validerConnexion(formulaire({ email: " ", motDePasse: "abc" }))).toEqual({
+      ok: false,
+      erreurs: { email: "Saisissez votre adresse e-mail." },
+    });
+  });
+
   it("refuse un e-mail mal écrit et un mot de passe vide", () => {
     expect(validerConnexion(formulaire({ email: "karim" }))).toEqual({
       ok: false,

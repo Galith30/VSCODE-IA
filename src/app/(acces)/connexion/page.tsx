@@ -16,6 +16,8 @@ export const metadata: Metadata = { title: "Connexion" };
 
 const MESSAGES: Record<string, string | undefined> = {
   deconnecte: "Vous êtes déconnecté.",
+  "mot-de-passe-modifie":
+    "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
   "session-expiree": "Votre session a expiré. Reconnectez-vous.",
 };
 

@@ -15,6 +15,7 @@ import { CASES_VIDES, codeComplet } from "@/lib/espace/code";
 import { formaterRebours } from "@/lib/espace/etat";
 
 import { CasesCode, focaliserCase } from "./cases-code";
+import { EchecVerrouillage } from "./coffre";
 import { useEspace } from "./contexte-espace";
 import { RappelCode, RondCadenas } from "./elements";
 
@@ -22,11 +23,14 @@ const ID = "ouvrir-code";
 
 /** La saisie du code, quand l'espace est verrouillé ou bloqué. */
 export function FenetreCode() {
-  const { etat, restant, dejaCree, ouvrir, setFenetre } = useEspace();
+  const { etat, restant, dejaCree, echecVerrouillage, ouvrir, setFenetre } =
+    useEspace();
   const [cases, setCases] = useState(CASES_VIDES);
   const [enCours, setEnCours] = useState(false);
   const [panne, setPanne] = useState(false);
   const [echec, setEchec] = useState({ nombre: 0, essaisRestants: 0 });
+  /** Une case a changé depuis le dernier code faux : l'erreur s'efface. */
+  const [modifie, setModifie] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const bloque = etat === "bloque";
 
@@ -51,6 +55,7 @@ export function FenetreCode() {
     }
     // Ouvert, la fenêtre disparaît ; sinon, le code est à retaper.
     setCases(CASES_VIDES);
+    setModifie(false);
     if (reponse.etat === "code_faux") {
       setEchec(({ nombre }) => ({
         nombre: nombre + 1,
@@ -61,7 +66,8 @@ export function FenetreCode() {
     }
   };
 
-  const codeFaux = echec.nombre > 0 && !bloque && !panne && !enCours;
+  const codeFaux =
+    echec.nombre > 0 && !modifie && !bloque && !panne && !enCours;
 
   return (
     <Fenetre
@@ -100,7 +106,10 @@ export function FenetreCode() {
             id={ID}
             libelle="Code à 6 chiffres"
             cases={cases}
-            onChange={setCases}
+            onChange={(suite) => {
+              setCases(suite);
+              setModifie(true);
+            }}
             onComplet={verifier}
             desactive={enCours || panne || bloque}
             erreur={codeFaux}
@@ -120,6 +129,7 @@ export function FenetreCode() {
             {echec.essaisRestants > 1 ? "s" : ""}.
           </p>
         )}
+        {echecVerrouillage && <EchecVerrouillage />}
         {panne && (
           <EncadreErreur>
             <p className="font-semibold">

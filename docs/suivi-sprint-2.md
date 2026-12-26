@@ -3,7 +3,7 @@
 > **Objectif :** chacun possède un espace que personne d'autre ne peut ouvrir.
 > **Fin conseillée :** 30 décembre 2026. C'est un repère : la qualité passe avant.
 > **Résultat à montrer :** l'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail.
-> **Mis à jour le :** 24 décembre 2026. Les stories 1.5, 1.6 et 1.7 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). La relecture BMAD est faite ; ses corrections sont construites, testées et validées. Il reste la 1.8, qui attend les e-mails.
+> **Mis à jour le :** 26 décembre 2026. Les stories 1.5 à 1.8 sont terminées, avec la [1.4 du sprint 1](suivi-sprint-1.md). Tous mes essais avec mon vrai projet Supabase sont réussis, et le lot de la 1.8 est validé. Il reste la durée de connexion à construire (choix B), les vérifications de fin de sprint, et la 1.9, en option.
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -14,7 +14,7 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 | **1.5** Créer son espace personnel | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-cree-son-espace-personnel.md) |
 | **1.6** Ouvrir et verrouiller son espace | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-ouvre-et-verrouille-son-espace-avec-son-code.md) |
 | **1.7** Verrouiller l'espace après 15 minutes | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-l-espace-se-referme-apres-15-minutes-sans-activite.md) |
-| **1.8** Changer un mot de passe oublié | À faire | Attend les e-mails, qui ne sont pas configurés |
+| **1.8** Changer un mot de passe oublié | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail.md) |
 | **1.9** Retrouver un espace au code oublié | En option | — |
 
 ## Ce que je dois faire avant de tester
@@ -55,6 +55,43 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 - [x] Essais à l'écran refaits par moi, avec mon vrai projet Supabase : tout fonctionne comme prévu.
 - [x] Accord pour le commit des corrections, donné le 24 décembre. L'envoi sur GitHub se fait par moi.
 
+## Story 1.8 — Mot de passe oublié
+
+**Ce que l'IA a vérifié (24 décembre)**
+
+- [x] 133 tests automatiques sur 133. Lint et construction sans erreur.
+- [x] Vérifications SQL sur une base locale : « OK » sur toutes les lignes, dont 20 nouvelles.
+- [x] 85 essais à l'écran sur 85 avec un faux Supabase, dont 27 nouveaux. L'envoi réel d'un e-mail n'a pas pu être essayé.
+
+**Ce que je dois faire** (réglages et SQL faits le 24 décembre ; le reste est reporté au 25 décembre au soir ou au samedi 26)
+
+- [x] Resend : créer une clé « Sending access » pour `envoi.kerynovia.com`. Elle va seulement dans Supabase.
+- [x] Supabase, envoi des e-mails (SMTP) : `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe = la clé Resend.
+- [x] Supabase, durée du lien (« Email OTP expiration ») : `1800` secondes.
+- [x] Supabase, adresse de l'application (« Site URL ») : `http://localhost:3000`, sans barre à la fin.
+- [x] Supabase, modèle « Reset password » : objet « Choisissez un nouveau mot de passe », et le [texte de l'e-mail](../supabase/emails/mot-de-passe-oublie.html).
+- [x] Lancer la [migration des demandes](../supabase/migrations/0005_demandes_de_lien.sql), une seule fois : lancée par moi, avec succès.
+- [x] Lancer la [vérification des demandes](../supabase/verifications/0005_demandes_de_lien.sql) : lancée par moi, 20 lignes « OK » sur 20.
+- [x] Essais à l'écran du 25 décembre, avec mon vrai projet Supabase. Réussis : e-mail en français reçu depuis `envoi.kerynovia.com` ; ancien mot de passe refusé, nouveau accepté ; autre navigateur déconnecté ; espace ouvert avec le même code ; lien déjà utilisé refusé ; 4e demande refusée ; même message pour une adresse sans compte.
+- [x] Essais des corrections ci-dessous, le 26 décembre, avec mon vrai projet Supabase : les 5 sont réussis.
+- [x] Fiche, textes et lot validés ; accord pour le commit donné le 26 décembre. L'envoi sur GitHub se fait par moi.
+
+**Ce que j'ai trouvé pendant mes essais, corrigé par l'IA (25 décembre)**
+
+| Ce que j'ai vu | Cause | Correction |
+|---|---|---|
+| Le même mot de passe qu'avant était accepté | L'application le traitait comme un succès | Refusé, avec un message. J'en choisis un autre sur la même page, sans nouveau lien |
+| Une adresse correcte, remplie par Edge, a été refusée | **Cause probable :** si Edge remplit la case avant que la page soit prête, l'application la croyait vide. Reproduit par l'IA, mais on ne peut pas prouver que c'était mon cas | L'application lit la case dès qu'elle est prête |
+| L'erreur restait affichée après ma correction | Elle n'était recalculée qu'au clic sur le bouton | Elle s'efface dès que je modifie la case, dans tous les formulaires |
+| « Verrouiller maintenant » ne verrouillait pas, et la fenêtre revenait | Le serveur ne répondait pas : aucune demande n'est arrivée à Supabase. L'application était sans doute arrêtée dans le terminal. L'écran rouvrait l'espace, et l'avertissement cachait l'erreur | L'espace reste masqué, un message le dit, et le verrouillage est redemandé tout seul |
+
+- [x] Contrôles de l'IA : 138 tests automatiques sur 138, lint et construction sans erreur, 99 essais à l'écran sur 99 avec un faux Supabase. Aucun nouveau SQL.
+
+**Décision prise le 25 décembre**
+
+- [x] Durée de connexion : il faudra se reconnecter après avoir fermé le navigateur (choix B). La règle est dans [EXPERIENCE.md](EXPERIENCE.md#composants--comportements).
+- [ ] Construire cette règle, avant la mise en ligne.
+
 ## À la fin du sprint
 
 - [ ] Les stories prévues sont terminées, ou reportées par une décision datée.
@@ -66,3 +103,4 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-2). Les état
 | 1.5 | 24 décembre | à compléter |
 | 1.6 | 24 décembre | à compléter |
 | 1.7 | 24 décembre | à compléter |
+| 1.8 | 26 décembre | à compléter |

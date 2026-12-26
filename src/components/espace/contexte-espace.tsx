@@ -19,8 +19,8 @@ import {
 } from "@/app/(application)/actions";
 import { adresseConnexion } from "@/lib/adresses";
 import {
+  doitRedemander,
   doitSignaler,
-  etatApresEchec,
   lireAffichage,
   secondesRestantes,
   suiteDuMinuteur,
@@ -31,6 +31,8 @@ import { ouvrirPage } from "@/lib/ouvrir-page";
 
 /** Relie les onglets d'un même navigateur, qui partagent la même session. */
 const CANAL = "nexamind-espace";
+/** Entre deux essais de verrouillage, quand le serveur ne répond pas. */
+const DELAI_NOUVEL_ESSAI = 3000;
 /** Le canal de cet onglet : un message ne revient pas à celui qui l'envoie. */
 let canalOnglet: BroadcastChannel | null = null;
 
@@ -48,7 +50,7 @@ type Espace = {
   restant: number;
   /** Il reste moins d'une minute avant le verrouillage. */
   avertir: boolean;
-  /** Le dernier « Verrouiller » n'a pas atteint le serveur. */
+  /** L'espace est masqué ici, mais le serveur n'a pas confirmé. */
   echecVerrouillage: boolean;
   /** Une création a été refusée : l'espace existait déjà, avec son premier code. */
   dejaCree: boolean;
@@ -104,6 +106,8 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
   const echeance = useRef(0);
   const dernierSignal = useRef(0);
   const finVerifiee = useRef(false);
+  /** Un verrouillage demandé attend le serveur : rien ne rouvre l'écran. */
+  const enAttente = useRef(false);
   /** Change à chaque décision : une réponse plus ancienne est alors ignorée. */
   const generation = useRef(0);
 
@@ -125,6 +129,7 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
     }
 
     const affichage = lireAffichage(reponse);
+    if (affichage.etat === "ouvert" && enAttente.current) return;
     echeance.current = Date.now() + affichage.secondes * 1000;
     finVerifiee.current = affichage.avertir;
     setEtat(affichage.etat);
@@ -134,6 +139,7 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
       setFenetre(null);
       setDejaCree(false);
     } else {
+      enAttente.current = false;
       setEchecVerrouillage(false);
     }
   }, []);
@@ -146,20 +152,19 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
 
   const verrouiller = async () => {
     const depart = ++generation.current;
-    // Masqué tout de suite, sans attendre le serveur.
+    // Masqué tout de suite, dans tous les onglets, sans attendre le serveur.
+    enAttente.current = true;
     setEtat("verrouille");
     setAvertir(false);
-    setEchecVerrouillage(false);
     const reponse = await demander(verrouillerMonEspace);
     // Même si un code a été envoyé entre-temps, les autres onglets doivent savoir.
-    if (reponse.etat !== "panne") annoncerAuxOnglets("verrouille");
+    annoncerAuxOnglets("verrouille");
     if (depart !== generation.current) return;
     if (reponse.etat === "panne") {
-      // Le serveur le croit encore ouvert : on ne fait pas croire le contraire.
-      const suite = etatApresEchec(echeance.current, Date.now());
-      finVerifiee.current = false;
-      setEchecVerrouillage(suite === "ouvert");
-      setEtat(suite);
+      // La base le croit encore ouvert : on le dit, et on redemande.
+      const redemander = doitRedemander(echeance.current, Date.now());
+      enAttente.current = redemander;
+      setEchecVerrouillage(redemander);
       return;
     }
     appliquer(reponse);
@@ -177,6 +182,8 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
     }
     if (depart !== generation.current) return reponse;
     if (reponse.etat !== "code_faux" && reponse.etat !== "panne") {
+      // Le bon code vient de rouvrir l'espace : plus rien à verrouiller.
+      enAttente.current = false;
       setEchecVerrouillage(false);
       if (reponse.etat === "ouvert") dernierSignal.current = Date.now();
       appliquer(reponse);
@@ -229,6 +236,30 @@ export function FournisseurEspace({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", surSeconde);
     };
   }, [etat, relire]);
+
+  // Un verrouillage sans réponse est redemandé jusqu'à ce que la base confirme,
+  // ou que l'échéance l'ait fait à sa place.
+  useEffect(() => {
+    if (!echecVerrouillage) return;
+    let occupe = false;
+    const redemander = async () => {
+      if (occupe) return;
+      if (!doitRedemander(echeance.current, Date.now())) {
+        enAttente.current = false;
+        setEchecVerrouillage(false);
+        return;
+      }
+      occupe = true;
+      const depart = generation.current;
+      const reponse = await demander(verrouillerMonEspace);
+      occupe = false;
+      if (reponse.etat === "panne" || depart !== generation.current) return;
+      appliquer(reponse);
+      annoncerAuxOnglets("verrouille");
+    };
+    const minuterie = setInterval(() => void redemander(), DELAI_NOUVEL_ESSAI);
+    return () => clearInterval(minuterie);
+  }, [echecVerrouillage, appliquer]);
 
   // L'activité : clic, frappe ou défilement. Pendant l'avertissement, seul le
   // bouton « Rester ouvert » compte.

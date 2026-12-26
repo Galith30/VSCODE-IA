@@ -80,9 +80,12 @@ export function doitSignaler(
   return maintenant - dernierSignal >= 60_000 && maintenant < echeance;
 }
 
-/** Sans réponse à « Verrouiller », la base garde l'espace ouvert jusqu'à l'heure. */
-export function etatApresEchec(echeance: number, maintenant: number) {
-  return maintenant < echeance ? "ouvert" : "verrouille";
+/**
+ * Sans réponse à « Verrouiller », l'espace reste masqué, mais la base le croit
+ * ouvert jusqu'à l'échéance : il faut redemander jusque-là.
+ */
+export function doitRedemander(echeance: number, maintenant: number) {
+  return maintenant < echeance;
 }
 
 /** 899 secondes donne « 14:59 ». */
