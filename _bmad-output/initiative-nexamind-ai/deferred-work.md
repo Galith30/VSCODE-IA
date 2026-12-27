@@ -35,3 +35,7 @@
 - source_plan: `tickets/epic-comptes-et-espaces/tickets/story-un-utilisateur-choisit-un-nouveau-mot-de-passe-par-e-mail-plan.md`
   summary: Le remplissage par Edge et le nouvel essai de la page n'ont pas de test automatique.
   evidence: Il faudrait installer un outil de test de page (`src/components/champ.tsx`).
+
+- source_plan: `tickets/epic-bibliotheque/tickets/plan-lot-1-bibliotheque.md`
+  summary: Quitter le formulaire d'ajout avec une saisie en cours ne demande pas « Quitter sans enregistrer ? ».
+  evidence: EXPERIENCE.md, écran 8, le prévoit ; aucun critère des stories 2.1 à 2.3 ne le demande. « Annuler » et le menu quittent la page sans prévenir. Décision du porteur de projet, 2026-12-27 : à construire avec la story 2.6.

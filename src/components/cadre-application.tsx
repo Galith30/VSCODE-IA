@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { ACCUEIL, ADMINISTRATION, ESPACE } from "@/lib/adresses";
+import { ACCUEIL, ADMINISTRATION, BIBLIOTHEQUE } from "@/lib/adresses";
 
 import { BoutonDeconnexion } from "./bouton-deconnexion";
 import { LienCookies } from "./cookies";
@@ -18,17 +18,18 @@ import { Coffre, EchecVerrouillage, EtatEspace } from "./espace/coffre";
 import { FenetresEspace } from "./espace/fenetres-espace";
 import {
   IconeAccueil,
-  IconeCadenas,
+  IconeBibliotheque,
   IconeFermer,
   IconeMenu,
   IconeUtilisateurs,
 } from "./icones";
 import { Logo } from "./logo";
+import { FournisseurMessage } from "./message-flottant";
 
 /** Seulement les pages déjà construites. */
 const LIENS = [
   { href: ACCUEIL, libelle: "Tableau de bord", Icone: IconeAccueil },
-  { href: ESPACE, libelle: "Mon espace personnel", Icone: IconeCadenas },
+  { href: BIBLIOTHEQUE, libelle: "Bibliothèque", Icone: IconeBibliotheque },
 ];
 
 const boutonIcone =
@@ -199,7 +200,7 @@ export function CadreApplication({
         inert={ouvert}
         className="max-w-[1100px] px-4 py-5 outline-none md:px-6 md:py-7 lg:px-8"
       >
-        {children}
+        <FournisseurMessage>{children}</FournisseurMessage>
       </main>
 
       <FenetresEspace />
@@ -229,8 +230,17 @@ function LienMenu(props: LienProps) {
   );
 }
 
+/** L'espace personnel et la page d'un document font partie de la bibliothèque. */
+function estDansLaRubrique(adresse: string, rubrique: string): boolean {
+  if (adresse === rubrique) return true;
+  return (
+    rubrique === BIBLIOTHEQUE &&
+    (adresse.startsWith(`${BIBLIOTHEQUE}/`) || adresse.startsWith("/documents/"))
+  );
+}
+
 function LienSitue(props: LienProps) {
-  return <Lien {...props} actif={usePathname() === props.href} />;
+  return <Lien {...props} actif={estDansLaRubrique(usePathname(), props.href)} />;
 }
 
 function Lien({

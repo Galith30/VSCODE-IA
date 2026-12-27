@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ErreurChargement } from "@/components/erreur-chargement";
 import { Squelette } from "@/components/squelette";
 import { libelleRole } from "@/lib/comptes/profil";
 import { formaterJour } from "@/lib/dates";
 import { exigerAdministrateur, lireProfil } from "@/lib/donnees/session";
 import { listerUtilisateurs } from "@/lib/donnees/utilisateurs";
-
-import { ErreurUtilisateurs } from "./erreur-utilisateurs";
 
 /** Pour un collaborateur, même le titre de l'onglet est celui d'une page absente. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,7 +48,7 @@ const cellule = "px-4 py-3 text-left";
 /** Lecture seule. Rien sur les espaces personnels, pas même un nombre (INV-12). */
 async function Utilisateurs() {
   const utilisateurs = await listerUtilisateurs();
-  if (!utilisateurs) return <ErreurUtilisateurs />;
+  if (!utilisateurs) return <ErreurChargement quoi="les utilisateurs" />;
 
   const lignes = utilisateurs.map(({ id, nom, email, role, inscrit_le }) => ({
     id,

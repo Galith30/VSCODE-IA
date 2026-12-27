@@ -7,7 +7,8 @@ import { EncadreErreur } from "@/components/encadre";
 import { IconeReessayer, IconeRoue } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
 
-export function ErreurUtilisateurs() {
+/** `quoi` : « les utilisateurs », « la bibliothèque »… */
+export function ErreurChargement({ quoi }: { quoi: string }) {
   const { refresh } = useRouter();
   const [enCours, demarrer] = useTransition();
 
@@ -15,7 +16,7 @@ export function ErreurUtilisateurs() {
     <EncadreErreur>
       <div className="grid justify-items-start gap-3">
         <p>
-          Impossible de charger les utilisateurs. Vérifiez votre connexion puis
+          Impossible de charger {quoi}. Vérifiez votre connexion puis
           réessayez.
         </p>
         <button

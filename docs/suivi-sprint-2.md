@@ -125,7 +125,7 @@ Les deux premières sont acceptées par moi le 26 décembre.
 | 2. Une demande compte même si aucun e-mail ne part. Une personne qui connaît mon adresse peut bloquer mes demandes pendant une heure | **À revoir avant une vraie mise en ligne** |
 | 3. Le message est peu clair si Supabase refuse le mot de passe, ou si le réseau coupe pendant le changement : il faut un nouveau lien | Plus tard |
 | 4. Le nettoyage des anciennes demandes n'a pas d'index adapté. Il faudrait une migration 0006 | **À revoir avant une vraie mise en ligne** |
-| 5. Le remplissage par Edge et le nouvel essai de la page n'ont pas de test automatique : il faudrait installer un outil | Plus tard |
+| 5. Le nouvel essai de la page n'a pas de test automatique. Le remplissage par le navigateur en a un depuis le 27 décembre | Plus tard |
 
 ## À la fin du sprint
 

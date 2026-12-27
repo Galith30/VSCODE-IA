@@ -12,72 +12,72 @@ import {
 import { ChampsModifies } from "./champs-modifies";
 import { IconeAlerte } from "./icones";
 
-type Props = Omit<
-  ComponentProps<"input">,
-  "className" | "onChange" | "value" | "ref"
-> & {
+type Commun = {
   id: string;
   name: string;
   libelle: string;
-  value: string;
-  onValeur: (valeur: string) => void;
   erreur?: ReactNode;
   aide?: ReactNode;
 };
 
-/** Un champ avec son libellé, son aide et son erreur, reliés pour les lecteurs d'écran. */
-export function Champ({
-  id,
-  libelle,
-  onValeur,
-  erreur: erreurRecue,
-  aide,
-  ...input
-}: Props) {
-  const element = useRef<HTMLInputElement>(null);
-  const erreur = useContext(ChampsModifies).has(input.name) ? null : erreurRecue;
-  const [visible, setVisible] = useState(false);
-  const estMotDePasse = input.type === "password";
+type Props = Omit<
+  ComponentProps<"input">,
+  "className" | "onChange" | "value" | "ref"
+> &
+  Commun & { value: string; onValeur: (valeur: string) => void };
+
+/** L'apparence d'une case, sans ses marges ni sa hauteur. */
+export const styleCase =
+  "w-full rounded-md border border-border-strong bg-surface text-text aria-invalid:border-2 aria-invalid:border-danger disabled:bg-surface-sunken disabled:text-text-muted";
+
+/** Ce qui relie une case à son erreur et à son aide, pour les lecteurs d'écran. */
+export function useLiens({ id, name, erreur: recue, aide }: Omit<Commun, "libelle">) {
+  const erreur = useContext(ChampsModifies).has(name) ? null : recue;
   const description =
     [erreur && `${id}-erreur`, aide && `${id}-aide`]
       .filter(Boolean)
       .join(" ") || undefined;
+  return {
+    erreur,
+    attributs: {
+      id,
+      name,
+      "aria-invalid": erreur ? true : undefined,
+      "aria-describedby": description,
+    } as const,
+  };
+}
 
-  // Le navigateur peut remplir la case avant que React soit prêt. Sans cette
-  // lecture, React la croit vide et l'efface à la première frappe.
+/**
+ * Le navigateur peut remplir la case avant que React soit prêt. Sans cette
+ * lecture, React la croit vide et l'efface à la première frappe.
+ */
+export function useSaisiePrecoce<Case extends { value: string }>(
+  value: string,
+  onValeur: (valeur: string) => void,
+) {
+  const element = useRef<Case>(null);
   useLayoutEffect(() => {
     const affichee = element.current?.value ?? "";
-    if (affichee !== input.value) onValeur(affichee);
+    if (affichee !== value) onValeur(affichee);
   });
+  return element;
+}
 
+/** Le libellé au-dessus d'une case, puis son erreur et son aide. */
+export function CadreChamp({
+  id,
+  libelle,
+  erreur,
+  aide,
+  children,
+}: Omit<Commun, "name"> & { children: ReactNode }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid min-w-0 gap-1.5">
       <label htmlFor={id} className="text-label">
         {libelle}
       </label>
-      <div className="relative">
-        <input
-          {...input}
-          ref={element}
-          onChange={(evenement) => onValeur(evenement.target.value)}
-          id={id}
-          type={estMotDePasse && visible ? "text" : input.type}
-          aria-invalid={erreur ? true : undefined}
-          aria-describedby={description}
-          className={`min-h-11 w-full rounded-md border border-border-strong bg-surface pl-3 text-text aria-invalid:border-2 aria-invalid:border-danger disabled:bg-surface-sunken disabled:text-text-muted md:min-h-10 ${estMotDePasse ? "pr-24" : "pr-3"}`}
-        />
-        {estMotDePasse && (
-          <button
-            type="button"
-            onClick={() => setVisible(!visible)}
-            aria-controls={id}
-            className="absolute inset-y-0.5 right-0.5 rounded-md px-3 text-label text-primary hover:bg-ai-soft"
-          >
-            {visible ? "Masquer" : "Afficher"}
-            <span className="sr-only"> le mot de passe</span>
-          </button>
-        )}
-      </div>
+      {children}
       {erreur && (
         <div
           id={`${id}-erreur`}
@@ -93,5 +93,49 @@ export function Champ({
         </div>
       )}
     </div>
+  );
+}
+
+/** Un champ d'une ligne, avec « Afficher » pour un mot de passe. */
+export function Champ({
+  id,
+  name,
+  libelle,
+  value,
+  onValeur,
+  erreur: erreurRecue,
+  aide,
+  ...input
+}: Props) {
+  const element = useSaisiePrecoce<HTMLInputElement>(value, onValeur);
+  const { erreur, attributs } = useLiens({ id, name, erreur: erreurRecue, aide });
+  const [visible, setVisible] = useState(false);
+  const estMotDePasse = input.type === "password";
+
+  return (
+    <CadreChamp id={id} libelle={libelle} erreur={erreur} aide={aide}>
+      <div className="relative">
+        <input
+          {...input}
+          {...attributs}
+          ref={element}
+          value={value}
+          onChange={(evenement) => onValeur(evenement.target.value)}
+          type={estMotDePasse && visible ? "text" : input.type}
+          className={`${styleCase} min-h-11 pl-3 md:min-h-10 ${estMotDePasse ? "pr-24" : "pr-3"}`}
+        />
+        {estMotDePasse && (
+          <button
+            type="button"
+            onClick={() => setVisible(!visible)}
+            aria-controls={id}
+            className="absolute inset-y-0.5 right-0.5 rounded-md px-3 text-label text-primary hover:bg-ai-soft"
+          >
+            {visible ? "Masquer" : "Afficher"}
+            <span className="sr-only"> le mot de passe</span>
+          </button>
+        )}
+      </div>
+    </CadreChamp>
   );
 }

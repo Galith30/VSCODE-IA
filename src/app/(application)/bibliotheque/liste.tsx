@@ -1,0 +1,122 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+
+import { InfosDocument } from "@/components/documents/elements";
+import { IconeRoue } from "@/components/icones";
+import { boutonSecondaire } from "@/components/styles";
+import { adresseDocument } from "@/lib/adresses";
+import {
+  NOMBRE_MAX,
+  PAS,
+  adresseBibliotheque,
+  type Filtres,
+} from "@/lib/documents/filtres";
+import type { ResumeDocument } from "@/lib/donnees/documents";
+
+import { VoletDocument } from "./volet-document";
+
+type Props = {
+  documents: ResumeDocument[];
+  /** Tous ceux du filtre, même s'ils ne sont pas encore affichés. */
+  total: number;
+  filtres: Filtres;
+};
+
+export function ListeDocuments({ documents, total, filtres }: Props) {
+  const { replace } = useRouter();
+  const [enCours, demarrer] = useTransition();
+  const [ouvert, setOuvert] = useState<ResumeDocument | null>(null);
+
+  const liste = useRef<HTMLUListElement>(null);
+  /** Le rang du premier document demandé par « Afficher plus ». */
+  const premierNouveau = useRef<number>(undefined);
+
+  // Au dernier « Afficher plus », le bouton disparaît avec le focus : le
+  // clavier reprend au premier document ajouté.
+  useEffect(() => {
+    const rang = premierNouveau.current;
+    if (rang === undefined || documents.length <= rang) return;
+    premierNouveau.current = undefined;
+    if (window.document.activeElement !== window.document.body) return;
+    liste.current?.children[rang]
+      ?.querySelector("a")
+      ?.focus({ preventScroll: true });
+  }, [documents.length]);
+
+  // Next.js garde la page quittée en mémoire : au retour, le volet est fermé.
+  useLayoutEffect(() => () => setOuvert(null), []);
+
+  const afficherPlus = () => {
+    premierNouveau.current = documents.length;
+    demarrer(() =>
+      replace(
+        adresseBibliotheque({ ...filtres, nombre: documents.length + PAS }),
+        { scroll: false },
+      ),
+    );
+  };
+
+  return (
+    <>
+      <ul ref={liste} className="grid gap-3">
+        {documents.map((document) => (
+          <li
+            key={document.id}
+            className="grid gap-2 rounded-lg border border-border bg-surface p-4 shadow-flat"
+          >
+            <h2 className="text-h3">
+              <Link
+                href={adresseDocument(document.id)}
+                aria-haspopup="dialog"
+                onClick={(evenement) => {
+                  // Ctrl + clic ouvre la page complète dans un nouvel onglet.
+                  if (
+                    evenement.ctrlKey ||
+                    evenement.metaKey ||
+                    evenement.shiftKey ||
+                    evenement.altKey
+                  ) {
+                    return;
+                  }
+                  evenement.preventDefault();
+                  setOuvert(document);
+                }}
+                className="inline-flex min-h-11 items-center wrap-anywhere text-primary hover:text-primary-hover hover:underline md:min-h-6"
+              >
+                {document.titre}
+              </Link>
+            </h2>
+            <InfosDocument document={document} />
+          </li>
+        ))}
+      </ul>
+      {documents.length < total &&
+        (documents.length < NOMBRE_MAX ? (
+          <button
+            type="button"
+            // Jamais désactivé : il perdrait le focus.
+            onClick={() => !enCours && afficherPlus()}
+            className={`${boutonSecondaire} justify-self-center`}
+          >
+            {enCours && <IconeRoue />}
+            Afficher plus
+          </button>
+        ) : (
+          <p className="text-center text-text-muted">
+            Seuls les {NOMBRE_MAX} documents les plus récents sont affichés.
+            Choisissez une catégorie pour voir les autres.
+          </p>
+        ))}
+      {ouvert && (
+        <VoletDocument
+          key={ouvert.id}
+          resume={ouvert}
+          onFermer={() => setOuvert(null)}
+        />
+      )}
+    </>
+  );
+}

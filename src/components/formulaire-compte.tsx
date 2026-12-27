@@ -9,7 +9,7 @@ import {
   type EtatFormulaire,
 } from "@/lib/comptes/erreurs";
 
-import { ChampsModifies } from "./champs-modifies";
+import { ChampsModifies, SignalerSaisie } from "./champs-modifies";
 import { EncadreErreur } from "./encadre";
 import { IconeRoue } from "./icones";
 import { boutonPrincipal } from "./styles";
@@ -27,10 +27,12 @@ type Props<Champ extends string> = {
   boutonEnCours: string;
   /** Modifier le premier champ efface aussi l'erreur du second. */
   lies?: Partial<Record<NoInfer<Champ>, NoInfer<Champ>>>;
+  /** À côté du bouton, comme « Annuler ». Sans lui, le bouton prend toute la largeur. */
+  autreAction?: ReactNode;
   children: ReactNode;
 };
 
-/** Le cadre commun aux formulaires de compte : erreurs, blocage, bouton. */
+/** Le cadre commun aux formulaires : erreurs, blocage, bouton. */
 export function FormulaireCompte<Champ extends string>({
   prefixe,
   etat,
@@ -40,6 +42,7 @@ export function FormulaireCompte<Champ extends string>({
   bouton,
   boutonEnCours,
   lies,
+  autreAction,
   children,
 }: Props<Champ>) {
   const resume = useRef<HTMLDivElement>(null);
@@ -66,9 +69,14 @@ export function FormulaireCompte<Champ extends string>({
   return (
     <form
       action={action}
+      // React vide le formulaire après chaque envoi : une liste déroulante y
+      // perdrait son choix, même après un refus.
+      onReset={(evenement) => evenement.preventDefault()}
       noValidate
-      onInput={(evenement) =>
-        surSaisie((evenement.target as HTMLInputElement).name)
+      // Pas « onInput » : le navigateur envoie « input » puis « change ». Dessiner
+      // entre les deux rendrait à une liste déroulante son ancienne valeur.
+      onChange={(evenement) =>
+        surSaisie((evenement.target as Element as HTMLInputElement).name)
       }
       className="grid gap-4"
     >
@@ -102,12 +110,23 @@ export function FormulaireCompte<Champ extends string>({
       )}
       <fieldset disabled={enCours} className="grid min-w-0 gap-4">
         <ChampsModifies value={champsModifies(etat, saisie)}>
-          {children}
+          <SignalerSaisie value={surSaisie}>{children}</SignalerSaisie>
         </ChampsModifies>
-        <button type="submit" className={`${boutonPrincipal} w-full`}>
-          {enCours && <IconeRoue />}
-          {enCours ? boutonEnCours : bouton}
-        </button>
+        <div className="grid gap-2 md:flex md:flex-wrap">
+          <button
+            type="submit"
+            className={`${boutonPrincipal} ${autreAction ? "" : "w-full"}`}
+          >
+            {enCours && <IconeRoue />}
+            {enCours ? boutonEnCours : bouton}
+          </button>
+          {/* Un lien n'est pas bloqué par « disabled ». */}
+          {autreAction && (
+            <div inert={enCours} className="grid">
+              {autreAction}
+            </div>
+          )}
+        </div>
       </fieldset>
     </form>
   );

@@ -69,7 +69,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | **1** | Standard | **dim. 27 déc.** | Chacun entre dans l'application avec le bon rôle. | 1.1, 1.2, 1.3, 1.4 | Un collaborateur s'inscrit, se déconnecte et se reconnecte ; l'administrateur voit la liste des comptes. |
 | **2** | Standard | **mer. 30 déc.** | Chacun possède un espace que personne d'autre ne peut ouvrir. | 1.5, 1.6, 1.7, 1.8 · *en option, reportée : 1.9* | L'espace s'ouvre avec le code, se bloque après 5 erreurs et se referme seul ; un mot de passe oublié se change par e-mail. |
-| **3** | Standard | **dim. 3 janv.** | L'équipe ajoute et lit des documents partagés. | 2.1, 2.2, 2.3, 2.4, 2.5 | Un texte collé, un fichier TXT, un Markdown et un PDF sont dans la bibliothèque, classés et lisibles. |
+| **3** | Standard | **dim. 3 janv.** | L'équipe ajoute et lit des documents partagés. | 2.1a, 2.1b, 2.2, 2.3, 2.4, 2.5 | Un texte collé, un fichier TXT, un Markdown et un PDF sont dans la bibliothèque, classés et lisibles. |
 | **4** | Standard | **mar. 5 janv.** | Chacun gère ses documents, partagés ou personnels. | 2.6, 2.7, 2.8, 2.9 | Un dossier client personnel reste invisible pour un second compte. |
 | **5** | Standard | **ven. 8 janv.** | La bibliothèque est remplie et bien tenue. | 2.10, 2.11, 2.12, 2.13 | Sur l'ordinateur de développement, on cherche parmi 15 à 20 documents de démonstration. |
 | **6** | Standard | **dim. 10 janv.** | L'application est complète sans IA. | 3.1, 3.3, 3.4 · *en option : 3.2, 3.5* | Le [jalon « sans IA »](#jalon--tout-marche-sans-ia) est joué en entier. |
@@ -325,22 +325,27 @@ En tant qu'utilisateur, je veux archiver un espace dont j'ai oublié le code, af
 
 En tant que collaborateur, je veux coller un texte et le partager, afin que toute l'équipe puisse le lire.
 
-- [ ] Avec un titre, un texte et une catégorie, le document s'ouvre sur sa propre page, avec mon nom et la date.
-- [ ] Il apparaît dans la bibliothèque d'un second compte en moins de 10 secondes, avec le badge « 🌐 Partagé ».
-- [ ] Avec un texte vide ou sans catégorie, l'ajout est refusé et la raison est écrite sous le champ.
-- [ ] La catégorie « Dossiers clients » n'est pas proposée pour un document partagé.
+**2.1a — Ajouter un texte et lire sa page**
 
-*Repères : CAP-3, INV-2, INV-21, INV-31. À couper au début du lot (A10). Votre accord : tables des documents et des catégories. Catégories de départ : Procédures, Facturation, Ressources humaines, Comptes rendus.*
+- [x] Avec un titre, un texte et une catégorie, le document s'ouvre sur sa propre page, avec mon nom et la date.
+- [x] Avec un texte vide ou sans catégorie, l'ajout est refusé et la raison est écrite sous le champ.
+- [x] La catégorie « Dossiers clients » n'est pas proposée pour un document partagé.
+
+**2.1b — Voir la liste des documents**
+
+- [x] Il apparaît dans la bibliothèque d'un second compte en moins de 10 secondes, avec le badge « 🌐 Partagé ».
+
+*Repères : CAP-3, INV-2, INV-21, INV-31. Coupée en deux le 26 décembre (A10), sans retirer de critère ; elle compte pour une seule story dans les totaux. Votre accord : tables des documents et des catégories. Catégories de départ : Procédures, Facturation, Ressources humaines, Comptes rendus.*
 
 #### 2.2 — Classer et filtrer les documents
 
 En tant que collaborateur, je veux filtrer la bibliothèque, afin de réduire la liste à ce qui m'intéresse.
 
-- [ ] Le filtre « Facturation » n'affiche que les documents de cette catégorie.
-- [ ] « Mes documents seulement » n'affiche que les miens.
-- [ ] Je peux ajouter jusqu'à 5 mots-clés à un document ; un sixième est refusé.
-- [ ] Un filtre sans résultat affiche un message et « Effacer les filtres ».
-- [ ] Au-delà de 20 documents, « Afficher plus » montre les suivants.
+- [x] Le filtre « Facturation » n'affiche que les documents de cette catégorie.
+- [x] « Mes documents seulement » n'affiche que les miens.
+- [x] Je peux ajouter jusqu'à 5 mots-clés à un document ; un sixième est refusé.
+- [x] Un filtre sans résultat affiche un message et « Effacer les filtres ».
+- [x] Au-delà de 20 documents, « Afficher plus » montre les suivants.
 
 *Repères : CAP-4, INV-2.*
 
@@ -348,10 +353,10 @@ En tant que collaborateur, je veux filtrer la bibliothèque, afin de réduire la
 
 En tant que collaborateur, je veux ouvrir un document dans un volet, afin de le lire vite sans perdre ma place.
 
-- [ ] Un clic sur un titre ouvre un volet à droite avec le titre, l'auteur, la date et le texte complet.
-- [ ] Échap ou ✕ ferme le volet et me ramène au même endroit de la liste.
-- [ ] « Ouvrir la page du document » mène à sa page complète.
-- [ ] Si la connexion est coupée, le volet affiche une erreur et « Réessayer ».
+- [x] Un clic sur un titre ouvre un volet à droite avec le titre, l'auteur, la date et le texte complet.
+- [x] Échap ou ✕ ferme le volet et me ramène au même endroit de la liste.
+- [x] « Ouvrir la page du document » mène à sa page complète.
+- [x] Si la connexion est coupée, le volet affiche une erreur et « Réessayer ».
 
 *Repères : CAP-4.*
 
@@ -386,7 +391,7 @@ En tant que collaborateur, je veux modifier les documents que j'ai partagés, af
 - [ ] Je change le titre, le texte et la catégorie de mon document ; un second compte voit la nouvelle version.
 - [ ] « Remplacer le fichier » affiche le nouveau contenu, et l'ancien fichier n'est plus téléchargeable.
 - [ ] Sur le document d'un collègue, « Modifier » est absent, et l'adresse de modification tapée à la main est refusée.
-- [ ] Si je quitte avec des changements en cours, une fenêtre me demande de confirmer.
+- [ ] Si je quitte avec des changements en cours, une fenêtre me demande de confirmer, aussi dans le formulaire d'ajout *(précisé le 2026-12-27)*.
 
 *Repères : CAP-4, INV-10, INV-21.*
 
@@ -959,7 +964,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 | Story | Quand | Coupe envisagée |
 |---|---|---|
-| 2.1 | Début d'E02 (sprint 3) | Ajouter un texte et lire sa page, puis afficher la liste |
+| 2.1 | Début d'E02 (sprint 3) | **Faite le 26 décembre :** 2.1a, ajouter un texte et lire sa page ; 2.1b, voir la liste |
 | 2.13 | Début d'E02, pour le sprint 5 | Documents et jeux de test, puis comptes et chargement |
 | 2.14 | Début du sprint 10 | Application en ligne, puis e-mails et vérifications |
 | 4.1 | Début d'E03 (sprint 7) | Préparer un nouveau document, puis modification et erreurs |

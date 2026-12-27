@@ -93,7 +93,7 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 | Endroit | Ce qu'on voit en attendant l'IA |
 |---|---|
 | Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. Accroche : « La mémoire de NexaWorks, au même endroit. » À la place de la promesse « Des réponses sourcées » : « Des documents classés et partagés ». Les textes d'origine reviennent avec l'assistant. |
-| Menu | Pas de lien « Assistant IA ». Avant la story 2.1, un lien « Mon espace personnel » remplace « Bibliothèque ». |
+| Menu | Pas de lien « Assistant IA ». L'espace personnel est un onglet de « Bibliothèque ». |
 | Espace personnel vide, avant la story 2.8 | « Votre espace est prêt. Vous pourrez y ranger vos dossiers clients : ils ne seront visibles que par vous, jamais partagés. » Pas de bouton d'ajout. |
 | Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
 | Premiers pas ([S5](#touches-signature)) | La deuxième étape est « Ouvrir un document ». Elle devient « Poser une première question » avec l'assistant. |

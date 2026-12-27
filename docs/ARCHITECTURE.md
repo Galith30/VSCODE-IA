@@ -473,7 +473,7 @@ Les journaux techniques ne contiennent jamais de code, mot de passe, question, r
 | Noms | Tables et colonnes en `minuscules_avec_tirets_bas` ; fichiers en `minuscules-avec-tirets` |
 | Identifiants | UUID (suite aléatoire), pour qu'on ne puisse pas deviner une adresse |
 | Dates | Enregistrées en temps universel (UTC), affichées à l'heure de Paris |
-| Modifications | Actions serveur de Next.js ; adresses dédiées pour l'assistant et l'envoi du texte d'un document |
+| Modifications | Actions serveur de Next.js ; adresses dédiées pour l'assistant et l'envoi du texte d'un document (`/api/documents`), car Next.js limite une action à 1 Mo |
 | Changements de la base | Uniquement par un fichier de `supabase/migrations/`, lancé par le porteur de projet dans le SQL Editor ; jamais de changement sans fichier |
 | Statuts en direct | L'écran redemande le statut toutes les 3 secondes, seulement pendant une préparation |
 | Réglages | Noms des modèles, prix, seuil, limites et plafond dans un seul fichier de configuration |
@@ -611,7 +611,7 @@ tests/                règles du code, sans connexion à Supabase
 L'ordre du tableau est l'ordre de construction. À la fin d'E05, l'application fonctionne sans aucune clé Gemini [Décision].
 
 **Trois points à partager entre lots :**
-- E02 pose la version et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt », et l'écran n'affiche pas de statut (voir [EXPERIENCE.md](EXPERIENCE.md#avant-larrivée-de-lia)).
+- E02 pose la version (dès la story 2.6, qui modifie un document) et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt », et l'écran n'affiche pas de statut (voir [EXPERIENCE.md](EXPERIENCE.md#avant-larrivée-de-lia)).
 - E01 donne à chaque espace personnel son identifiant et livre la fonction « cet espace est-il ouvert ? ». E02 crée les documents et relie chaque document personnel à **un** espace précis [Décision]. L'archivage (INV-9, INV-28, INV-29) pourra ainsi s'ajouter sans refaire la base.
 - Quand l'espace est verrouillé, la base répond « 0 document ». L'écran doit donc demander l'état de l'espace, et afficher « — · Verrouillé » plutôt que « 0 ».
 

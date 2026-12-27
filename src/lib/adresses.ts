@@ -3,8 +3,12 @@ export const CONNEXION = "/connexion";
 export const INSCRIPTION = "/inscription";
 export const MOT_DE_PASSE_OUBLIE = "/mot-de-passe-oublie";
 export const NOUVEAU_MOT_DE_PASSE = "/nouveau-mot-de-passe";
+export const BIBLIOTHEQUE = "/bibliotheque";
 export const ESPACE = "/bibliotheque/personnel";
+export const NOUVEAU_DOCUMENT = "/documents/nouveau";
 export const ADMINISTRATION = "/admin";
+
+export const adresseDocument = (id: string) => `/documents/${id}`;
 
 /** En-tête posé par le portier : l'adresse demandée, lue par les pages. */
 export const ENTETE_ADRESSE = "x-adresse-demandee";

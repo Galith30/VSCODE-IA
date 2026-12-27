@@ -1,0 +1,66 @@
+# E02 — Bibliothèque : premier lot de travail (sprint 3), écrit le 2026-12-26.
+# Les critères viennent de docs/epics.md. Les autres stories seront ajoutées au début de leur lot.
+
+[[entry]]
+id = 1
+type = "story"
+title = "2.1a — Ajouter un texte partagé et lire sa page"
+description = "Un collaborateur colle un texte, choisit une catégorie, et le document s'ouvre sur sa propre page."
+verify = "Le document s'ouvre avec le nom et la date ; un texte vide ou sans catégorie est refusé ; la base refuse « Dossiers clients »."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03"]
+okrs = []
+invariants = ["INV-2", "INV-21", "INV-31"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = []
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-8, AD-14)"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "2.1b — Voir la liste des documents partagés"
+description = "La page Bibliothèque montre à toute l'équipe les documents partagés."
+verify = "Un second compte voit le document en moins de 10 secondes, avec le badge « Partagé »."
+covers = ["E02-REQ-04"]
+okrs = []
+invariants = ["INV-2", "INV-21"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-8, AD-14)"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "2.2 — Classer et filtrer les documents"
+description = "Deux filtres, 5 mots-clés au maximum et « Afficher plus »."
+verify = "Chaque filtre réduit la liste ; un sixième mot-clé est refusé."
+covers = ["E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08"]
+okrs = []
+invariants = ["INV-2"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [2]
+hitl = false
+risk = "medium"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-8, AD-14)"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "2.3 — Lire un document sans quitter la liste"
+description = "Un clic sur un titre ouvre un volet avec le document complet."
+verify = "Le volet s'ouvre, se ferme avec Échap et ramène au même endroit ; une coupure affiche « Réessayer »."
+covers = ["E02-REQ-09", "E02-REQ-10", "E02-REQ-11"]
+okrs = []
+invariants = ["INV-2"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [2]
+hitl = false
+risk = "low"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-8, AD-14)"]
+refine = true

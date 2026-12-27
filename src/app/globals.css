@@ -20,6 +20,9 @@
   --color-border-strong: #64748b;
   --color-focus: #4f46e5;
 
+  --color-shared: #1d4ed8;
+  --color-shared-soft: #eff6ff;
+  --color-shared-border: #bfdbfe;
   /* L'ambre est réservé à l'espace personnel. */
   --color-personal: #b45309;
   --color-personal-soft: #fffbeb;
@@ -32,6 +35,7 @@
   --color-danger: #b91c1c;
   --color-danger-soft: #fef2f2;
   --color-danger-border: #fecaca;
+  --color-toast: #1e1b4b;
   --color-veil: rgb(15 23 42 / 0.35);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -47,6 +51,11 @@
   --text-h2: 1.125rem;
   --text-h2--line-height: 1.4;
   --text-h2--font-weight: 600;
+  --text-h3: 0.9375rem;
+  --text-h3--line-height: 1.4;
+  --text-h3--font-weight: 500;
+  --text-reading: 0.9375rem;
+  --text-reading--line-height: 1.65;
   --text-body: 0.875rem;
   --text-body--line-height: 1.6;
   --text-label: 0.8125rem;
@@ -125,4 +134,9 @@ button {
   .animate-secousse {
     animation: none;
   }
+}
+
+/* La page ne défile pas derrière une fenêtre ou un volet ouvert. */
+html:has(dialog:modal) {
+  overflow: hidden;
 }

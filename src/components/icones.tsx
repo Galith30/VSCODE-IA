@@ -86,6 +86,32 @@ export const IconeCadenasOuvert = (props: Props) => (
     <path d="M8 10V7a4 4 0 0 1 7.7-1.5" />
   </Icone>
 );
+export const IconeBibliotheque = (props: Props) => (
+  <Icone {...props}>
+    <path d="M5 4h4v16H5zM9 4h4v16H9zM13.5 5.5l3.8-1 3.7 14.5-3.8 1z" />
+  </Icone>
+);
+export const IconeGlobe = (props: Props) => (
+  <Icone {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
+  </Icone>
+);
+export const IconePlus = (props: Props) => (
+  <Icone {...props}>
+    <path d="M12 5v14M5 12h14" />
+  </Icone>
+);
+export const IconeDocument = (props: Props) => (
+  <Icone {...props}>
+    <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
+  </Icone>
+);
+export const IconeFiltre = (props: Props) => (
+  <Icone {...props}>
+    <path d="M4 6h16M7 12h10M10 18h4" />
+  </Icone>
+);
 export const IconeUtilisateurs = (props: Props) => (
   <Icone {...props}>
     <circle cx="9" cy="8" r="3.5" />
