@@ -35,7 +35,12 @@ Les fiches sont écrites au début de chaque lot de travail. Premier lot, écrit
 | 3 | 2.2 — Classer et filtrer les documents |
 | 4 | 2.3 — Lire un document sans quitter la liste |
 
-Les stories 2.4 et 2.5 (fichiers) formeront le second lot du sprint 3.
+Second lot, écrit le 2026-12-27 :
+
+| Fiche | Story |
+| --- | --- |
+| 5 | 2.4 — Importer un fichier TXT ou Markdown |
+| 6 | 2.5 — Importer un PDF |
 
 ## Requirements
 
@@ -50,3 +55,9 @@ Les stories 2.4 et 2.5 (fichiers) formeront le second lot du sprint 3.
 - **E02-REQ-09 — Volet de lecture :** QUAND l'utilisateur clique sur un titre de la liste, l'application doit ouvrir un volet avec le titre, l'auteur, la date et le texte complet.
 - **E02-REQ-10 — Retour à la liste :** QUAND l'utilisateur ferme le volet, l'application doit le ramener au même endroit de la liste.
 - **E02-REQ-11 — Volet en erreur :** SI le document ne se charge pas, ALORS le volet doit afficher une erreur et « Réessayer ».
+- **E02-REQ-12 — Import TXT et Markdown :** QUAND un utilisateur choisit un fichier TXT ou Markdown, l'application doit ajouter un document avec son texte lisible et garder l'original.
+- **E02-REQ-13 — Titre proposé :** QUAND un fichier est lu, l'application doit remplir le titre avec le nom du fichier, et le laisser modifiable.
+- **E02-REQ-14 — Fichier refusé :** SI le fichier n'est ni PDF, ni TXT, ni Markdown, ou dépasse 20 Mo, ALORS l'application doit le refuser avant l'envoi et dire pourquoi.
+- **E02-REQ-15 — Import PDF :** QUAND un utilisateur choisit un PDF avec du texte, l'application doit afficher ce texte et rendre l'original avec « Télécharger le PDF ».
+- **E02-REQ-16 — PDF illisible :** SI le PDF est scanné, abîmé ou protégé par un mot de passe, ALORS l'application doit le refuser avant l'envoi et dire pourquoi.
+- **E02-REQ-17 — Fichier trop long :** SI le texte dépasse 500 000 caractères, ALORS l'application doit le refuser avec « Ce document est trop long. »

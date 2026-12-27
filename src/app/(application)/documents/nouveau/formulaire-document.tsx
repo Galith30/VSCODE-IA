@@ -19,20 +19,25 @@ import {
 import { useMessageFlottant } from "@/components/message-flottant";
 import { boutonSecondaire } from "@/components/styles";
 import { BIBLIOTHEQUE, adresseConnexion, adresseDocument } from "@/lib/adresses";
+import { EnvoiRefuse, envoyerDocument } from "@/lib/documents/envoyer";
 import {
   ajouterMotCle,
+  titreDuFichier,
   validerDocument,
   type ChampDocument,
+  type ErreursDocument,
   type ReponseAjout,
 } from "@/lib/documents/saisie";
 import type { Categorie } from "@/lib/donnees/documents";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
+import { ChoixContenu, type EtatFichier, type Mode } from "./choix-contenu";
 import { MotsCles } from "./mots-cles";
 
 const LIBELLES: Record<ChampDocument, string> = {
-  titre: "Titre",
+  fichier: "Fichier",
   texte: "Texte",
+  titre: "Titre",
   categorie: "Catégorie",
   motsCles: "Mots-clés (facultatif)",
 };
@@ -71,7 +76,12 @@ function FormulaireDocument({
       affiche.current = false;
     };
   }, []);
+  const [mode, setMode] = useState<Mode>("fichier");
+  const [fichier, setFichier] = useState<EtatFichier>({ etat: "aucun" });
+  const [envoi, setEnvoi] = useState<number | null>(null);
   const [titre, setTitre] = useState("");
+  /** Le titre venu du dernier fichier : un titre tapé à la main n'est jamais remplacé. */
+  const titreRempli = useRef("");
   const [texte, setTexte] = useState("");
   const [categorie, setCategorie] = useState("");
   const [motsCles, setMotsCles] = useState<string[]>([]);
@@ -81,29 +91,34 @@ function FormulaireDocument({
     async (): Promise<EtatFormulaire<ChampDocument>> => {
       // Un mot tapé sans Entrée compte aussi.
       const complets = ajouterMotCle(motsCles, motTape);
+      const importe = mode === "fichier";
+      const lu = importe && fichier.etat === "pret" ? fichier.lu : null;
       const saisie = validerDocument({
         titre,
-        texte,
+        texte: lu?.texte ?? texte,
         categorie,
         motsCles: complets.mots ?? motsCles,
       });
-      const erreurs = {
+      const erreurs: ErreursDocument = {
         ...(saisie.ok ? {} : saisie.erreurs),
         ...(complets.erreur && { motsCles: complets.erreur }),
       };
-      if (!saisie.ok || complets.erreur) return { erreurs };
+      if (importe && !lu) {
+        delete erreurs.texte;
+        erreurs.fichier =
+          ("erreur" in fichier && fichier.erreur) || "Choisissez un fichier.";
+      }
+      if (!saisie.ok || Object.keys(erreurs).length > 0) return { erreurs };
 
       let reponse: ReponseAjout;
       try {
-        const recue = await fetch("/api/documents", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(saisie.donnees),
-        });
-        if (!recue.ok) return { message: AJOUT_IMPOSSIBLE };
-        reponse = await recue.json();
-      } catch {
-        return { message: AJOUT_INCERTAIN };
+        reponse = await envoyerDocument(saisie.donnees, lu, setEnvoi);
+      } catch (erreur) {
+        return {
+          message: erreur instanceof EnvoiRefuse ? AJOUT_IMPOSSIBLE : AJOUT_INCERTAIN,
+        };
+      } finally {
+        setEnvoi(null);
       }
       switch (reponse.etat) {
         case "ajoute":
@@ -113,6 +128,14 @@ function FormulaireDocument({
           surAjout();
           return {};
         case "refuse":
+          if (lu && reponse.erreurs.fichier) {
+            setFichier({
+              etat: "refuse",
+              nom: lu.nom,
+              taille: lu.contenu.size,
+              erreur: reponse.erreurs.fichier,
+            });
+          }
           return { erreurs: reponse.erreurs };
         case "session_expiree":
           return ouvrirPage(
@@ -137,13 +160,43 @@ function FormulaireDocument({
         enCours={enCours}
         libelles={LIBELLES}
         bouton="Ajouter le document"
-        boutonEnCours="Envoi…"
+        boutonEnCours={
+          envoi === null
+            ? "Envoi…"
+            : envoi < 100
+              ? `Envoi… ${envoi} %`
+              : "Enregistrement…"
+        }
+        attendre={mode === "fichier" && fichier.etat === "lecture"}
         autreAction={
           <Link href={BIBLIOTHEQUE} className={boutonSecondaire}>
             Annuler
           </Link>
         }
       >
+        <ChoixContenu
+          mode={mode}
+          onMode={setMode}
+          fichier={fichier}
+          onFichier={setFichier}
+          onLu={({ nom }) => {
+            const ancien = titreRempli.current;
+            const propose = titreDuFichier(nom);
+            titreRempli.current = propose;
+            setTitre((actuel) =>
+              !actuel.trim() || actuel === ancien ? propose : actuel,
+            );
+          }}
+          erreur={etat.erreurs?.fichier}
+          envoi={enCours ? (envoi ?? 0) : null}
+          zoneTexte={
+            <ZoneTexte
+              value={texte}
+              onValeur={setTexte}
+              erreur={etat.erreurs?.texte}
+            />
+          }
+        />
         <Champ
           id="document-titre"
           name="titre"
@@ -153,11 +206,6 @@ function FormulaireDocument({
           value={titre}
           onValeur={setTitre}
           erreur={etat.erreurs?.titre}
-        />
-        <ZoneTexte
-          value={texte}
-          onValeur={setTexte}
-          erreur={etat.erreurs?.texte}
         />
         <p className="flex flex-wrap items-center gap-2 text-text-muted">
           <BadgeVisibilite visibilite="partage" />

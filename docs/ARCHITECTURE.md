@@ -93,7 +93,7 @@ NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle 
 | **Gemini 3.5 Flash-Lite** [Décision] | `gemini-3.5-flash-lite` | Rédiger réponses et résumés | C'est le moins cher des modèles que Google conseille aux nouveaux projets. |
 | **Gemini Embedding 2** [Décision] | `gemini-embedding-2` | Transformer le sens en nombres | C'est le plus récent, et il comprend plus de 100 langues. |
 | **@google/genai** | 3.12.0, à installer | Appeler Gemini | C'est l'outil officiel de Google, pour les deux modèles. |
-| **pdf.js** (`pdfjs-dist`) [PRD] | 6.5.438, à installer | Lire le texte des PDF dans le navigateur | Le serveur n'a pas à traiter de gros fichiers. |
+| **pdf.js** (`pdfjs-dist`) [PRD] | 6.5.438, installée | Lire le texte des PDF dans le navigateur | Le serveur n'a pas à traiter de gros fichiers. |
 | **Zod** | 4.6.7, à installer | Vérifier les données reçues | Une donnée mal formée est refusée avant d'atteindre la base. |
 | **Vitest** | 5.1.2, à installer | Tester les règles du code, sans compte ni connexion à Supabase | Il vérifie en quelques secondes une adresse de retour ou un champ de formulaire. |
 | **SQL Editor de Supabase** [Décision] | Dans le site Supabase | Lancer les migrations et les vérifications | C'est la méthode de la formation : rien à installer, et le porteur de projet voit ce qu'il lance. |
@@ -317,6 +317,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** E02 (CAP-3, INV-32).
 - **Évite :** un échec sur tout PDF de plus de 4,5 Mo, la limite d'envoi de Vercel.
 - **Règle :** le navigateur dépose le fichier (20 Mo au maximum) dans le dossier de l'utilisateur. Le serveur reçoit seulement le texte extrait, 500 000 caractères au maximum [Décision]. Il vérifie que le fichier vient bien du dossier de cet utilisateur. Les règles du stockage appliquent au fichier les mêmes droits de lecture qu'à son document.
+- **Jusqu'à la mise en ligne sur Vercel (séquence 12) [Décision du 2026-12-27] :** le fichier passe par notre serveur (`/api/documents`), qui le dépose dans Supabase avec la session de l'utilisateur. L'envoi direct sera construit avec Vercel, à cause de sa limite de 4,5 Mo. Les règles du stockage (migration 0007) sont déjà écrites pour les deux cas.
 - **Pourquoi :** Supabase accepte jusqu'à 50 Mo par fichier dans son offre gratuite.
 
 ### AD-7 — La préparation suit l'enregistrement, avec un numéro de version

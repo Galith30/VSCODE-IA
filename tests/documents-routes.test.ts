@@ -1,19 +1,30 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
+import { GET as telecharger } from "@/app/api/documents/[id]/fichier/route";
 import { GET } from "@/app/api/documents/[id]/route";
 import { POST } from "@/app/api/documents/route";
 import { listerDocuments } from "@/lib/donnees/documents";
 
-const { rpc, insert, single, lireProfil } = vi.hoisted(() => ({
+const { rpc, insert, single, lireProfil, upload, createSignedUrl, maybeSingle } = vi.hoisted(() => ({
   rpc: vi.fn(),
   insert: vi.fn(),
   single: vi.fn(),
   lireProfil: vi.fn(),
+  upload: vi.fn(),
+  createSignedUrl: vi.fn(),
+  maybeSingle: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/donnees/session", () => ({ lireProfil }));
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ rpc, from: () => ({ insert }) }),
+  createClient: async () => {
+    const lecture = { select: () => lecture, eq: () => lecture, maybeSingle };
+    return {
+      rpc,
+      from: () => ({ insert, ...lecture }),
+      storage: { from: () => ({ upload, createSignedUrl }) },
+    };
+  },
 }));
 
 const ID = "6f1c1c0e-5f0b-4c39-9f0b-0d6b6f0c7a11";
@@ -29,13 +40,38 @@ const envoyer = async (corps: unknown, origine = "http://localhost:3000") => {
   );
   return { statut: reponse.status, corps: reponse.ok ? await reponse.json() : null };
 };
+const LEA = "0b6b7c1e-1111-4c39-9f0b-0d6b6f0c7a11";
+const envoyerFichier = async (
+  contenu: BlobPart,
+  nom: string,
+  { origine = "http://localhost:3000", corps = JSON.stringify(saisie) } = {},
+) => {
+  const formulaire = new FormData();
+  formulaire.append("saisie", corps);
+  formulaire.append("fichier", new Blob([contenu]), nom);
+  const reponse = await POST(
+    new Request("http://localhost:3000/api/documents", {
+      method: "POST",
+      headers: { origin: origine, host: "localhost:3000" },
+      body: formulaire,
+    }),
+  );
+  return { statut: reponse.status, corps: reponse.ok ? await reponse.json() : null };
+};
+const lien = async (id: string) =>
+  (
+    await telecharger(new Request("http://localhost:3000"), {
+      params: Promise.resolve({ id }),
+    })
+  ).json();
 const lire = async (id: string) =>
   (await GET(new Request("http://localhost:3000"), { params: Promise.resolve({ id }) })).json();
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  lireProfil.mockResolvedValue({ etat: "connecte" });
+  lireProfil.mockResolvedValue({ etat: "connecte", profil: { id: LEA } });
+  upload.mockResolvedValue({ data: {}, error: null });
   insert.mockReturnValue({ select: () => ({ single }) });
   single.mockResolvedValue({ data: { id: ID }, error: null });
 });
@@ -90,4 +126,72 @@ it("ne lit rien sans session, et signale une panne", async () => {
 it("signale une réponse inattendue de la base au lieu d'une liste vide", async () => {
   rpc.mockResolvedValue({ data: { total: 0 }, error: null });
   expect(await listerDocuments({ categorie: null, lesMiens: false, nombre: 20 })).toBeNull();
+});
+
+it("dépose le fichier dans le dossier de la personne connectée, puis ajoute le document", async () => {
+  const { corps } = await envoyerFichier("%PDF-1.7 …", "../autre/../../x.PDF");
+  expect(corps).toEqual({ etat: "ajoute", id: ID });
+  const [chemin, octets, options] = upload.mock.calls[0];
+  expect(chemin).toMatch(new RegExp(`^${LEA}/[0-9a-f-]{36}\\.pdf$`));
+  expect(octets.byteLength).toBeGreaterThan(8);
+  expect(options).toEqual({ contentType: "application/pdf" });
+  expect(insert).toHaveBeenCalledWith(
+    expect.objectContaining({ format: "pdf", fichier: chemin, texte: "J+35" }),
+  );
+});
+
+it("revérifie le fichier, l'origine et la session avant de déposer", async () => {
+  expect((await envoyerFichier("PK", "note.docx")).corps).toMatchObject({
+    etat: "refuse",
+    erreurs: { fichier: expect.stringContaining("PDF, TXT ou Markdown") },
+  });
+  for (const [contenu, nom] of [["<html>", "a.pdf"], ["PK\u0003\0", "word.txt"], ["", "vide.md"]]) {
+    expect((await envoyerFichier(contenu, nom)).corps).toMatchObject({
+      etat: "refuse",
+      erreurs: { fichier: expect.any(String) },
+    });
+  }
+  expect((await envoyerFichier(new Uint8Array(20 * 1024 * 1024 + 1), "a.txt")).corps).toEqual({
+    etat: "refuse",
+    erreurs: { fichier: "Ce fichier dépasse 20 Mo." },
+  });
+  expect((await envoyerFichier("a", "a.txt", { origine: "https://autre.example" })).statut).toBe(403);
+  expect((await envoyerFichier("a", "a.txt", { corps: "pas du JSON" })).statut).toBe(400);
+  lireProfil.mockResolvedValue({ etat: "expiree" });
+  expect((await envoyerFichier("a", "a.txt")).corps).toEqual({ etat: "session_expiree" });
+  expect(upload).not.toHaveBeenCalled();
+  expect(insert).not.toHaveBeenCalled();
+});
+
+it("n'ajoute pas de document si le dépôt du fichier échoue", async () => {
+  upload.mockResolvedValue({ data: null, error: { status: 403, message: "secret" } });
+  expect((await envoyerFichier("a", "a.txt")).corps).toEqual({ etat: "panne" });
+  expect(insert).not.toHaveBeenCalled();
+  expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret");
+});
+
+it("rend un lien de 60 secondes, avec le titre comme nom", async () => {
+  maybeSingle.mockResolvedValue({ data: { titre: "Congés d'été & tarifs 2026/2027 ?", fichier: "f" }, error: null });
+  createSignedUrl.mockResolvedValue({ data: { signedUrl: "https://lien.example/f?token=x" }, error: null });
+  const { etat, adresse } = await lien(ID);
+  expect(etat).toBe("pret");
+  // Lu une seule fois, comme le fait Supabase.
+  expect(Object.fromEntries(new URL(adresse).searchParams)).toEqual({
+    token: "x",
+    download: "Congés d’été & tarifs 2026-2027 -.pdf",
+  });
+  expect(createSignedUrl).toHaveBeenCalledWith("f", 60);
+});
+
+it("ne rend aucun lien sans session, sans PDF ou en panne", async () => {
+  maybeSingle.mockResolvedValue({ data: null, error: null });
+  expect(await lien(ID)).toEqual({ etat: "introuvable" });
+  expect(await lien("nimporte")).toEqual({ etat: "introuvable" });
+  lireProfil.mockResolvedValue({ etat: "absente" });
+  expect(await lien(ID)).toEqual({ etat: "session_expiree" });
+  expect(createSignedUrl).not.toHaveBeenCalled();
+  lireProfil.mockResolvedValue({ etat: "connecte" });
+  maybeSingle.mockResolvedValue({ data: { titre: "T", fichier: "f" }, error: null });
+  createSignedUrl.mockResolvedValue({ data: null, error: { status: 404 } });
+  expect(await lien(ID)).toEqual({ etat: "panne" });
 });

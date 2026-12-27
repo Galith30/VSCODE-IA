@@ -12,6 +12,12 @@ export function noterEchecBase(fonction: string, code: unknown) {
   console.error(`Base : ${fonction} a échoué (${connu ? code : "sans code"}).`);
 }
 
+/** La même trace, pour un échec de l'espace de stockage. Jamais de nom de fichier. */
+export function noterEchecFichier(action: string, status: unknown) {
+  const connu = typeof status === "number" ? `statut ${status}` : "sans statut";
+  console.error(`Fichiers : ${action} a échoué (${connu}).`);
+}
+
 /** La même trace, pour un échec du service des comptes. Jamais d'adresse e-mail. */
 export function noterEchecCompte(
   action: string,

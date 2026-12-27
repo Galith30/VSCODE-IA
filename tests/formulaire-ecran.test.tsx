@@ -12,6 +12,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+// Le moteur des PDF ne tourne pas ici : on choisit ce que donne la lecture.
+const lirePdf = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/pdf/lire-pdf", () => ({ lirePdf }));
+
 import { NouveauDocument } from "@/app/(application)/documents/nouveau/formulaire-document";
 import { Champ } from "@/components/champ";
 import { FormulaireCompte } from "@/components/formulaire-compte";
@@ -82,6 +86,9 @@ const afficherAjout = () =>
     ),
   );
 
+const collerUnTexte = () =>
+  cliquer(trouver<HTMLInputElement>('input[value="texte"]'));
+
 test("la catégorie choisie reste choisie", async () => {
   await afficherAjout();
   await choisir("#document-categorie", FACTURATION);
@@ -90,6 +97,7 @@ test("la catégorie choisie reste choisie", async () => {
 
 test("après un refus, choisir une catégorie la garde et efface son erreur", async () => {
   await afficherAjout();
+  await collerUnTexte();
   await cliquer(bouton("Ajouter le document"));
   expect(page.textContent).toContain("Choisissez une catégorie.");
   expect(page.textContent).toContain("3 champs à corriger");
@@ -106,6 +114,7 @@ test("après un refus, choisir une catégorie la garde et efface son erreur", as
 
 test("retirer un mot-clé efface l'erreur du sixième", async () => {
   await afficherAjout();
+  await collerUnTexte();
   await taper("#document-titre", "Relances");
   await taper("#document-texte", "Un texte");
   await choisir("#document-categorie", FACTURATION);
@@ -120,6 +129,110 @@ test("retirer un mot-clé efface l'erreur du sixième", async () => {
   await cliquer(bouton("Retirer un"));
   expect(page.textContent).not.toContain("1 champ à corriger");
   expect(page.textContent).not.toContain("Vous avez déjà 5 mots-clés");
+});
+
+/** Choisir un fichier dans la fenêtre de l'ordinateur, puis attendre sa lecture. */
+async function choisirFichier(contenu: string, nom: string, taille?: number) {
+  const fichier = new File([contenu], nom);
+  if (taille) Object.defineProperty(fichier, "size", { value: taille });
+  const champ = trouver<HTMLInputElement>('input[type="file"]');
+  Object.defineProperty(champ, "files", {
+    configurable: true,
+    value: [fichier],
+  });
+  await emettre(champ, "change");
+  await act(() => new Promise((finir) => setTimeout(finir, 50)));
+}
+const titre = () => trouver<HTMLInputElement>("#document-titre").value;
+
+test("un fichier remplit le titre, sans remplacer un titre tapé à la main", async () => {
+  await afficherAjout();
+  await choisirFichier("Un texte", "Relances.txt");
+  expect(titre()).toBe("Relances");
+  await choisirFichier("Un texte", "Congés.md");
+  expect(titre()).toBe("Congés");
+  await taper("#document-titre", "Mon titre");
+  await choisirFichier("Un texte", "Autre.txt");
+  expect(titre()).toBe("Mon titre");
+  expect(page.textContent).toContain("Autre.txt");
+});
+
+test("un fichier efface les erreurs du fichier et du titre", async () => {
+  await afficherAjout();
+  await cliquer(bouton("Ajouter le document"));
+  expect(page.textContent).toContain("3 champs à corriger");
+  expect(page.textContent).toContain("Choisissez un fichier.");
+  await choisirFichier("Un texte", "Relances.txt");
+  expect(page.textContent).toContain("1 champ à corriger");
+  expect(page.textContent).not.toContain("Choisissez un fichier.");
+});
+
+test("un fichier refusé dit pourquoi et ne touche pas au titre", async () => {
+  await afficherAjout();
+  await choisirFichier("PK", "Note.docx");
+  expect(page.textContent).toContain("Ce format n'est pas accepté.");
+  expect(titre()).toBe("");
+  await cliquer(bouton("Ajouter le document"));
+  expect(page.textContent).toContain("Ce format n'est pas accepté.");
+});
+
+const NOM_LONG = `${"a".repeat(240)}.docx`;
+test.each([
+  ["format", "Note.docx", "PK", "Ce format n'est pas accepté.", undefined, "1 Ko"],
+  ["nom très long", NOM_LONG, "PK", "Ce format n'est pas accepté.", undefined, "1 Ko"],
+  ["taille", "Lourd.txt", "a", "Ce fichier dépasse 20 Mo.", 21 * 1024 * 1024, "21 Mo"],
+  ["texte trop long", "Long.txt", "a".repeat(500_001), "Ce document est trop long.", undefined, "489 Ko"],
+  ["scan", "Scan.pdf", "%PDF-", "Ce PDF ne contient pas de texte lisible", undefined, "1 Ko"],
+  ["PDF illisible", "Abîmé.pdf", "%PDF-", "Ce PDF n'a pas pu être lu.", undefined, "1 Ko"],
+])("refus (%s) : le nom et la taille restent, rien ne part", async (_, nom, contenu, raison, taille, affichee) => {
+  const envoyer = vi.fn();
+  vi.stubGlobal("fetch", envoyer);
+  vi.stubGlobal("XMLHttpRequest", envoyer);
+  lirePdf.mockResolvedValue({ etat: nom === "Scan.pdf" ? "scanne" : "illisible" });
+  await afficherAjout();
+  await choisirFichier(contenu, nom, taille);
+  const cadre = () => trouver(".border-dashed").textContent;
+  expect(cadre()).toContain(nom);
+  expect(cadre()).toMatch(new RegExp(`${affichee} ·\\s*Refusé`));
+  expect(cadre()).not.toContain("Texte lu");
+  expect(trouver("#document-fichier-erreur").textContent).toContain(raison);
+  expect(titre()).toBe("");
+
+  // Même avec tout le reste rempli, il ne part pas.
+  await taper("#document-titre", "Mon titre");
+  await choisir("#document-categorie", FACTURATION);
+  await cliquer(bouton("Ajouter le document"));
+  expect(envoyer).not.toHaveBeenCalled();
+  expect(page.textContent).toContain("1 champ à corriger");
+  expect(cadre()).toContain(nom);
+
+  await cliquer(bouton("Retirer le fichier"));
+  expect(page.textContent).not.toContain(nom);
+  expect(page.textContent).not.toContain(raison);
+});
+
+test("un autre fichier remplace le fichier refusé", async () => {
+  await afficherAjout();
+  await choisirFichier("PK", "Note.docx");
+  await choisirFichier("Un texte", "Relances.txt");
+  expect(page.textContent).not.toContain("Note.docx");
+  expect(page.textContent).not.toContain("Refusé");
+  expect(page.textContent).toContain("Texte lu");
+  expect(titre()).toBe("Relances");
+});
+
+test("passer de fichier à texte garde les deux et oublie l'erreur de l'autre", async () => {
+  await afficherAjout();
+  await cliquer(bouton("Ajouter le document"));
+  await collerUnTexte();
+  expect(page.textContent).toContain("2 champs à corriger");
+  await taper("#document-texte", "Mon texte");
+  await cliquer(trouver('input[value="fichier"]'));
+  await choisirFichier("Un texte", "Relances.txt");
+  await collerUnTexte();
+  expect(trouver<HTMLTextAreaElement>("#document-texte").value).toBe("Mon texte");
+  await cliquer(trouver('input[value="fichier"]'));
+  expect(page.textContent).toContain("Relances.txt");
 });
 
 function Connexion({ erreur }: { erreur?: string }) {

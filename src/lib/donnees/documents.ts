@@ -4,11 +4,17 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { formaterMoment } from "@/lib/dates";
+import { TYPES_FICHIER, type FormatFichier } from "@/lib/documents/fichiers";
 import type { Filtres } from "@/lib/documents/filtres";
 import type { SaisieDocument } from "@/lib/documents/saisie";
 import { createClient } from "@/lib/supabase/server";
 
-import { noterEchecBase } from "./journal";
+import { noterEchecBase, noterEchecFichier } from "./journal";
+
+/** L'espace de stockage privé, créé par la migration 0007. */
+const ESPACE_FICHIERS = "documents";
+/** Le lien de téléchargement ne marche plus après 60 secondes. */
+const DUREE_LIEN = 60;
 
 const schemaCategorie = z.object({ id: z.string(), nom: z.string() });
 
@@ -32,7 +38,11 @@ const schemaListe = z.object({
   documents: z.array(schemaResume.transform(ajouterQuand)),
 });
 const schemaDocument = schemaResume
-  .extend({ texte: z.string(), mots_cles: z.array(z.string()) })
+  .extend({
+    texte: z.string(),
+    format: z.enum(["texte", "txt", "md", "pdf"]),
+    mots_cles: z.array(z.string()),
+  })
   .transform(ajouterQuand);
 
 export type Categorie = z.infer<typeof schemaCategorie>;
@@ -93,17 +103,42 @@ export const lireDocument = cache(
   },
 );
 
-/** L'auteur, la date et la visibilité sont écrits par la base. */
-export async function ajouterDocument({
-  titre,
-  texte,
-  categorie,
-  motsCles,
-}: SaisieDocument): Promise<{ id: string } | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
+export type FichierRecu = {
+  /** La personne connectée : le fichier va dans son dossier. */
+  auteur: string;
+  format: FormatFichier;
+  octets: ArrayBuffer;
+};
+
+/**
+ * L'auteur, la date et la visibilité sont écrits par la base. Le fichier part
+ * d'abord : si le document échoue ensuite, personne ne peut lire ce fichier.
+ */
+export async function ajouterDocument(
+  { titre, texte, categorie, motsCles }: SaisieDocument,
+  recu: FichierRecu | null,
+): Promise<{ id: string } | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
   const supabase = await createClient();
+  let fichier: string | null = null;
+  if (recu) {
+    fichier = `${recu.auteur}/${crypto.randomUUID()}.${recu.format}`;
+    const { error } = await supabase.storage
+      .from(ESPACE_FICHIERS)
+      .upload(fichier, recu.octets, { contentType: TYPES_FICHIER[recu.format] });
+    if (error) {
+      noterEchecFichier("déposer un fichier", error.status);
+      return "ERREUR_INTERNE";
+    }
+  }
   const { data, error } = await supabase
     .from("documents")
-    .insert({ titre, texte, categorie_id: categorie, mots_cles: motsCles })
+    .insert({
+      titre,
+      texte,
+      categorie_id: categorie,
+      mots_cles: motsCles,
+      ...(recu && { format: recu.format, fichier }),
+    })
     .select("id")
     .single<{ id: string }>();
   if (!error) return { id: data.id };
@@ -111,4 +146,42 @@ export async function ajouterDocument({
   if (error.code === "23503") return "CATEGORIE_REFUSEE";
   noterEchecBase("ajouter un document", error.code);
   return "ERREUR_INTERNE";
+}
+
+export type LienPdf =
+  | { etat: "pret"; adresse: string }
+  | { etat: "introuvable" | "panne" };
+/** Ce que reçoit le bouton « Télécharger le PDF ». */
+export type ReponsePdf = LienPdf | { etat: "session_expiree" };
+
+/** La base puis l'espace de stockage vérifient chacun le droit de lire le document. */
+export async function creerLienPdf(id: string): Promise<LienPdf> {
+  if (!z.uuid().safeParse(id).success) return { etat: "introuvable" };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .select("titre, fichier")
+    .eq("id", id)
+    .eq("format", "pdf")
+    .maybeSingle<{ titre: string; fichier: string }>();
+  if (error) {
+    noterEchecBase("trouver un fichier", error.code);
+    return { etat: "panne" };
+  }
+  if (!data) return { etat: "introuvable" };
+
+  // Windows refuse ces signes dans le nom d'un fichier. Une apostrophe droite
+  // sert de séparateur dans la réponse de Supabase : Edge perdrait le nom.
+  const nom = `${data.titre.replace(/[\\/:*?"<>|]/g, "-").replaceAll("'", "’")}.pdf`;
+  const lien = await supabase.storage
+    .from(ESPACE_FICHIERS)
+    .createSignedUrl(data.fichier, DUREE_LIEN);
+  if (lien.error) {
+    noterEchecFichier("préparer un téléchargement", lien.error.status);
+    return { etat: "panne" };
+  }
+  // Le nom est ajouté ici : la bibliothèque de Supabase le code deux fois, et
+  // « Congés » deviendrait « Cong%C3%A9s ».
+  const adresse = `${lien.data.signedUrl}&download=${encodeURIComponent(nom)}`;
+  return { etat: "pret", adresse };
 }

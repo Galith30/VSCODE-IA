@@ -5,5 +5,6 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
-  test: { include: ["tests/**/*.test.{ts,tsx}"] },
+  // Sur un ordinateur chargé, ouvrir pdf.js ou un faux navigateur dépasse 5 secondes.
+  test: { include: ["tests/**/*.test.{ts,tsx}"], testTimeout: 30_000 },
 });

@@ -364,10 +364,10 @@ En tant que collaborateur, je veux ouvrir un document dans un volet, afin de le 
 
 En tant que collaborateur, je veux importer un fichier texte, afin de ne pas recopier son contenu.
 
-- [ ] Un fichier TXT et un fichier Markdown s'ajoutent, et leur texte est lisible dans l'application.
-- [ ] Le titre est rempli avec le nom du fichier et reste modifiable.
-- [ ] Un fichier Word est refusé avec la liste des formats acceptés.
-- [ ] Un fichier de plus de 20 Mo est refusé avec « Ce fichier dépasse 20 Mo. »
+- [x] Un fichier TXT et un fichier Markdown s'ajoutent, et leur texte est lisible dans l'application.
+- [x] Le titre est rempli avec le nom du fichier et reste modifiable.
+- [x] Un fichier Word est refusé avec la liste des formats acceptés.
+- [x] Un fichier de plus de 20 Mo est refusé avec « Ce fichier dépasse 20 Mo. »
 
 *Repères : CAP-3, INV-21. Votre accord : espace de stockage privé des fichiers.*
 
@@ -375,10 +375,10 @@ En tant que collaborateur, je veux importer un fichier texte, afin de ne pas rec
 
 En tant que collaborateur, je veux importer un PDF, afin de partager les documents que j'ai déjà.
 
-- [ ] Un PDF avec du texte s'ajoute ; son texte est affiché et « Télécharger le PDF » rend l'original.
-- [ ] Un PDF scanné est refusé avant l'envoi, avec une explication.
-- [ ] Un PDF abîmé ou protégé par un mot de passe est refusé avec un message clair.
-- [ ] Un texte de plus de 500 000 caractères est refusé avec « Ce document est trop long. »
+- [x] Un PDF avec du texte s'ajoute ; son texte est affiché et « Télécharger le PDF » rend l'original.
+- [x] Un PDF scanné est refusé avant l'envoi, avec une explication.
+- [x] Un PDF abîmé ou protégé par un mot de passe est refusé avec un message clair.
+- [x] Un texte de plus de 500 000 caractères est refusé avec « Ce document est trop long. »
 
 *Repères : CAP-3, OQ-3.*
 

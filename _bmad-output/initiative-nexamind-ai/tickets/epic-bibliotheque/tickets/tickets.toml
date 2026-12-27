@@ -64,3 +64,36 @@ hitl = false
 risk = "low"
 references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-8, AD-14)"]
 refine = true
+
+# Second lot du sprint 3, écrit le 2026-12-27.
+[[entry]]
+id = 5
+type = "story"
+title = "2.4 — Importer un fichier TXT ou Markdown"
+description = "Le navigateur lit un fichier texte ; le document garde le texte et l'original."
+verify = "Un TXT et un Markdown s'ajoutent ; un Word et un fichier de plus de 20 Mo sont refusés ; B ne touche pas aux fichiers de A."
+covers = ["E02-REQ-12", "E02-REQ-13", "E02-REQ-14"]
+okrs = []
+invariants = ["INV-21"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-6)"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "2.5 — Importer un PDF"
+description = "Le navigateur lit le texte du PDF avant l'envoi ; la page rend l'original."
+verify = "Un PDF s'ajoute et se télécharge à l'identique ; un PDF scanné, abîmé ou protégé est refusé avec sa raison."
+covers = ["E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
+okrs = []
+invariants = ["INV-21"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [5]
+hitl = false
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-6)"]
+refine = true

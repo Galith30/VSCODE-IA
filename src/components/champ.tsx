@@ -64,6 +64,19 @@ export function useSaisiePrecoce<Case extends { value: string }>(
   return element;
 }
 
+/** La raison d'un refus, sous un champ. */
+export function ErreurChamp({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div
+      id={`${id}-erreur`}
+      className="flex items-start gap-1.5 text-label text-danger"
+    >
+      <IconeAlerte className="mt-px size-4" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
 /** Le libellé au-dessus d'une case, puis son erreur et son aide. */
 export function CadreChamp({
   id,
@@ -78,15 +91,7 @@ export function CadreChamp({
         {libelle}
       </label>
       {children}
-      {erreur && (
-        <div
-          id={`${id}-erreur`}
-          className="flex items-start gap-1.5 text-label text-danger"
-        >
-          <IconeAlerte className="mt-px size-4" />
-          <div className="min-w-0">{erreur}</div>
-        </div>
-      )}
+      {erreur && <ErreurChamp id={id}>{erreur}</ErreurChamp>}
       {aide && (
         <div id={`${id}-aide`} className="text-small text-text-muted">
           {aide}

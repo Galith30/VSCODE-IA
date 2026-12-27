@@ -9,10 +9,22 @@ export const LONGUEUR_MAX_MOT_CLE = 30;
 export const NOMBRE_MAX_MOTS_CLES = 5;
 
 export const MESSAGE_CATEGORIE = "Choisissez une catégorie.";
+export const MESSAGE_TROP_LONG =
+  "Ce document est trop long. Découpez-le en plusieurs documents.";
 const MESSAGE_MOT_CLE_LONG = `Un mot-clé doit contenir ${LONGUEUR_MAX_MOT_CLE} caractères au maximum.`;
 const MESSAGE_TROP_DE_MOTS_CLES = `Vous avez déjà ${NOMBRE_MAX_MOTS_CLES} mots-clés, le maximum. Retirez-en un pour en ajouter un autre.`;
 
 const nettoyer = (texte: string) => texte.trim().replace(/\s+/g, " ");
+/** La base ne sait pas garder le caractère « nul », invisible. */
+export const nettoyerTexte = (texte: string) =>
+  texte.replaceAll("\0", "").replace(/\r\n?/g, "\n");
+
+/** Le titre proposé pour un fichier : son nom, sans la fin « .pdf » ou « .txt ». */
+export const titreDuFichier = (nom: string) =>
+  nettoyer(nom.replace(/\.[^.]*$/, "").normalize("NFC"))
+    .slice(0, LONGUEUR_MAX_TITRE)
+    // La coupe peut laisser la moitié d'un émoji, que la base refuse.
+    .replace(/[\uD800-\uDBFF]$/, "");
 
 const schemaDocument = z.object({
   titre: z
@@ -29,16 +41,12 @@ const schemaDocument = z.object({
     ),
   texte: z
     .string()
-    // La base ne sait pas garder le caractère « nul », invisible.
-    .transform((texte) => texte.replaceAll("\0", "").replace(/\r\n?/g, "\n"))
+    .transform(nettoyerTexte)
     .pipe(
       z
         .string()
         .regex(/\S/, "Le texte est vide. Collez le contenu à ajouter.")
-        .max(
-          LONGUEUR_MAX_TEXTE,
-          "Ce document est trop long. Découpez-le en plusieurs documents.",
-        ),
+        .max(LONGUEUR_MAX_TEXTE, MESSAGE_TROP_LONG),
     ),
   categorie: z.uuid(MESSAGE_CATEGORIE),
   motsCles: z
@@ -52,7 +60,8 @@ const schemaDocument = z.object({
 });
 
 export type SaisieDocument = z.infer<typeof schemaDocument>;
-export type ChampDocument = keyof SaisieDocument;
+/** `fichier` remplace `texte` quand on importe un fichier. */
+export type ChampDocument = keyof SaisieDocument | "fichier";
 export type ErreursDocument = Partial<Record<ChampDocument, string>>;
 
 /** Ce que répond le serveur à un ajout. */

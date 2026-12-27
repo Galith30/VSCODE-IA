@@ -29,6 +29,8 @@ type Props<Champ extends string> = {
   lies?: Partial<Record<NoInfer<Champ>, NoInfer<Champ>>>;
   /** À côté du bouton, comme « Annuler ». Sans lui, le bouton prend toute la largeur. */
   autreAction?: ReactNode;
+  /** Bloque l'envoi seul, par exemple pendant la lecture d'un fichier. */
+  attendre?: boolean;
   children: ReactNode;
 };
 
@@ -43,6 +45,7 @@ export function FormulaireCompte<Champ extends string>({
   boutonEnCours,
   lies,
   autreAction,
+  attendre = false,
   children,
 }: Props<Champ>) {
   const resume = useRef<HTMLDivElement>(null);
@@ -58,7 +61,8 @@ export function FormulaireCompte<Champ extends string>({
 
   const surSaisie = (nom: string) => {
     if (!(nom in libelles)) return;
-    setSaisie(noterModification(etat, saisie, nom as Champ, lies));
+    // À partir de la dernière valeur : un fichier signale deux champs de suite.
+    setSaisie((actuelle) => noterModification(etat, actuelle, nom as Champ, lies));
   };
 
   // Après un refus, le focus va sur le résumé des erreurs.
@@ -115,6 +119,7 @@ export function FormulaireCompte<Champ extends string>({
         <div className="grid gap-2 md:flex md:flex-wrap">
           <button
             type="submit"
+            disabled={attendre}
             className={`${boutonPrincipal} ${autreAction ? "" : "w-full"}`}
           >
             {enCours && <IconeRoue />}

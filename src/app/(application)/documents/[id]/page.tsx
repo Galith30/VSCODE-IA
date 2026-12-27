@@ -11,6 +11,8 @@ import { adresseBibliotheque } from "@/lib/documents/filtres";
 import { lireDocument } from "@/lib/donnees/documents";
 import { exigerProfil, lireProfil } from "@/lib/donnees/session";
 
+import { TelechargerPdf } from "./telecharger-pdf";
+
 type Props = PageProps<"/documents/[id]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -64,6 +66,7 @@ async function Document({ params }: Pick<Props, "params">) {
         </h1>
         <InfosDocument document={document} />
       </div>
+      {document.format === "pdf" && <TelechargerPdf id={document.id} />}
       <div className="rounded-lg border border-border bg-surface p-4 shadow-flat md:p-6">
         <ContenuDocument document={document} />
       </div>

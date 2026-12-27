@@ -1,0 +1,3 @@
+# Un PDF ou un fichier Word doit rester identique, au caractère près.
+*.pdf binary
+*.docx binary
