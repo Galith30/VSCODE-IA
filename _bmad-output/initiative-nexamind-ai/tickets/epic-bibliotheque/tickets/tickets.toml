@@ -97,3 +97,36 @@ hitl = false
 risk = "high"
 references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-6)"]
 refine = true
+
+# Premier lot du sprint 4, écrit le 2026-12-27.
+[[entry]]
+id = 7
+type = "story"
+title = "2.6 — Modifier ses documents partagés"
+description = "L'auteur change le titre, le texte, la catégorie ou le fichier de son document ; quitter sans enregistrer demande confirmation."
+verify = "Un second compte voit la nouvelle version ; l'ancien fichier est effacé ; B ne modifie pas le document de A."
+covers = ["E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21"]
+okrs = []
+invariants = ["INV-10", "INV-21"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [6]
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-6, AD-7)"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "2.7 — Supprimer ses documents partagés"
+description = "L'auteur supprime son document et son fichier, après confirmation."
+verify = "Le document quitte la liste, son adresse est introuvable, son fichier est effacé ; B ne supprime rien chez A."
+covers = ["E02-REQ-22", "E02-REQ-23", "E02-REQ-24"]
+okrs = []
+invariants = ["INV-11", "INV-21", "INV-32"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [7]
+hitl = false
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-7)"]
+refine = true

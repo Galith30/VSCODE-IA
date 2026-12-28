@@ -309,8 +309,9 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-5 — La clé secrète Supabase est réservée à une liste fermée
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
-- **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, supprimer un fichier après vérification des droits, compter les demandes de lien, compter l'usage et le coût de l'IA, charger les données de démonstration. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage et le coût de l'IA, charger les données de démonstration. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
 - **Retirés de la liste [Décision du 2026-12-24] :** l'espace personnel (AD-4) et la liste des utilisateurs. Pour celle-ci, une fonction de la base vérifie elle-même que la personne est administrateur. À la fin de la story 1.7, l'application n'utilise nulle part la clé secrète.
+- **Retiré aussi de la liste, effacer un fichier [2026-12-27, stories 2.6 et 2.7] :** le serveur l'efface avec la session de l'auteur. La base l'accepte seulement si le fichier est dans son dossier et qu'aucun document ne l'utilise plus (migration 0008).
 - **Pourquoi :** cette clé ouvre tout ; moins elle sert, moins on se trompe.
 
 ### AD-6 — Les fichiers vont directement du navigateur à Supabase

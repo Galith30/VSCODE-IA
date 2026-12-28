@@ -67,7 +67,7 @@ export function Fenetre({
         <div className="flex items-start gap-3">
           {icone}
           <div className="min-w-0 flex-1 self-center">
-            <h2 id={`${id}-titre`} className="text-h2">
+            <h2 id={`${id}-titre`} className="text-h2 wrap-anywhere">
               {titre}
             </h2>
             {description && (

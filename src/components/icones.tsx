@@ -107,6 +107,16 @@ export const IconeDocument = (props: Props) => (
     <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
   </Icone>
 );
+export const IconeModifier = (props: Props) => (
+  <Icone {...props}>
+    <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+  </Icone>
+);
+export const IconeSupprimer = (props: Props) => (
+  <Icone {...props}>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+  </Icone>
+);
 export const IconeTelecharger = (props: Props) => (
   <Icone {...props}>
     <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16" />

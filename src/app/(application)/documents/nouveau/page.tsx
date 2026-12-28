@@ -6,7 +6,7 @@ import { Squelette } from "@/components/squelette";
 import { listerCategories } from "@/lib/donnees/documents";
 import { exigerProfil } from "@/lib/donnees/session";
 
-import { NouveauDocument } from "./formulaire-document";
+import { FormulaireDocument } from "../formulaire-document";
 
 export const metadata: Metadata = { title: "Ajouter un document" };
 
@@ -25,5 +25,5 @@ async function Formulaire() {
   await exigerProfil();
   const categories = await listerCategories();
   if (!categories) return <ErreurChargement quoi="les catégories" />;
-  return <NouveauDocument categories={categories} />;
+  return <FormulaireDocument categories={categories} />;
 }

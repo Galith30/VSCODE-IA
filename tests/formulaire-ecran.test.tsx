@@ -16,7 +16,7 @@ vi.mock("next/link", () => ({
 const lirePdf = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/pdf/lire-pdf", () => ({ lirePdf }));
 
-import { NouveauDocument } from "@/app/(application)/documents/nouveau/formulaire-document";
+import { FormulaireDocument } from "@/app/(application)/documents/formulaire-document";
 import { Champ } from "@/components/champ";
 import { FormulaireCompte } from "@/components/formulaire-compte";
 
@@ -82,7 +82,7 @@ const bouton = (nom: string) =>
 const afficherAjout = () =>
   act(async () =>
     racine.render(
-      <NouveauDocument categories={[{ id: FACTURATION, nom: "Facturation" }]} />,
+      <FormulaireDocument categories={[{ id: FACTURATION, nom: "Facturation" }]} />,
     ),
   );
 

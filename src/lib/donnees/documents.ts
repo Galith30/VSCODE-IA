@@ -6,7 +6,7 @@ import { z } from "zod";
 import { formaterMoment } from "@/lib/dates";
 import { TYPES_FICHIER, type FormatFichier } from "@/lib/documents/fichiers";
 import type { Filtres } from "@/lib/documents/filtres";
-import type { SaisieDocument } from "@/lib/documents/saisie";
+import type { SaisieDocument, SaisieModification } from "@/lib/documents/saisie";
 import { createClient } from "@/lib/supabase/server";
 
 import { noterEchecBase, noterEchecFichier } from "./journal";
@@ -26,6 +26,8 @@ const schemaResume = z.object({
   categorie: schemaCategorie,
   visibilite: z.literal("partage"),
   ajoute_le: z.string(),
+  /** Montre « Modifier » et « Supprimer ». C'est la base qui protège (0008). */
+  modifiable: z.boolean(),
 });
 const ajouterQuand = <D extends { ajoute_le: string }>({ ajoute_le, ...reste }: D) => ({
   ...reste,
@@ -110,6 +112,37 @@ export type FichierRecu = {
   octets: ArrayBuffer;
 };
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Rend le nom du fichier déposé, ou `null` en cas d'échec. */
+async function deposerFichier(
+  supabase: Supabase,
+  { auteur, format, octets }: FichierRecu,
+): Promise<string | null> {
+  const fichier = `${auteur}/${crypto.randomUUID()}.${format}`;
+  const { error } = await supabase.storage
+    .from(ESPACE_FICHIERS)
+    .upload(fichier, octets, { contentType: TYPES_FICHIER[format] });
+  if (!error) return fichier;
+  noterEchecFichier("déposer un fichier", error.status);
+  return null;
+}
+
+/**
+ * Efface un fichier qu'aucun document n'utilise plus. Un échec ne gêne pas la
+ * personne : sans document, ce fichier n'est déjà plus lisible (AD-7). Il est
+ * seulement noté. La base refuse d'effacer un fichier encore utilisé.
+ */
+async function effacerFichier(supabase: Supabase, fichier: string) {
+  const { data, error } = await supabase.storage
+    .from(ESPACE_FICHIERS)
+    .remove([fichier]);
+  // Sans le droit d'effacer, Supabase ne signale rien : la liste est vide.
+  if (error || data.length === 0) {
+    noterEchecFichier("effacer un fichier", error?.status);
+  }
+}
+
 /**
  * L'auteur, la date et la visibilité sont écrits par la base. Le fichier part
  * d'abord : si le document échoue ensuite, personne ne peut lire ce fichier.
@@ -119,17 +152,8 @@ export async function ajouterDocument(
   recu: FichierRecu | null,
 ): Promise<{ id: string } | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
   const supabase = await createClient();
-  let fichier: string | null = null;
-  if (recu) {
-    fichier = `${recu.auteur}/${crypto.randomUUID()}.${recu.format}`;
-    const { error } = await supabase.storage
-      .from(ESPACE_FICHIERS)
-      .upload(fichier, recu.octets, { contentType: TYPES_FICHIER[recu.format] });
-    if (error) {
-      noterEchecFichier("déposer un fichier", error.status);
-      return "ERREUR_INTERNE";
-    }
-  }
+  const fichier = recu && (await deposerFichier(supabase, recu));
+  if (recu && !fichier) return "ERREUR_INTERNE";
   const { data, error } = await supabase
     .from("documents")
     .insert({
@@ -146,6 +170,87 @@ export async function ajouterDocument(
   if (error.code === "23503") return "CATEGORIE_REFUSEE";
   noterEchecBase("ajouter un document", error.code);
   return "ERREUR_INTERNE";
+}
+
+/**
+ * Change un document de la personne connectée ; la base refuse celui d'une autre.
+ * Avec `recu`, le nouveau fichier part d'abord, et l'ancien n'est effacé qu'une fois
+ * remplacé : un échec laisse toujours le document entier.
+ */
+export async function modifierDocument(
+  id: string,
+  { titre, texte, categorie, motsCles }: SaisieModification,
+  recu: FichierRecu | null,
+): Promise<"MODIFIE" | "INTROUVABLE" | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
+  if (!z.uuid().safeParse(id).success) return "INTROUVABLE";
+  const supabase = await createClient();
+
+  let ancien: string | null = null;
+  let nouveau: string | null = null;
+  if (recu) {
+    // Avant d'envoyer 20 Mo : ce document est-il bien à cette personne ?
+    const { data, error } = await supabase
+      .from("documents")
+      .select("fichier")
+      .eq("id", id)
+      .eq("auteur_id", recu.auteur)
+      .maybeSingle<{ fichier: string | null }>();
+    if (error) {
+      noterEchecBase("trouver le fichier à remplacer", error.code);
+      return "ERREUR_INTERNE";
+    }
+    if (!data?.fichier) return "INTROUVABLE";
+    ancien = data.fichier;
+    nouveau = await deposerFichier(supabase, recu);
+    if (!nouveau) return "ERREUR_INTERNE";
+  }
+
+  let demande = supabase
+    .from("documents")
+    .update({
+      titre,
+      categorie_id: categorie,
+      mots_cles: motsCles,
+      ...(texte !== undefined && { texte }),
+      ...(recu && { format: recu.format, fichier: nouveau }),
+    })
+    .eq("id", id);
+  // Remplacé ailleurs entre-temps, le fichier n'est plus celui qu'on allait effacer.
+  if (ancien) demande = demande.eq("fichier", ancien);
+  // Le texte d'un fichier ne change qu'avec lui.
+  else if (texte !== undefined) demande = demande.eq("format", "texte");
+  const { data, error } = await demande.select("id").maybeSingle();
+
+  if (!error && data) {
+    if (ancien) await effacerFichier(supabase, ancien);
+    return "MODIFIE";
+  }
+  if (nouveau) await effacerFichier(supabase, nouveau);
+  if (error?.code === "23503") return "CATEGORIE_REFUSEE";
+  if (!error && !recu) return "INTROUVABLE";
+  noterEchecBase("modifier un document", error?.code);
+  return "ERREUR_INTERNE";
+}
+
+/** Le document d'abord : dès qu'il est supprimé, plus personne ne lit son fichier. */
+export async function supprimerDocument(
+  id: string,
+): Promise<"SUPPRIME" | "INTROUVABLE" | "ERREUR_INTERNE"> {
+  if (!z.uuid().safeParse(id).success) return "INTROUVABLE";
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .delete()
+    .eq("id", id)
+    .select("fichier")
+    .maybeSingle<{ fichier: string | null }>();
+  if (error) {
+    noterEchecBase("supprimer un document", error.code);
+    return "ERREUR_INTERNE";
+  }
+  if (!data) return "INTROUVABLE";
+  if (data.fichier) await effacerFichier(supabase, data.fichier);
+  return "SUPPRIME";
 }
 
 export type LienPdf =

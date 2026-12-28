@@ -37,5 +37,9 @@
   evidence: Il faudrait installer un outil de test de page (`src/components/champ.tsx`).
 
 - source_plan: `tickets/epic-bibliotheque/tickets/plan-lot-1-bibliotheque.md`
-  summary: Quitter le formulaire d'ajout avec une saisie en cours ne demande pas « Quitter sans enregistrer ? ».
+  summary: **Réglé le 27 décembre** avec la story 2.6 (`src/components/garde-saisie.tsx`). Quitter le formulaire d'ajout avec une saisie en cours ne demande pas « Quitter sans enregistrer ? ».
   evidence: EXPERIENCE.md, écran 8, le prévoit ; aucun critère des stories 2.1 à 2.3 ne le demande. « Annuler » et le menu quittent la page sans prévenir. Décision du porteur de projet, 2026-12-27 : à construire avec la story 2.6.
+
+- source_plan: `tickets/epic-bibliotheque/tickets/plan-lot-3-modifier-supprimer.md`
+  summary: Un fichier dont l'effacement échoue reste dans Supabase sans nettoyage. Personne ne peut le lire.
+  evidence: `effacerFichier` (`src/lib/donnees/documents.ts`) note l'échec sans le nom du fichier. AD-7 prévoit « il sera nettoyé ensuite » ; ARCHITECTURE.md reporte ce nettoyage. Un fichier sans document se retrouve en comparant `storage.objects` et `documents`.

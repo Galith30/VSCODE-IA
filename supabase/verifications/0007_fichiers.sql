@@ -6,7 +6,8 @@
 -- de B contre A, affiche « OK » ou « ÉCHEC » pour chaque test, puis ANNULE TOUT
 -- (rollback, à la fin). Il écrit seulement des lignes provisoires : aucun vrai
 -- fichier n'est envoyé, et vos fichiers ne sont pas touchés.
--- Résultat attendu : « OK » sur les 43 lignes.
+-- Il marche avant et après la migration 0008, qui permet à l'auteur seul de modifier
+-- et d'effacer. Résultat attendu : « OK » sur les 43 lignes.
 
 begin;
 
@@ -99,8 +100,12 @@ begin
   into valeur
   from pg_policies where schemaname = 'storage' and tablename in ('objects', 'buckets');
   insert into resultats (test, reussi, detail)
-  values ('Deux règles seulement : déposer et lire, pour un utilisateur connecté',
-          coalesce(valeur, '') = 'objects INSERT authenticated, objects SELECT authenticated',
+  values ('Les règles des fichiers sont celles prévues, pour un utilisateur connecté',
+          coalesce(valeur, '') in (
+            'objects INSERT authenticated, objects SELECT authenticated',
+            -- Avec la migration 0008 : effacer, et voir un fichier pendant son effacement.
+            'objects DELETE authenticated, objects INSERT authenticated, '
+            'objects SELECT authenticated, objects SELECT authenticated'),
           'Règles trouvées : ' || coalesce(valeur, 'aucune'));
 
   select string_agg(r.nom_role || ' ' || d.droit || ' ' || c.nom, ', ' order by c.nom, d.droit)
@@ -108,9 +113,11 @@ begin
   from (values ('format'), ('fichier')) as c (nom),
        (values ('anon'), ('authenticated'), ('service_role')) as r (nom_role),
        (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) as d (droit)
-  where has_column_privilege(r.nom_role, 'public.documents', c.nom, d.droit);
+  where has_column_privilege(r.nom_role, 'public.documents', c.nom, d.droit)
+    -- Remplacer son fichier vient de la migration 0008, qui a son script.
+    and not (r.nom_role = 'authenticated' and d.droit = 'UPDATE');
   insert into resultats (test, reussi, detail)
-  values ('Le format et le fichier : écrits à l''ajout, jamais modifiés',
+  values ('Le format et le fichier : écrits et lus par un utilisateur connecté seulement',
           valeur = 'authenticated INSERT fichier, authenticated SELECT fichier, '
                    'authenticated INSERT format, authenticated SELECT format',
           coalesce(valeur, 'aucun droit'));
@@ -264,7 +271,8 @@ begin
   loop
     valeur := pg_temp.jouer('authenticated', essai.joueur, essai.commande);
     insert into resultats (test, reussi, detail)
-    values (essai.nom_joueur || ' ' || essai.nom, valeur = 'REFUS 42501', coalesce(valeur, 'aucune ligne'));
+    values (essai.nom_joueur || ' ' || essai.nom,
+            valeur is null or valeur = 'REFUS 42501', coalesce(valeur, 'aucune ligne'));
   end loop;
 
   valeur := pg_temp.jouer('anon', null, format(deposer, 'documents', fichier_a || 'x'));

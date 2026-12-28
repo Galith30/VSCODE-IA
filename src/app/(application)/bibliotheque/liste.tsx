@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 
+import { ActionsDocument } from "@/components/documents/actions-document";
 import { InfosDocument } from "@/components/documents/elements";
 import { IconeRoue } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
@@ -65,31 +66,36 @@ export function ListeDocuments({ documents, total, filtres }: Props) {
         {documents.map((document) => (
           <li
             key={document.id}
-            className="grid gap-2 rounded-lg border border-border bg-surface p-4 shadow-flat"
+            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-flat md:flex-row md:items-center"
           >
-            <h2 className="text-h3">
-              <Link
-                href={adresseDocument(document.id)}
-                aria-haspopup="dialog"
-                onClick={(evenement) => {
-                  // Ctrl + clic ouvre la page complète dans un nouvel onglet.
-                  if (
-                    evenement.ctrlKey ||
-                    evenement.metaKey ||
-                    evenement.shiftKey ||
-                    evenement.altKey
-                  ) {
-                    return;
-                  }
-                  evenement.preventDefault();
-                  setOuvert(document);
-                }}
-                className="inline-flex min-h-11 items-center wrap-anywhere text-primary hover:text-primary-hover hover:underline md:min-h-6"
-              >
-                {document.titre}
-              </Link>
-            </h2>
-            <InfosDocument document={document} />
+            <div className="grid min-w-0 flex-1 gap-2">
+              <h2 className="text-h3">
+                <Link
+                  href={adresseDocument(document.id)}
+                  aria-haspopup="dialog"
+                  onClick={(evenement) => {
+                    // Ctrl + clic ouvre la page complète dans un nouvel onglet.
+                    if (
+                      evenement.ctrlKey ||
+                      evenement.metaKey ||
+                      evenement.shiftKey ||
+                      evenement.altKey
+                    ) {
+                      return;
+                    }
+                    evenement.preventDefault();
+                    setOuvert(document);
+                  }}
+                  className="inline-flex min-h-11 items-center wrap-anywhere text-primary hover:text-primary-hover hover:underline md:min-h-6"
+                >
+                  {document.titre}
+                </Link>
+              </h2>
+              <InfosDocument document={document} />
+            </div>
+            {document.modifiable && (
+              <ActionsDocument id={document.id} titre={document.titre} />
+            )}
           </li>
         ))}
       </ul>

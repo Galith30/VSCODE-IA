@@ -9,6 +9,7 @@ export const NOUVEAU_DOCUMENT = "/documents/nouveau";
 export const ADMINISTRATION = "/admin";
 
 export const adresseDocument = (id: string) => `/documents/${id}`;
+export const adresseModification = (id: string) => `/documents/${id}/modifier`;
 
 /** En-tête posé par le portier : l'adresse demandée, lue par les pages. */
 export const ENTETE_ADRESSE = "x-adresse-demandee";

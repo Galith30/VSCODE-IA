@@ -59,21 +59,35 @@ const schemaDocument = z.object({
     .max(NOMBRE_MAX_MOTS_CLES, MESSAGE_TROP_DE_MOTS_CLES),
 });
 
+/** Sans `texte`, le contenu ne change pas : c'est le cas d'un fichier non remplacé. */
+const schemaModification = schemaDocument.partial({ texte: true });
+
 export type SaisieDocument = z.infer<typeof schemaDocument>;
+export type SaisieModification = z.infer<typeof schemaModification>;
 /** `fichier` remplace `texte` quand on importe un fichier. */
 export type ChampDocument = keyof SaisieDocument | "fichier";
 export type ErreursDocument = Partial<Record<ChampDocument, string>>;
 
-/** Ce que répond le serveur à un ajout. */
-export type ReponseAjout =
+/** Ce que répond le serveur à un ajout ou à une modification. */
+export type ReponseEnvoi =
   | { etat: "ajoute"; id: string }
+  | { etat: "modifie" }
   | { etat: "refuse"; erreurs: ErreursDocument }
-  | { etat: "session_expiree" | "panne" };
+  | { etat: "introuvable" | "session_expiree" | "panne" };
 
-export function validerDocument(
+export type Validation<Saisie> =
+  | { ok: true; donnees: Saisie }
+  | { ok: false; erreurs: ErreursDocument };
+
+export const validerDocument = (saisie: unknown) => valider(schemaDocument, saisie);
+export const validerModification = (saisie: unknown) =>
+  valider(schemaModification, saisie);
+
+function valider<Saisie>(
+  schema: z.ZodType<Saisie>,
   saisie: unknown,
-): { ok: true; donnees: SaisieDocument } | { ok: false; erreurs: ErreursDocument } {
-  const resultat = schemaDocument.safeParse(saisie);
+): Validation<Saisie> {
+  const resultat = schema.safeParse(saisie);
   if (resultat.success) return { ok: true, donnees: resultat.data };
 
   const erreurs: ErreursDocument = {};

@@ -13,15 +13,19 @@ import { ErreurChamp, useLiens } from "@/components/champ";
 import { SignalerSaisie } from "@/components/champs-modifies";
 import { IconeAlerte, IconeDocument, IconeRoue } from "@/components/icones";
 import { boutonDiscret, boutonSecondaire } from "@/components/styles";
-import { formaterTaille } from "@/lib/documents/fichiers";
+import { formaterTaille, type FormatFichier } from "@/lib/documents/fichiers";
 import { lireFichier, type FichierLu } from "@/lib/documents/lire-fichier";
 
-const ID = "document-fichier";
 /** Les téléphones reconnaissent mieux un type qu'une fin de nom. */
 const ACCEPTES =
   ".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown";
 
 export type Mode = "fichier" | "texte";
+const NOMS_FORMATS: Record<FormatFichier, string> = {
+  pdf: "PDF",
+  txt: "TXT",
+  md: "Markdown",
+};
 const CHOIX: { mode: Mode; libelle: string }[] = [
   { mode: "fichier", libelle: "Importer un fichier" },
   { mode: "texte", libelle: "Coller un texte" },
@@ -35,8 +39,12 @@ export type EtatFichier =
   | { etat: "refuse"; nom: string; taille: number; erreur: string };
 
 type Props = {
+  /** L'identifiant du bouton qui choisit le fichier. */
+  id: string;
   mode: Mode;
   onMode: (mode: Mode) => void;
+  /** Le format du fichier à remplacer, quand on modifie un document. */
+  actuel?: FormatFichier;
   fichier: EtatFichier;
   onFichier: (fichier: EtatFichier) => void;
   /** Un fichier vient d'être lu : son nom peut remplir le titre. */
@@ -51,10 +59,33 @@ type Props = {
 const porteUnFichier = (evenement: { dataTransfer: DataTransfer | null }) =>
   evenement.dataTransfer?.types.includes("Files") ?? false;
 
-/** « Importer un fichier » ou « Coller un texte ». Passer de l'un à l'autre garde les deux. */
+/**
+ * Lâché à côté de la zone, ou pendant qu'on écrit un texte, un fichier s'ouvrirait
+ * à la place de la page.
+ */
+export function useRetenirFichiers() {
+  useEffect(() => {
+    const retenir = (evenement: DragEvent) => {
+      if (porteUnFichier(evenement)) evenement.preventDefault();
+    };
+    window.addEventListener("dragover", retenir);
+    window.addEventListener("drop", retenir);
+    return () => {
+      window.removeEventListener("dragover", retenir);
+      window.removeEventListener("drop", retenir);
+    };
+  }, []);
+}
+
+/**
+ * « Importer un fichier » ou « Coller un texte ». Passer de l'un à l'autre garde les
+ * deux. Avec `actuel`, il n'y a pas de choix : on garde le fichier ou on le remplace.
+ */
 export function ChoixContenu({
+  id,
   mode,
   onMode,
+  actuel,
   fichier,
   onFichier,
   onLu,
@@ -72,20 +103,6 @@ export function ChoixContenu({
   useLayoutEffect(() => {
     if (choixTexte.current?.checked) onMode("texte");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- au premier affichage
-  }, []);
-
-  // Lâché à côté de la zone, ou pendant qu'on colle un texte, un fichier
-  // s'ouvrirait à la place de la page.
-  useEffect(() => {
-    const retenir = (evenement: DragEvent) => {
-      if (porteUnFichier(evenement)) evenement.preventDefault();
-    };
-    window.addEventListener("dragover", retenir);
-    window.addEventListener("drop", retenir);
-    return () => {
-      window.removeEventListener("dragover", retenir);
-      window.removeEventListener("drop", retenir);
-    };
   }, []);
 
   const lire = async (fichiers: FileList | null) => {
@@ -117,6 +134,23 @@ export function ChoixContenu({
     }
   };
 
+  const zoneFichier = (
+    <ZoneFichier
+      id={id}
+      actuel={actuel}
+      fichier={fichier}
+      erreur={recue}
+      envoi={envoi}
+      onChoisir={lire}
+      onRetirer={() => {
+        lecture.current?.abort();
+        signaler("fichier");
+        onFichier({ etat: "aucun" });
+      }}
+    />
+  );
+  if (actuel) return zoneFichier;
+
   return (
     <div className="grid min-w-0 gap-3">
       <fieldset className="min-w-0">
@@ -145,32 +179,22 @@ export function ChoixContenu({
           ))}
         </div>
       </fieldset>
-      {mode === "texte" ? (
-        zoneTexte
-      ) : (
-        <ZoneFichier
-          fichier={fichier}
-          erreur={recue}
-          envoi={envoi}
-          onChoisir={lire}
-          onRetirer={() => {
-            lecture.current?.abort();
-            signaler("fichier");
-            onFichier({ etat: "aucun" });
-          }}
-        />
-      )}
+      {mode === "texte" ? zoneTexte : zoneFichier}
     </div>
   );
 }
 
 function ZoneFichier({
+  id,
+  actuel,
   fichier,
   erreur: recue,
   envoi,
   onChoisir,
   onRetirer,
 }: {
+  id: string;
+  actuel?: FormatFichier;
   fichier: EtatFichier;
   erreur?: string;
   envoi: number | null;
@@ -181,7 +205,7 @@ function ZoneFichier({
   const bouton = useRef<HTMLButtonElement>(null);
   const [survol, setSurvol] = useState(false);
   const { erreur: erreurEnvoi, attributs } = useLiens({
-    id: ID,
+    id,
     name: "fichier",
     erreur: recue,
     aide: true,
@@ -209,9 +233,21 @@ function ZoneFichier({
           erreur ? "border-danger" : "border-border-strong"
         } ${survol ? "bg-ai-soft" : "bg-surface"}`}
       >
-        {fichier.etat === "aucun" ? (
+        {fichier.etat === "aucun" && actuel && (
+          <div className="grid gap-1">
+            <p className="flex items-center justify-center gap-2 font-medium">
+              <IconeDocument />
+              Fichier actuel : {NOMS_FORMATS[actuel]}
+            </p>
+            <p className="text-text-muted">
+              Pour le remplacer, glissez un nouveau fichier ici ou choisissez-le.
+            </p>
+          </div>
+        )}
+        {fichier.etat === "aucun" && !actuel && (
           <p>Glissez un fichier ici ou choisissez-le.</p>
-        ) : (
+        )}
+        {fichier.etat !== "aucun" && (
           <div className="grid max-w-full gap-1">
             <p className="flex min-w-0 items-center justify-center gap-2 font-medium">
               <IconeDocument />
@@ -256,15 +292,19 @@ function ZoneFichier({
         <div className="flex flex-wrap justify-center gap-2">
           <button
             type="button"
-            id={ID}
+            id={id}
             ref={bouton}
             aria-describedby={
-              refus ? `${ID}-erreur ${ID}-aide` : attributs["aria-describedby"]
+              refus ? `${id}-erreur ${id}-aide` : attributs["aria-describedby"]
             }
             onClick={() => champ.current?.click()}
             className={boutonSecondaire}
           >
-            {fichier.etat === "aucun" ? "Choisir un fichier" : "Choisir un autre fichier"}
+            {fichier.etat !== "aucun"
+              ? "Choisir un autre fichier"
+              : actuel
+                ? "Remplacer le fichier"
+                : "Choisir un fichier"}
           </button>
           {fichier.etat !== "aucun" && envoi === null && (
             <button
@@ -292,9 +332,12 @@ function ZoneFichier({
           }}
         />
       </div>
-      {erreur && <ErreurChamp id={ID}>{erreur}</ErreurChamp>}
-      <p id={`${ID}-aide`} className="text-small text-text-muted">
+      {erreur && <ErreurChamp id={id}>{erreur}</ErreurChamp>}
+      <p id={`${id}-aide`} className="text-small text-text-muted">
         PDF, TXT ou Markdown · 20 Mo maximum
+        {actuel &&
+          fichier.etat === "pret" &&
+          " · Le fichier actuel sera remplacé à l'enregistrement."}
       </p>
       {/* Toujours présent : les lecteurs d'écran n'annoncent que ses changements. */}
       <p role="status" className="sr-only">

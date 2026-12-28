@@ -6,7 +6,8 @@
 -- filtres et les tentatives de B contre A, affiche « OK » ou « ÉCHEC » pour
 -- chaque test, puis ANNULE TOUT (rollback, à la fin).
 -- Il ne se connecte à aucun compte et ne touche pas aux documents existants.
--- Résultat attendu : « OK » sur les 50 lignes.
+-- Il marche avant et après la migration 0008, qui permet à l'auteur seul de modifier
+-- et de supprimer. Résultat attendu : « OK » sur les 50 lignes.
 
 begin;
 
@@ -79,7 +80,10 @@ begin
     select coalesce(string_agg(d.droit, ', ' order by d.droit), '') into valeur
     from unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE',
                       'REFERENCES', 'TRIGGER', 'MAINTAIN']) as d (droit)
-    where has_table_privilege(essai.nom_role, 'public.' || essai.nom_table, d.droit);
+    where has_table_privilege(essai.nom_role, 'public.' || essai.nom_table, d.droit)
+      -- Supprimer ses documents vient de la migration 0008, qui a son script.
+      and not (essai.nom_role = 'authenticated' and essai.nom_table = 'documents'
+               and d.droit = 'DELETE');
     insert into resultats (test, reussi, detail)
     values ('Droits sur ' || essai.nom_table || ' : ' || essai.nom_role,
             valeur = essai.attendu,
@@ -96,6 +100,8 @@ begin
   where c.table_schema = 'public' and c.table_name in ('categories', 'documents')
     -- « format » et « fichier » viennent de la migration 0007, qui a son script.
     and c.column_name not in ('format', 'fichier')
+    -- Modifier ses documents vient de la migration 0008.
+    and not (r.nom_role = 'authenticated' and c.table_name = 'documents' and d.droit = 'UPDATE')
     and has_column_privilege(r.nom_role, 'public.' || c.table_name, c.column_name, d.droit);
   insert into resultats (test, reussi, detail)
   values ('On écrit seulement le titre, le texte, la catégorie et les mots-clés',
@@ -275,7 +281,9 @@ begin
   loop
     valeur := pg_temp.jouer('authenticated', essai.joueur, essai.commande);
     insert into resultats (test, reussi, detail)
-    values (essai.nom_joueur || ' ' || essai.nom, valeur = 'REFUS 42501', coalesce(valeur, 'aucune ligne'));
+    -- Depuis la migration 0008, la règle cache la ligne au lieu de donner une erreur.
+    values (essai.nom_joueur || ' ' || essai.nom,
+            valeur is null or valeur = 'REFUS 42501', coalesce(valeur, 'aucune ligne'));
   end loop;
 
   for essai in

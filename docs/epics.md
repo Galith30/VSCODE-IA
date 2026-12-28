@@ -388,10 +388,10 @@ En tant que collaborateur, je veux importer un PDF, afin de partager les documen
 
 En tant que collaborateur, je veux modifier les documents que j'ai partagés, afin qu'ils restent à jour.
 
-- [ ] Je change le titre, le texte et la catégorie de mon document ; un second compte voit la nouvelle version.
-- [ ] « Remplacer le fichier » affiche le nouveau contenu, et l'ancien fichier n'est plus téléchargeable.
-- [ ] Sur le document d'un collègue, « Modifier » est absent, et l'adresse de modification tapée à la main est refusée.
-- [ ] Si je quitte avec des changements en cours, une fenêtre me demande de confirmer, aussi dans le formulaire d'ajout *(précisé le 2026-12-27)*.
+- [x] Je change le titre, le texte et la catégorie de mon document ; un second compte voit la nouvelle version.
+- [x] « Remplacer le fichier » affiche le nouveau contenu, et l'ancien fichier n'est plus téléchargeable.
+- [x] Sur le document d'un collègue, « Modifier » est absent, et l'adresse de modification tapée à la main est refusée.
+- [x] Si je quitte avec des changements en cours, une fenêtre me demande de confirmer, aussi dans le formulaire d'ajout *(précisé le 2026-12-27)*.
 
 *Repères : CAP-4, INV-10, INV-21.*
 
@@ -399,10 +399,10 @@ En tant que collaborateur, je veux modifier les documents que j'ai partagés, af
 
 En tant que collaborateur, je veux supprimer un document que j'ai partagé, afin de retirer une information périmée.
 
-- [ ] Après confirmation, le document disparaît de la liste, et son adresse affiche la page introuvable.
-- [ ] Son fichier d'origine n'est plus téléchargeable.
-- [ ] « Annuler » laisse le document intact.
-- [ ] Sur le document d'un collègue, « Supprimer » est absent.
+- [x] Après confirmation, le document disparaît de la liste, et son adresse affiche la page introuvable.
+- [x] Son fichier d'origine n'est plus téléchargeable.
+- [x] « Annuler » laisse le document intact.
+- [x] Sur le document d'un collègue, « Supprimer » est absent.
 
 *Repères : CAP-4, INV-11, INV-21, INV-32 (fichier).*
 

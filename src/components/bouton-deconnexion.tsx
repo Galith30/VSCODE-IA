@@ -35,6 +35,8 @@ export function BoutonDeconnexion() {
       <button
         type="submit"
         disabled={enCours}
+        // Une saisie en cours serait perdue : voir garde-saisie.tsx.
+        data-quitte=""
         className={`${boutonSecondaire} w-full`}
       >
         {enCours ? <IconeRoue /> : <IconeDeconnexion />}

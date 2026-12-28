@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ActionsDocument } from "@/components/documents/actions-document";
 import { ContenuDocument, InfosDocument } from "@/components/documents/elements";
 import { ErreurChargement } from "@/components/erreur-chargement";
 import { lien } from "@/components/styles";
@@ -66,7 +67,14 @@ async function Document({ params }: Pick<Props, "params">) {
         </h1>
         <InfosDocument document={document} />
       </div>
-      {document.format === "pdf" && <TelechargerPdf id={document.id} />}
+      {(document.format === "pdf" || document.modifiable) && (
+        <div className="flex flex-wrap items-start gap-2">
+          {document.format === "pdf" && <TelechargerPdf id={document.id} />}
+          {document.modifiable && (
+            <ActionsDocument id={document.id} titre={document.titre} surSaPage />
+          )}
+        </div>
+      )}
       <div className="rounded-lg border border-border bg-surface p-4 shadow-flat md:p-6">
         <ContenuDocument document={document} />
       </div>

@@ -8,9 +8,8 @@ import { IconeFermer } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
 import { NOMBRE_MAX_MOTS_CLES, ajouterMotCle } from "@/lib/documents/saisie";
 
-const ID = "document-motsCles";
-
 type Props = {
+  id: string;
   libelle: string;
   mots: string[];
   onMots: (mots: string[]) => void;
@@ -22,6 +21,7 @@ type Props = {
 
 /** On tape un mot puis Entrée : il devient une étiquette, qu'on peut retirer. */
 export function MotsCles({
+  id,
   libelle,
   mots,
   onMots,
@@ -33,7 +33,7 @@ export function MotsCles({
   const [refus, setRefus] = useState<string>();
   const aide = `${NOMBRE_MAX_MOTS_CLES} au maximum. Tapez un mot puis Entrée.`;
   const { erreur: erreurEnvoi } = useLiens({
-    id: ID,
+    id,
     name: "motsCles",
     erreur: recue,
   });
@@ -56,13 +56,13 @@ export function MotsCles({
   };
 
   return (
-    <CadreChamp id={ID} libelle={libelle} erreur={erreur} aide={aide}>
+    <CadreChamp id={id} libelle={libelle} erreur={erreur} aide={aide}>
       <div className="flex gap-2">
         <input
-          id={ID}
+          id={id}
           name="motsCles"
           aria-invalid={erreur ? true : undefined}
-          aria-describedby={`${erreur ? `${ID}-erreur ` : ""}${ID}-aide`}
+          aria-describedby={`${erreur ? `${id}-erreur ` : ""}${id}-aide`}
           ref={champ}
           type="text"
           autoComplete="off"

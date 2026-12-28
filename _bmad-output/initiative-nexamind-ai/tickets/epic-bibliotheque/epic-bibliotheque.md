@@ -42,6 +42,13 @@ Second lot, écrit le 2026-12-27 :
 | 5 | 2.4 — Importer un fichier TXT ou Markdown |
 | 6 | 2.5 — Importer un PDF |
 
+Premier lot du sprint 4, écrit le 2026-12-27 :
+
+| Fiche | Story |
+| --- | --- |
+| 7 | 2.6 — Modifier ses documents partagés |
+| 8 | 2.7 — Supprimer ses documents partagés |
+
 ## Requirements
 
 - **E02-REQ-01 — Ajout d'un texte :** QUAND un utilisateur envoie un titre, un texte et une catégorie, l'application doit enregistrer le document et ouvrir sa page, avec son nom et la date.
@@ -61,3 +68,10 @@ Second lot, écrit le 2026-12-27 :
 - **E02-REQ-15 — Import PDF :** QUAND un utilisateur choisit un PDF avec du texte, l'application doit afficher ce texte et rendre l'original avec « Télécharger le PDF ».
 - **E02-REQ-16 — PDF illisible :** SI le PDF est scanné, abîmé ou protégé par un mot de passe, ALORS l'application doit le refuser avant l'envoi et dire pourquoi.
 - **E02-REQ-17 — Fichier trop long :** SI le texte dépasse 500 000 caractères, ALORS l'application doit le refuser avec « Ce document est trop long. »
+- **E02-REQ-18 — Modification :** QUAND l'auteur enregistre un titre, un texte, une catégorie ou des mots-clés changés, l'application doit montrer la nouvelle version à tout utilisateur connecté.
+- **E02-REQ-19 — Remplacer le fichier :** QUAND l'auteur remplace le fichier d'un document, l'application doit afficher le nouveau texte, rendre le nouveau fichier et effacer l'ancien.
+- **E02-REQ-20 — Modification réservée :** SI la personne n'est pas l'auteur, ALORS l'application ne doit pas montrer « Modifier », son adresse doit être introuvable, et la base doit refuser.
+- **E02-REQ-21 — Quitter sans enregistrer :** SI le formulaire d'ajout ou de modification contient des changements, ALORS l'application doit demander une confirmation avant de le quitter.
+- **E02-REQ-22 — Suppression :** QUAND l'auteur confirme la suppression, l'application doit retirer le document de la bibliothèque, puis effacer son fichier.
+- **E02-REQ-23 — Suppression annulée :** SI l'auteur annule, ALORS l'application ne doit rien changer.
+- **E02-REQ-24 — Suppression réservée :** SI la personne n'est pas l'auteur, ALORS l'application ne doit pas montrer « Supprimer », et la base doit refuser.
