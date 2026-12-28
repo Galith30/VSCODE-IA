@@ -48,6 +48,7 @@ Premier lot du sprint 4, écrit le 2026-12-27 :
 | --- | --- |
 | 7 | 2.6 — Modifier ses documents partagés |
 | 8 | 2.7 — Supprimer ses documents partagés |
+| 9 | Retours d'essais — Télécharger, retrouver et remplacer plus facilement |
 
 ## Requirements
 

@@ -4,7 +4,7 @@ import {
   commenceCommeUnPdf,
   controlerFichier,
   decoderTexte,
-  type FormatFichier,
+  nettoyerNomFichier,
 } from "@/lib/documents/fichiers";
 import type { ReponseEnvoi, Validation } from "@/lib/documents/saisie";
 import type { FichierRecu } from "@/lib/donnees/documents";
@@ -34,7 +34,7 @@ async function lireCorps(request: Request): Promise<Corps | null> {
 
 async function lireOctets(
   fichier: File,
-): Promise<{ format: FormatFichier; octets: ArrayBuffer } | { erreur: string }> {
+): Promise<Omit<FichierRecu, "auteur"> | { erreur: string }> {
   const { format, erreur } = controlerFichier(fichier);
   if (!format) return { erreur };
   const octets = await fichier.arrayBuffer();
@@ -46,7 +46,7 @@ async function lireOctets(
     if (texte === null) return { erreur: MESSAGE_FORMAT };
     if (!/\S/.test(texte)) return { erreur: MESSAGE_FICHIER_VIDE };
   }
-  return { format, octets };
+  return { format, nom: nettoyerNomFichier(fichier.name), octets };
 }
 
 /**

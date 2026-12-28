@@ -231,7 +231,7 @@ erDiagram
 | **Espace personnel** (`espaces_personnels`) | Empreinte du code, essais ratés, fin du blocage ; état actif ou archivé avec la story 1.9 | Les fonctions de la base seules |
 | **Ouverture** (`ouvertures_espace`) | Quelle session a ouvert quel espace, et la dernière activité | Les fonctions de la base seules |
 | **Catégorie** (`categories`) | Nom, et marque « réservée » pour « Dossiers clients » | Tout utilisateur connecté |
-| **Document** (`documents`) | Titre, texte, résumé, catégorie, mots-clés, visibilité, format, lien vers le fichier ; auteur, date d'ajout, « modifié par » et date ; statut, raison d'une erreur, numéro de version | Partagé : tous. Personnel : son auteur, espace ouvert |
+| **Document** (`documents`) | Titre, texte, résumé, catégorie, mots-clés, visibilité, format, lien vers le fichier et nom d'origine de ce fichier ; auteur, date d'ajout, « modifié par » et date ; statut, raison d'une erreur, numéro de version | Partagé : tous. Personnel : son auteur, espace ouvert |
 | **Passage** (`passages`) | Morceau de texte, vecteur de 768 nombres | Comme son document |
 | **Conversation** (`conversations`) | Titre, dates, marque « utilise du personnel » | Son auteur ; titre masqué si la marque est présente et l'espace verrouillé (AD-10) |
 | **Message** (`messages`) | Question ou réponse, état, marque « utilise du personnel » | Son auteur ; espace ouvert si la marque est présente |

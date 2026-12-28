@@ -428,10 +428,10 @@ Hauteur 40 px (44 px sur téléphone), texte 14 px moyen, marge intérieure 14 p
 
 **Carte (`card`)** — fond blanc, bord `{colors.border}`, coins 12 px, marge intérieure 16 à 20 px.
 
-**Ligne de document** — titre `h3` (c'est le lien) suivi du statut ; en dessous, badge « Partagé » ou « Personnel », badge de catégorie, auteur et date en `small`, et le badge « Nouveau » s'il y a lieu (signature S6). À droite : « Modifier » et « Supprimer », **affichés uniquement si l'utilisateur a le droit**. Une ligne personnelle a un bord ambre pâle.
+**Ligne de document** — titre `h3` (c'est le lien) suivi du statut ; en dessous, badge « Partagé » ou « Personnel », catégorie, format, auteur et date en `small`, et le badge « Nouveau » s'il y a lieu (signature S6). « Partagé » est une icône et un mot, sans fond ni bord. Dans la liste, la catégorie est un lien souligné qui filtre. Seul ce qui se clique en a l'air. À droite : « Télécharger » pour tous, puis « Modifier » et « Supprimer », **affichés uniquement si l'utilisateur a le droit**. Sur téléphone, « Télécharger » prend toute la largeur et les deux autres partagent la ligne suivante. Une ligne personnelle a un bord ambre pâle.
 
 **Badges** (12 px, coins ronds)
-- Partagé (`badge-shared`) : globe + « Partagé ». Personnel (`badge-personal`) : cadenas + « Personnel ».
+- Partagé (`badge-shared`) : globe + « Partagé », sans fond ni bord. Personnel (`badge-personal`) : cadenas + « Personnel ».
 - Catégorie (`badge-category`) : fond blanc, bord clair, texte ardoise.
 - Rôle (`badge-role`) : « Collaborateur » ou « Administrateur », à côté du « Bonjour ».
 - Nouveau (`badge-new`) : « Nouveau », indigo foncé sur indigo pâle.

@@ -91,11 +91,16 @@ export function ListeDocuments({ documents, total, filtres }: Props) {
                   {document.titre}
                 </Link>
               </h2>
-              <InfosDocument document={document} />
+              <InfosDocument
+                document={document}
+                filtre={adresseBibliotheque({
+                  ...filtres,
+                  categorie: document.categorie.id,
+                  nombre: PAS,
+                })}
+              />
             </div>
-            {document.modifiable && (
-              <ActionsDocument id={document.id} titre={document.titre} />
-            )}
+            <ActionsDocument document={document} />
           </li>
         ))}
       </ul>

@@ -123,7 +123,7 @@ it("remplace le fichier, puis efface l'ancien", async () => {
   expect(await modifier(saisie, { fichier: ["Un texte", "note.txt"] })).toEqual({ etat: "modifie" });
   const [nouveau] = upload.mock.calls[0];
   expect(nouveau).toMatch(new RegExp(`^${LEA}/[0-9a-f-]{36}\\.txt$`));
-  expect(demandes[1].valeurs).toMatchObject({ format: "txt", fichier: nouveau, texte: "J+35" });
+  expect(demandes[1].valeurs).toMatchObject({ format: "txt", fichier: nouveau, nom_fichier: "note.txt", texte: "J+35" });
   expect(demandes[1].conditions).toEqual([["id", ID], ["fichier", ANCIEN]]);
   expect(remove.mock.calls).toEqual([[[ANCIEN]]]);
 });

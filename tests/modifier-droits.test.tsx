@@ -23,7 +23,8 @@ const document = {
   id: "6f1c1c0e-5f0b-4c39-9f0b-0d6b6f0c7a11",
   titre: "Relances",
   texte: "J+35",
-  format: "texte" as const,
+  format: "md" as const,
+  nom_fichier: "Relances.markdown",
   visibilite: "partage" as const,
   categorie: { id: "11111111-1111-4111-8111-111111111111", nom: "Facturation" },
   mots_cles: [],
@@ -48,7 +49,7 @@ test("l'adresse « modifier » n'existe que pour l'auteur", async () => {
   expect(await ouvrir({ etat: "panne" })).toContain("Impossible de charger");
 });
 
-test("dans la liste, un document qu'on ne peut pas modifier n'a aucun bouton", () => {
+test("dans la liste, un collègue peut seulement télécharger", () => {
   const afficher = (modifiable: boolean) =>
     renderToStaticMarkup(
       <ListeDocuments
@@ -57,6 +58,27 @@ test("dans la liste, un document qu'on ne peut pas modifier n'a aucun bouton", (
         filtres={{ categorie: null, lesMiens: false, nombre: 20 }}
       />,
     );
-  expect(afficher(true)).toMatch(/Modifier.*Supprimer/);
+  expect(afficher(true)).toMatch(/Télécharger.*Modifier.*Supprimer/);
+  expect(afficher(false)).toMatch(/Télécharger/);
   expect(afficher(false)).not.toMatch(/Modifier|Supprimer/);
+  expect(afficher(false)).toContain("Markdown");
+});
+
+test("la catégorie filtre la liste, en gardant « Mes documents seulement »", () => {
+  const page = window.document.createElement("div");
+  page.innerHTML = renderToStaticMarkup(
+    <ListeDocuments
+      documents={[{ ...document, modifiable: false }]}
+      total={1}
+      filtres={{ categorie: null, lesMiens: true, nombre: 60 }}
+    />,
+  );
+  const liens = [...page.querySelectorAll("a")].map((lien) => [lien.textContent, lien.getAttribute("href")]);
+  expect(liens).toContainEqual([
+    "Voir seulement : Facturation",
+    `/bibliotheque?categorie=${document.categorie.id}&mes=oui`,
+  ]);
+  // « Partagé » n'est ni un lien, ni un bouton.
+  const partage = [...page.querySelectorAll("span")].find((element) => element.textContent === "Partagé")!;
+  expect(partage.closest("a, button")).toBeNull();
 });

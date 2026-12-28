@@ -31,7 +31,7 @@ const FACTURATION = { id: "11111111-1111-4111-8111-111111111111", nom: "Facturat
 const PROCEDURES = { id: "22222222-2222-4222-8222-222222222222", nom: "Procédures" };
 type Document = NonNullable<ComponentProps<typeof FormulaireDocument>["document"]>;
 const texteColle: Document = {
-  id: ID, titre: "Relances", texte: "J+35", format: "texte", categorie: FACTURATION, mots_cles: ["tva"],
+  id: ID, titre: "Relances", texte: "J+35", format: "texte", nom_fichier: null, categorie: FACTURATION, mots_cles: ["tva"],
 };
 
 let racine: Root;
@@ -142,7 +142,7 @@ test("un refus, une panne et un document disparu gardent la saisie", async () =>
 
 test("un fichier non remplacé n'envoie pas de texte", async () => {
   await afficher({ ...texteColle, format: "pdf" });
-  expect(page.textContent).toContain("Fichier actuel : PDF");
+  expect(page.textContent).toContain("Fichier actuel : Relances.pdf");
   expect(page.textContent).not.toContain("Coller un texte");
   await taper("[name=titre]", "Relances 2027");
   repondre({ etat: "modifie" });
@@ -152,20 +152,55 @@ test("un fichier non remplacé n'envoie pas de texte", async () => {
   });
 });
 
-test("« Remplacer le fichier » garde le titre ; un fichier refusé bloque l'enregistrement", async () => {
-  await afficher({ ...texteColle, format: "pdf" });
+const titre = () => trouver<HTMLInputElement>("[name=titre]").value;
+const CHANGE = "Le titre a pris le nom du nouveau fichier.";
+
+test("un nouveau fichier donne son nom au titre, et l'ancien titre se reprend", async () => {
+  await afficher({ ...texteColle, format: "pdf", nom_fichier: "Guide d'origine.pdf" });
+  expect(page.textContent).toContain("Fichier actuel : Guide d'origine.pdf");
   expect(bouton("Remplacer le fichier")).toBeTruthy();
+  // Un fichier refusé ne change pas le titre, et bloque l'enregistrement.
   await choisirFichier("PK", "Note.docx");
   await cliquer(bouton("Enregistrer les modifications"));
   expect(page.textContent).toContain("Ce format n'est pas accepté.");
   expect(envoyer).not.toHaveBeenCalled();
+  expect(titre()).toBe("Relances");
+
+  await choisirFichier("Un texte", "Congés.txt");
+  expect(titre()).toBe("Congés");
+  expect(page.textContent).toContain(CHANGE);
+  await cliquer(bouton("Reprendre l'ancien titre"));
+  expect(titre()).toBe("Relances");
+  expect(document.activeElement).toBe(trouver("[name=titre]"));
+  expect(page.textContent).not.toContain(CHANGE);
+
+  // Tapé à la main entre deux fichiers : c'est lui qu'on reprend.
+  await taper("[name=titre]", "Mon titre");
   await choisirFichier("Un texte", "Autre.txt");
-  expect(page.textContent).toContain("Le fichier actuel sera remplacé");
-  expect(trouver<HTMLInputElement>("[name=titre]").value).toBe("Relances");
+  await choisirFichier("Un texte", "Encore.md");
+  expect(titre()).toBe("Encore");
+  await cliquer(bouton("Reprendre l'ancien titre"));
+  expect(titre()).toBe("Mon titre");
+});
+
+test("« Retirer » le nouveau fichier rend l'ancien titre, sauf s'il a été retapé", async () => {
+  await afficher({ ...texteColle, format: "pdf" });
+  // Un ancien fichier, sans nom gardé : son titre.
+  expect(page.textContent).toContain("Fichier actuel : Relances.pdf");
+  await choisirFichier("Un texte", "Autre.txt");
   await cliquer(bouton("Retirer le fichier"));
-  expect(page.textContent).toContain("Fichier actuel : PDF");
+  expect(titre()).toBe("Relances");
   await cliquer(bouton("Menu"));
   expect(demande()).toBe(false);
+  await choisirFichier("Un texte", "Autre.txt");
+  await taper("[name=titre]", "À la main");
+  await cliquer(bouton("Retirer le fichier"));
+  expect(titre()).toBe("À la main");
+  expect(page.textContent).not.toContain(CHANGE);
+  // Un fichier du même nom que le titre : rien n'a changé, même en tapant ensuite.
+  await choisirFichier("Un texte", "À la main.txt");
+  await taper("[name=titre]", "À la main 2027");
+  expect(page.textContent).not.toContain(CHANGE);
 });
 
 test("sans changement, on quitte librement ; avec, il faut confirmer", async () => {
@@ -258,7 +293,7 @@ test("la flèche Retour demande, puis repart au même endroit", async () => {
 const afficherActions = (surSaPage = false) =>
   act(async () => racine.render(
       <FournisseurMessage>
-        <ActionsDocument id={ID} titre="Relances" surSaPage={surSaPage} />
+        <ActionsDocument document={{ id: ID, titre: "Relances", modifiable: true }} surSaPage={surSaPage} />
       </FournisseurMessage>,
     ));
 
@@ -304,6 +339,24 @@ test("une panne reste dans la fenêtre, et on peut réessayer", async () => {
   expect(refresh).not.toHaveBeenCalled();
   await cliquer(bouton("Annuler"));
   expect(refresh).toHaveBeenCalled();
+});
+
+test("un texte collé se télécharge en .txt ; une panne se dit et se réessaie", async () => {
+  const enregistres: string[] = [];
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:essai", revokeObjectURL: () => {} }));
+  const clic = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    enregistres.push(this.download);
+  });
+  await afficherActions();
+  envoyer.mockRejectedValueOnce(new Error("Réseau"));
+  await cliquer(bouton("Télécharger Relances"));
+  expect(page.textContent).toContain("Impossible de télécharger ce document.");
+  repondre({ etat: "texte", nom: "Relances.txt", texte: "J+35" });
+  await cliquer(bouton("Télécharger Relances"));
+  expect(envoyer).toHaveBeenLastCalledWith(`/api/documents/${ID}/fichier`, expect.anything());
+  expect(enregistres).toEqual(["Relances.txt"]);
+  expect(page.textContent).not.toContain("Impossible");
+  clic.mockRestore();
 });
 
 // En dernier : une fois le départ lancé, il ne s'annule plus.

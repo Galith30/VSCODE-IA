@@ -3,7 +3,7 @@
 > **Objectif :** chacun gère ses documents, partagés ou personnels.
 > **Fin conseillée :** 5 janvier 2027. C'est un repère : la qualité passe avant.
 > **Résultat à montrer :** un dossier client personnel reste invisible pour un second compte.
-> **Mis à jour le :** 28 décembre 2026. Le premier lot (2.6 et 2.7) est terminé : son SQL est lancé, mes 8 essais avec mon vrai projet Supabase sont réussis, et le lot est validé. La suite : 2.8 et 2.9, les documents personnels.
+> **Mis à jour le :** 28 décembre 2026. Le premier lot (2.6 et 2.7) est terminé : son SQL est lancé, mes 8 essais avec mon vrai projet Supabase sont réussis, et le lot est validé. Le petit lot de retours d'essais est terminé aussi : SQL lancé, 6 essais réussis, lot validé. La suite : 2.8 et 2.9, les documents personnels.
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-4). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -13,6 +13,7 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-4). Les état
 |---|---|---|
 | **2.6** Modifier ses documents partagés | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-un-collaborateur-modifie-ses-documents-partages.md) |
 | **2.7** Supprimer ses documents partagés | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-un-collaborateur-supprime-ses-documents-partages.md) |
+| **Retours d'essais** Télécharger, retrouver et remplacer plus facilement | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-retours-d-essais-avant-les-documents-personnels.md) |
 | **2.8** Ranger un dossier client dans son espace | À faire | |
 | **2.9** Gérer ses dossiers personnels | À faire | |
 
@@ -24,7 +25,7 @@ Rien à régler à la main dans Supabase, ni à ajouter dans `.env.local`.
 
 | Dans cet ordre | Résultat |
 |---|---|
-| 1. Faire relire la [migration « modifier et supprimer »](../supabase/migrations/0008_modifier_supprimer.sql) | À confirmer |
+| 1. Faire relire la [migration « modifier et supprimer »](../supabase/migrations/0008_modifier_supprimer.sql) | Fait, avant de la lancer, par un second assistant IA |
 | 2. La lancer dans le SQL Editor, une seule fois | Lancée par moi le 27 décembre, avec succès |
 | 3. Lancer la [vérification « modifier et supprimer »](../supabase/verifications/0008_modifier_supprimer.sql) : « OK » attendu sur 58 lignes. Un collaborateur B s'attaque aux documents et aux fichiers de A | Lancée par moi le 27 décembre. 58 lignes « OK » sur 58 |
 | 4. `npm.cmd run build`, puis `npm.cmd start`. À ne pas sauter : la version construite par l'IA est reliée à son faux Supabase | Fait |
@@ -73,11 +74,58 @@ Il faut un document à moi, avec un PDF : au besoin, j'ajoute `acceptes/Guide de
 
 **Proposé, pas construit :** effacer le fichier quand un *ajout* échoue juste après l'envoi. Le droit nécessaire existe maintenant.
 
+## Petit lot : mes retours d'essais, avant la 2.8
+
+### Ce que je dois faire avant de tester
+
+| Dans cet ordre | Résultat |
+|---|---|
+| 1. Faire relire la [migration « nom du fichier »](../supabase/migrations/0009_nom_fichier.sql) | Fait, avant de la lancer |
+| 2. La lancer dans le SQL Editor, une seule fois | Lancée par moi, avec succès |
+| 3. Lancer la [vérification « nom du fichier »](../supabase/verifications/0009_nom_fichier.sql) : « OK » attendu sur 27 lignes. Un collaborateur B s'attaque au document de A | Lancée par moi. 27 lignes « OK » sur 27 |
+| 4. `npm.cmd run build`, puis `npm.cmd start`. À ne pas sauter : la version construite par l'IA est reliée à son faux Supabase | Fait |
+
+**La migration d'abord :** sans elle, la nouvelle version n'affiche plus les documents. La version d'avant, elle, marche encore après la migration. Les documents déjà ajoutés sont gardés.
+
+- [x] Mes 6 essais à l'écran, ci-dessous : tous réussis le 28 décembre.
+- [x] Fiche et textes ajoutés par l'IA : validés.
+- [x] Lot validé et accord pour le commit donné le 28 décembre. L'envoi sur GitHub se fait par moi.
+
+### Mes 6 essais
+
+| # | Ce que je fais | Ce que je dois voir | Résultat |
+|---|---|---|---|
+| 1 | J'ajoute `acceptes/Congés et absences.txt`, dans [docs/exemples-import/](exemples-import/), avec un autre titre. Dans la liste, je clique sur « Télécharger » | La liste indique « TXT ». Le fichier reçu s'appelle « Congés et absences.txt » | **Réussi** |
+| 2 | Dans une fenêtre privée, avec un **second compte**, je télécharge ce document, puis un texte collé | Les deux arrivent, le texte collé en `.txt`. Ni « Modifier » ni « Supprimer » | **Réussi** |
+| 3 | Avec mon compte, « Modifier » sur ce document, puis « Remplacer le fichier » par `acceptes/Guide de facturation.pdf` | D'abord « Fichier actuel : Congés et absences.txt ». Puis le titre devient « Guide de facturation », avec un message | **Réussi** |
+| 4 | « Reprendre l'ancien titre », puis j'enregistre et je télécharge | L'ancien titre est revenu. Le fichier reçu s'appelle « Guide de facturation.pdf » | **Réussi** |
+| 5 | Dans la liste, je clique sur « Partagé », puis sur une catégorie | « Partagé » ne fait rien. La catégorie filtre la liste | **Réussi** |
+| 6 | Sur téléphone (ou fenêtre très étroite), je touche « Verrouillé » en haut, je tape mon code, puis je touche « Ouvert » | La fenêtre du code, puis mon espace personnel. Les boutons des documents tiennent dans l'écran | **Réussi** |
+
+### Ce que l'IA a vérifié (28 décembre)
+
+- [x] 314 tests automatiques sur 314. Construction sans erreur. Lint sans erreur, avec le même avertissement qu'aux lots précédents.
+- [x] Les huit scripts de vérification SQL, sur une base d'essai locale : « OK » partout, dont 27 sur 27 pour ce lot. L'IA a aussi abîmé exprès la migration de 8 façons : le script l'a vu à chaque fois. Les scripts 0006 et 0008 sont adaptés : ils marchent avant et après cette migration.
+- [x] 240 essais sur 240 dans Edge, à la souris et au clavier, avec un faux Supabase : 36 pour ce lot, et ceux des lots précédents. Les boutons tiennent sur des écrans de 768, 390 et 320 pixels de large.
+- [x] Une relecture indépendante : aucune faille trouvée. 5 petits défauts, tous corrigés : par exemple, le message sur le titre pouvait rester affiché après « Retirer ».
+- [x] Le téléchargement avec le vrai stockage de Supabase, que l'IA ne pouvait pas vérifier : confirmé par mes essais.
+
+### À savoir
+
+- Les documents ajoutés avant ce lot n'ont pas de nom enregistré : leur titre sert de nom. En remplaçant leur fichier, le nouveau nom est gardé.
+- « Partagé » a perdu son fond et son bord partout : dans la liste, dans le volet et sur la page.
+- **Textes ajoutés par l'IA, validés :** « Le titre a pris le nom du nouveau fichier. » et « Impossible de télécharger ce document. Vérifiez votre connexion puis réessayez. »
+
+### À noter pour la 2.8
+
+« Télécharger », le format, le nom d'origine et le titre qui suit le nouveau fichier s'appliqueront aussi aux documents personnels, quand l'espace est ouvert.
+
 ## À la fin du sprint
 
 | Story | Date de fin réelle |
 |---|---|
 | 2.6 | 28 décembre |
 | 2.7 | 28 décembre |
+| Retours d'essais | 28 décembre |
 | 2.8 | |
 | 2.9 | |

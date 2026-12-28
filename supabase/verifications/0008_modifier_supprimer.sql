@@ -79,7 +79,9 @@ begin
     and has_column_privilege(r.nom_role, 'public.documents', c.column_name, 'UPDATE');
   insert into resultats (test, reussi, detail)
   values ('On modifie seulement le titre, le texte, la catégorie, les mots-clés et le fichier',
-          valeur = 'authenticated categorie_id, authenticated fichier, authenticated format, '
+          -- La migration 0009 ajoute le nom d'origine du fichier.
+          replace(valeur, 'authenticated nom_fichier, ', '')
+                 = 'authenticated categorie_id, authenticated fichier, authenticated format, '
                    'authenticated mots_cles, authenticated texte, authenticated titre',
           coalesce(valeur, 'aucun droit'));
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import {
   IconeCadenas,
@@ -119,28 +120,52 @@ export function EchecVerrouillage() {
   );
 }
 
-/** L'état de l'espace, dans la barre du haut sur tablette et téléphone. */
+const etatHaut =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-md border px-2.5 text-label";
+
+/**
+ * L'état de l'espace, dans la barre du haut sur tablette et téléphone : verrouillé,
+ * il ouvre la fenêtre du code ; ouvert, il mène à l'espace.
+ */
 export function EtatEspace() {
-  const { etat } = useEspace();
-  if (etat !== "ouvert" && etat !== "verrouille" && etat !== "bloque") {
-    return null;
-  }
+  const { etat, setFenetre } = useEspace();
   const ouvert = etat === "ouvert";
+  const lienEspace = useRef<HTMLAnchorElement>(null);
+  const demande = useRef(false);
+
+  // Le bouton cliqué a laissé sa place au lien : le clavier l'y suit.
+  useEffect(() => {
+    if (!ouvert || !demande.current) return;
+    demande.current = false;
+    if (document.activeElement === document.body) lienEspace.current?.focus();
+  }, [ouvert]);
+
+  if (ouvert) {
+    return (
+      <Link
+        ref={lienEspace}
+        href={ESPACE}
+        className={`${etatHaut} border-success-border bg-success-soft text-success`}
+      >
+        <IconeCadenasOuvert className="size-4" />
+        Ouvert
+        <span className="sr-only"> : aller à mon espace personnel</span>
+      </Link>
+    );
+  }
+  if (etat !== "verrouille" && etat !== "bloque") return null;
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-small leading-none ${
-        ouvert
-          ? "border-success-border bg-success-soft text-success"
-          : "border-personal-border bg-personal-soft text-personal"
-      }`}
+    <button
+      type="button"
+      onClick={() => {
+        demande.current = true;
+        setFenetre("code");
+      }}
+      className={`${etatHaut} border-personal-border bg-personal-soft text-personal`}
     >
-      {ouvert ? (
-        <IconeCadenasOuvert className="size-3.5" />
-      ) : (
-        <IconeCadenas className="size-3.5" />
-      )}
-      <span className="sr-only">Espace personnel : </span>
-      {ouvert ? "Ouvert" : "Verrouillé"}
-    </span>
+      <IconeCadenas className="size-4" />
+      Verrouillé
+      <span className="sr-only"> : ouvrir mon espace personnel</span>
+    </button>
   );
 }

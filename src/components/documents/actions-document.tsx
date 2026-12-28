@@ -14,8 +14,14 @@ import {
   supprimer,
   type ReponseSuppression,
 } from "@/app/(application)/documents/actions";
+import { EncadreErreur } from "@/components/encadre";
 import { FenetreConfirmation } from "@/components/fenetre-confirmation";
-import { IconeModifier, IconeRoue, IconeSupprimer } from "@/components/icones";
+import {
+  IconeModifier,
+  IconeRoue,
+  IconeSupprimer,
+  IconeTelecharger,
+} from "@/components/icones";
 import { useMessageFlottant } from "@/components/message-flottant";
 import {
   boutonDanger,
@@ -30,19 +36,63 @@ import {
 import type { ResumeDocument } from "@/lib/donnees/documents";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
+import { useTelechargement } from "./telechargement";
+
 const ERREURS = {
   panne:
     "Impossible de supprimer ce document. Vérifiez votre connexion puis réessayez.",
   introuvable: "Ce contenu n'existe pas ou ne vous est pas accessible.",
 };
 
-type Props = Pick<ResumeDocument, "id" | "titre"> & {
+type Props = {
+  document: Pick<ResumeDocument, "id" | "titre" | "modifiable">;
   /** Sur la page du document, la suppression ramène à la bibliothèque. */
   surSaPage?: boolean;
 };
 
-/** « Modifier » et « Supprimer » : à n'afficher que si le document est modifiable. */
-export function ActionsDocument({ id, titre, surSaPage = false }: Props) {
+/**
+ * « Télécharger » pour toute personne qui peut lire le document ; « Modifier » et
+ * « Supprimer » pour son auteur seulement. Sur téléphone, les boutons occupent
+ * toute la largeur.
+ */
+export function ActionsDocument({ document, surSaPage = false }: Props) {
+  const { id, titre, modifiable } = document;
+  const { etat, telecharger } = useTelechargement(id);
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2 max-md:*:flex-1">
+        <button
+          type="button"
+          onClick={telecharger}
+          aria-disabled={etat === "enCours"}
+          className={`${boutonSecondaire} max-md:min-w-full`}
+        >
+          {etat === "enCours" ? <IconeRoue /> : <IconeTelecharger />}
+          Télécharger
+          <span className="sr-only"> {titre}</span>
+        </button>
+        {modifiable && (
+          <ActionsAuteur id={id} titre={titre} surSaPage={surSaPage} />
+        )}
+      </div>
+      {etat === "erreur" && (
+        // La largeur reste celle des boutons.
+        <div className="w-0 min-w-full">
+          <EncadreErreur>
+            Impossible de télécharger ce document. Vérifiez votre connexion puis
+            réessayez.
+          </EncadreErreur>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ActionsAuteur({
+  id,
+  titre,
+  surSaPage,
+}: Pick<ResumeDocument, "id" | "titre"> & { surSaPage: boolean }) {
   const { replace, refresh } = useRouter();
   const annoncer = useMessageFlottant();
   const [ouverte, setOuverte] = useState(false);
@@ -103,7 +153,7 @@ export function ActionsDocument({ id, titre, surSaPage = false }: Props) {
   };
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <Link href={adresseModification(id)} className={boutonSecondaire}>
         <IconeModifier />
         Modifier
@@ -141,6 +191,6 @@ export function ActionsDocument({ id, titre, surSaPage = false }: Props) {
           onRetour={fermer}
         />
       )}
-    </div>
+    </>
   );
 }

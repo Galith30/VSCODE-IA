@@ -13,7 +13,7 @@ import { ErreurChamp, useLiens } from "@/components/champ";
 import { SignalerSaisie } from "@/components/champs-modifies";
 import { IconeAlerte, IconeDocument, IconeRoue } from "@/components/icones";
 import { boutonDiscret, boutonSecondaire } from "@/components/styles";
-import { formaterTaille, type FormatFichier } from "@/lib/documents/fichiers";
+import { formaterTaille } from "@/lib/documents/fichiers";
 import { lireFichier, type FichierLu } from "@/lib/documents/lire-fichier";
 
 /** Les téléphones reconnaissent mieux un type qu'une fin de nom. */
@@ -21,11 +21,6 @@ const ACCEPTES =
   ".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown";
 
 export type Mode = "fichier" | "texte";
-const NOMS_FORMATS: Record<FormatFichier, string> = {
-  pdf: "PDF",
-  txt: "TXT",
-  md: "Markdown",
-};
 const CHOIX: { mode: Mode; libelle: string }[] = [
   { mode: "fichier", libelle: "Importer un fichier" },
   { mode: "texte", libelle: "Coller un texte" },
@@ -43,8 +38,8 @@ type Props = {
   id: string;
   mode: Mode;
   onMode: (mode: Mode) => void;
-  /** Le format du fichier à remplacer, quand on modifie un document. */
-  actuel?: FormatFichier;
+  /** Le nom du fichier à remplacer, quand on modifie un document. */
+  actuel?: string;
   fichier: EtatFichier;
   onFichier: (fichier: EtatFichier) => void;
   /** Un fichier vient d'être lu : son nom peut remplir le titre. */
@@ -194,7 +189,7 @@ function ZoneFichier({
   onRetirer,
 }: {
   id: string;
-  actuel?: FormatFichier;
+  actuel?: string;
   fichier: EtatFichier;
   erreur?: string;
   envoi: number | null;
@@ -237,7 +232,7 @@ function ZoneFichier({
           <div className="grid gap-1">
             <p className="flex items-center justify-center gap-2 font-medium">
               <IconeDocument />
-              Fichier actuel : {NOMS_FORMATS[actuel]}
+              <span className="min-w-0 wrap-anywhere">Fichier actuel : {actuel}</span>
             </p>
             <p className="text-text-muted">
               Pour le remplacer, glissez un nouveau fichier ici ou choisissez-le.

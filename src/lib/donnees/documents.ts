@@ -4,7 +4,11 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { formaterMoment } from "@/lib/dates";
-import { TYPES_FICHIER, type FormatFichier } from "@/lib/documents/fichiers";
+import {
+  TYPES_FICHIER,
+  nomDuDocument,
+  type FormatFichier,
+} from "@/lib/documents/fichiers";
 import type { Filtres } from "@/lib/documents/filtres";
 import type { SaisieDocument, SaisieModification } from "@/lib/documents/saisie";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +32,7 @@ const schemaResume = z.object({
   ajoute_le: z.string(),
   /** Montre « Modifier » et « Supprimer ». C'est la base qui protège (0008). */
   modifiable: z.boolean(),
+  format: z.enum(["texte", "txt", "md", "pdf"]),
 });
 const ajouterQuand = <D extends { ajoute_le: string }>({ ajoute_le, ...reste }: D) => ({
   ...reste,
@@ -42,7 +47,8 @@ const schemaListe = z.object({
 const schemaDocument = schemaResume
   .extend({
     texte: z.string(),
-    format: z.enum(["texte", "txt", "md", "pdf"]),
+    /** Vide pour un texte collé, et pour un fichier ajouté avant la migration 0009. */
+    nom_fichier: z.string().nullable(),
     mots_cles: z.array(z.string()),
   })
   .transform(ajouterQuand);
@@ -109,6 +115,8 @@ export type FichierRecu = {
   /** La personne connectée : le fichier va dans son dossier. */
   auteur: string;
   format: FormatFichier;
+  /** Le nom d'origine, déjà nettoyé. */
+  nom: string;
   octets: ArrayBuffer;
 };
 
@@ -161,7 +169,7 @@ export async function ajouterDocument(
       texte,
       categorie_id: categorie,
       mots_cles: motsCles,
-      ...(recu && { format: recu.format, fichier }),
+      ...(recu && { format: recu.format, fichier, nom_fichier: recu.nom }),
     })
     .select("id")
     .single<{ id: string }>();
@@ -212,7 +220,11 @@ export async function modifierDocument(
       categorie_id: categorie,
       mots_cles: motsCles,
       ...(texte !== undefined && { texte }),
-      ...(recu && { format: recu.format, fichier: nouveau }),
+      ...(recu && {
+        format: recu.format,
+        fichier: nouveau,
+        nom_fichier: recu.nom,
+      }),
     })
     .eq("id", id);
   // Remplacé ailleurs entre-temps, le fichier n'est plus celui qu'on allait effacer.
@@ -253,31 +265,46 @@ export async function supprimerDocument(
   return "SUPPRIME";
 }
 
-export type LienPdf =
+/** Un texte collé n'a pas de fichier : le navigateur en fabrique un avec ce texte. */
+type Telechargement =
   | { etat: "pret"; adresse: string }
+  | { etat: "texte"; nom: string; texte: string }
   | { etat: "introuvable" | "panne" };
-/** Ce que reçoit le bouton « Télécharger le PDF ». */
-export type ReponsePdf = LienPdf | { etat: "session_expiree" };
+/** Ce que reçoit le bouton « Télécharger ». */
+export type ReponseTelechargement = Telechargement | { etat: "session_expiree" };
+
+type DocumentNomme = Parameters<typeof nomDuDocument>[0];
+
+/**
+ * Windows refuse ces signes dans le nom d'un fichier. Une apostrophe droite sert
+ * de séparateur dans la réponse de Supabase : Edge perdrait le nom.
+ */
+const nomATelecharger = (document: DocumentNomme) =>
+  nomDuDocument(document)
+    .replace(/[:*?"<>|]/g, "-")
+    .replaceAll("'", "’");
 
 /** La base puis l'espace de stockage vérifient chacun le droit de lire le document. */
-export async function creerLienPdf(id: string): Promise<LienPdf> {
-  if (!z.uuid().safeParse(id).success) return { etat: "introuvable" };
+export async function preparerTelechargement(id: string): Promise<Telechargement> {
+  const lecture = await lireDocument(id);
+  if (lecture.etat !== "lu") return lecture;
+  const { document } = lecture;
+  if (document.format === "texte") {
+    return { etat: "texte", nom: nomATelecharger(document), texte: document.texte };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("documents")
-    .select("titre, fichier")
+    // Le nom et le fichier ensemble : l'auteur peut le remplacer entre deux lectures.
+    .select("titre, format, nom_fichier, fichier")
     .eq("id", id)
-    .eq("format", "pdf")
-    .maybeSingle<{ titre: string; fichier: string }>();
+    .maybeSingle<DocumentNomme & { fichier: string | null }>();
   if (error) {
     noterEchecBase("trouver un fichier", error.code);
     return { etat: "panne" };
   }
-  if (!data) return { etat: "introuvable" };
-
-  // Windows refuse ces signes dans le nom d'un fichier. Une apostrophe droite
-  // sert de séparateur dans la réponse de Supabase : Edge perdrait le nom.
-  const nom = `${data.titre.replace(/[\\/:*?"<>|]/g, "-").replaceAll("'", "’")}.pdf`;
+  if (!data?.fichier) return { etat: "introuvable" };
   const lien = await supabase.storage
     .from(ESPACE_FICHIERS)
     .createSignedUrl(data.fichier, DUREE_LIEN);
@@ -287,6 +314,6 @@ export async function creerLienPdf(id: string): Promise<LienPdf> {
   }
   // Le nom est ajouté ici : la bibliothèque de Supabase le code deux fois, et
   // « Congés » deviendrait « Cong%C3%A9s ».
-  const adresse = `${lien.data.signedUrl}&download=${encodeURIComponent(nom)}`;
+  const adresse = `${lien.data.signedUrl}&download=${encodeURIComponent(nomATelecharger(data))}`;
   return { etat: "pret", adresse };
 }

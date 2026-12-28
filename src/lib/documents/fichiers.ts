@@ -8,6 +8,15 @@ export const TYPES_FICHIER = {
   md: "text/markdown",
 } as const;
 export type FormatFichier = keyof typeof TYPES_FICHIER;
+/** Un texte collé n'a pas de fichier. */
+export type FormatDocument = FormatFichier | "texte";
+
+export const NOMS_FORMATS: Record<FormatDocument, string> = {
+  pdf: "PDF",
+  txt: "TXT",
+  md: "Markdown",
+  texte: "Texte",
+};
 
 /** 20 Mo, comptés comme Windows et Supabase. */
 export const TAILLE_MAX_FICHIER = 20 * 1024 * 1024;
@@ -28,6 +37,38 @@ export function formatDuNom(nom: string): FormatFichier | null {
   const fin = /\.([^.]+)$/.exec(nom)?.[1].toLowerCase();
   if (fin === "pdf" || fin === "txt" || fin === "md") return fin;
   return fin === "markdown" ? "md" : null;
+}
+
+const LONGUEUR_MAX_NOM = 200;
+
+/**
+ * Le nom d'origine, prêt à être gardé. Il est vu et téléchargé par toute l'équipe :
+ * sans dossier ni signe invisible, qui pourrait cacher la vraie fin du nom.
+ */
+export function nettoyerNomFichier(nom: string): string {
+  const net = nom
+    .normalize("NFC")
+    .replace(/[\p{Cc}\p{Zl}\p{Zp}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, "")
+    .replace(/[\\/]/g, "-");
+  const fin = /\.[^.]*$/.exec(net)?.[0] ?? "";
+  return (net.slice(0, net.length - fin.length).slice(0, LONGUEUR_MAX_NOM) + fin)
+    // La coupe peut laisser la moitié d'un émoji, que la base refuse.
+    .toWellFormed();
+}
+
+/** Le nom d'origine ou, pour un texte collé et un ancien fichier, le titre. */
+export function nomDuDocument({
+  titre,
+  format,
+  nom_fichier,
+}: {
+  titre: string;
+  format: FormatDocument;
+  nom_fichier: string | null;
+}): string {
+  return nettoyerNomFichier(
+    nom_fichier ?? `${titre}.${format === "texte" ? "txt" : format}`,
+  );
 }
 
 /** Ce qui se vérifie sans ouvrir le fichier. */

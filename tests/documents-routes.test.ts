@@ -136,7 +136,7 @@ it("dépose le fichier dans le dossier de la personne connectée, puis ajoute le
   expect(octets.byteLength).toBeGreaterThan(8);
   expect(options).toEqual({ contentType: "application/pdf" });
   expect(insert).toHaveBeenCalledWith(
-    expect.objectContaining({ format: "pdf", fichier: chemin, texte: "J+35" }),
+    expect.objectContaining({ format: "pdf", fichier: chemin, nom_fichier: "..-autre-..-..-x.PDF", texte: "J+35" }),
   );
 });
 
@@ -170,28 +170,47 @@ it("n'ajoute pas de document si le dépôt du fichier échoue", async () => {
   expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret");
 });
 
-it("rend un lien de 60 secondes, avec le titre comme nom", async () => {
-  maybeSingle.mockResolvedValue({ data: { titre: "Congés d'été & tarifs 2026/2027 ?", fichier: "f" }, error: null });
+const complet = {
+  id: ID, titre: "Congés d'été & tarifs 2026/2027 ?", texte: "J+35", format: "pdf", nom_fichier: null, auteur: "Karim",
+  categorie: { id: ID, nom: "Facturation" }, mots_cles: [], visibilite: "partage", ajoute_le: "2026-12-27T10:00:00Z", modifiable: false,
+};
+const lu = (changement: object = {}) => rpc.mockResolvedValue({ data: { ...complet, ...changement }, error: null });
+
+it("rend un lien de 60 secondes, avec le nom d'origine ou, sans lui, le titre", async () => {
   createSignedUrl.mockResolvedValue({ data: { signedUrl: "https://lien.example/f?token=x" }, error: null });
-  const { etat, adresse } = await lien(ID);
-  expect(etat).toBe("pret");
-  // Lu une seule fois, comme le fait Supabase.
-  expect(Object.fromEntries(new URL(adresse).searchParams)).toEqual({
-    token: "x",
-    download: "Congés d’été & tarifs 2026-2027 -.pdf",
-  });
+  for (const [document, nom] of [
+    [{ nom_fichier: "Congés et absences.markdown", format: "md" }, "Congés et absences.markdown"],
+    [{}, "Congés d’été & tarifs 2026-2027 -.pdf"],
+    [{ titre: "Accueil", format: "txt" }, "Accueil.txt"],
+    // Écrit sans passer par l'écran : ce signe afficherait la fin à l'envers.
+    [{ nom_fichier: "facture\u202Efdp.txt", format: "txt" }, "facturefdp.txt"],
+  ] as const) {
+    lu(document);
+    maybeSingle.mockResolvedValue({ data: { ...complet, ...document, fichier: "f" }, error: null });
+    const { etat, adresse } = await lien(ID);
+    expect(etat).toBe("pret");
+    // Lu une seule fois, comme le fait Supabase.
+    expect(Object.fromEntries(new URL(adresse).searchParams)).toEqual({ token: "x", download: nom });
+  }
   expect(createSignedUrl).toHaveBeenCalledWith("f", 60);
 });
 
-it("ne rend aucun lien sans session, sans PDF ou en panne", async () => {
-  maybeSingle.mockResolvedValue({ data: null, error: null });
+it("rend un texte collé avec son titre, sans lien", async () => {
+  lu({ format: "texte", titre: "Relances 1/2" });
+  expect(await lien(ID)).toEqual({ etat: "texte", nom: "Relances 1-2.txt", texte: "J+35" });
+  expect(createSignedUrl).not.toHaveBeenCalled();
+});
+
+it("ne rend rien sans session, sans droit de lire ou en panne", async () => {
+  rpc.mockResolvedValue({ data: null, error: null });
   expect(await lien(ID)).toEqual({ etat: "introuvable" });
   expect(await lien("nimporte")).toEqual({ etat: "introuvable" });
   lireProfil.mockResolvedValue({ etat: "absente" });
   expect(await lien(ID)).toEqual({ etat: "session_expiree" });
   expect(createSignedUrl).not.toHaveBeenCalled();
   lireProfil.mockResolvedValue({ etat: "connecte" });
-  maybeSingle.mockResolvedValue({ data: { titre: "T", fichier: "f" }, error: null });
+  lu();
+  maybeSingle.mockResolvedValue({ data: { fichier: "f" }, error: null });
   createSignedUrl.mockResolvedValue({ data: null, error: { status: 404 } });
   expect(await lien(ID)).toEqual({ etat: "panne" });
 });

@@ -130,3 +130,19 @@ hitl = false
 risk = "high"
 references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-7)"]
 refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Retours d'essais — Télécharger, retrouver et remplacer plus facilement"
+description = "Télécharger pour tous les lecteurs, format et nom d'origine affichés, titre qui suit le nouveau fichier, état de l'espace et catégorie cliquables."
+verify = "Un collègue télécharge le fichier d'origine sous son nom, sans pouvoir le modifier ; le reste se vérifie à l'écran."
+covers = []
+okrs = []
+invariants = ["INV-10", "INV-11", "INV-21"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [8]
+hitl = false
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans"]
+refine = true

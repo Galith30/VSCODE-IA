@@ -30,7 +30,7 @@ export async function envoyerDocument(
 
   const corps = new FormData();
   corps.append("saisie", JSON.stringify(saisie));
-  corps.append("fichier", fichier.contenu, `fichier.${fichier.format}`);
+  corps.append("fichier", fichier.contenu, fichier.nom);
   // « fetch » ne dit pas où en est un envoi : seul XMLHttpRequest le fait.
   return new Promise((finir, echouer) => {
     const envoi = new XMLHttpRequest();

@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useLayoutEffect, useRef, useState } from "react";
+import {
+  useActionState,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   CadreChamp,
@@ -11,6 +17,7 @@ import {
   useLiens,
   useSaisiePrecoce,
 } from "@/components/champ";
+import { SignalerSaisie } from "@/components/champs-modifies";
 import { BadgeVisibilite } from "@/components/documents/elements";
 import {
   FormulaireCompte,
@@ -18,9 +25,10 @@ import {
 } from "@/components/formulaire-compte";
 import { GardeSaisie } from "@/components/garde-saisie";
 import { useMessageFlottant } from "@/components/message-flottant";
-import { boutonSecondaire } from "@/components/styles";
+import { boutonSecondaire, lien } from "@/components/styles";
 import { BIBLIOTHEQUE, adresseConnexion, adresseDocument } from "@/lib/adresses";
 import { EnvoiRefuse, envoyerDocument } from "@/lib/documents/envoyer";
+import { nomDuDocument } from "@/lib/documents/fichiers";
 import {
   ajouterMotCle,
   titreDuFichier,
@@ -74,7 +82,13 @@ type Props = {
   /** Le document à modifier ; sans lui, c'est un ajout. */
   document?: Pick<
     DocumentComplet,
-    "id" | "titre" | "texte" | "format" | "categorie" | "mots_cles"
+    | "id"
+    | "titre"
+    | "texte"
+    | "format"
+    | "nom_fichier"
+    | "categorie"
+    | "mots_cles"
   >;
 };
 
@@ -130,8 +144,15 @@ function Formulaire({
   const [fichier, setFichier] = useState<EtatFichier>({ etat: "aucun" });
   const [envoi, setEnvoi] = useState<number | null>(null);
   const [titre, setTitre] = useState(document?.titre ?? "");
-  /** Le titre venu du dernier fichier : un titre tapé à la main n'est jamais remplacé. */
+  /** Le titre venu du dernier fichier, à distinguer d'un titre tapé à la main. */
   const titreRempli = useRef("");
+  /** Le titre d'avant « Remplacer le fichier », pour pouvoir le reprendre. */
+  const [ancienTitre, setAncienTitre] = useState<string | null>(null);
+  // La lecture d'un gros PDF dure : le titre a pu changer entre-temps.
+  const titres = useRef({ titre, ancienTitre });
+  useLayoutEffect(() => {
+    titres.current = { titre, ancienTitre };
+  });
   const [texte, setTexte] = useState(
     formatActuel === "texte" ? document!.texte : "",
   );
@@ -274,13 +295,29 @@ function Formulaire({
             id={`${prefixe}-fichier`}
             mode={mode}
             onMode={setMode}
-            actuel={formatActuel}
+            actuel={document && nomDuDocument(document)}
             fichier={fichier}
-            onFichier={setFichier}
+            onFichier={(suivant) => {
+              setFichier(suivant);
+              // « Retirer » : l'ancien fichier reste, son titre aussi.
+              if (suivant.etat !== "aucun" || ancienTitre === null) return;
+              if (titre === titreRempli.current) setTitre(ancienTitre);
+              setAncienTitre(null);
+            }}
             onLu={({ nom }) => {
               const ancien = titreRempli.current;
               const propose = titreDuFichier(nom);
               titreRempli.current = propose;
+              if (document) {
+                // Un titre tapé entre deux fichiers devient le titre à reprendre.
+                const { titre, ancienTitre } = titres.current;
+                const garde =
+                  ancienTitre === null || titre !== ancien ? titre : ancienTitre;
+                // Le même nom que le titre : rien n'a changé, rien à reprendre.
+                setAncienTitre(garde === propose ? null : garde);
+                setTitre(propose);
+                return;
+              }
               setTitre((actuel) =>
                 !actuel.trim() || actuel === ancien ? propose : actuel,
               );
@@ -300,6 +337,16 @@ function Formulaire({
           onValeur={setTitre}
           erreur={etat.erreurs?.titre}
         />
+        {document && (
+          <TitreRemplace
+            ancien={ancienTitre === titre ? null : ancienTitre}
+            onReprendre={(ancien) => {
+              setTitre(ancien);
+              setAncienTitre(null);
+              window.document.getElementById(`${prefixe}-titre`)?.focus();
+            }}
+          />
+        )}
         <p className="flex flex-wrap items-center gap-2 text-text-muted">
           <BadgeVisibilite visibilite="partage" />
           Toute l&apos;équipe {document ? "peut" : "pourra"} lire ce document.
@@ -321,6 +368,38 @@ function Formulaire({
           erreur={etat.erreurs?.motsCles}
         />
       </FormulaireCompte>
+    </div>
+  );
+}
+
+/** Après « Remplacer le fichier » : dit que le titre a changé, et permet d'annuler. */
+function TitreRemplace({
+  ancien,
+  onReprendre,
+}: {
+  ancien: string | null;
+  onReprendre: (ancien: string) => void;
+}) {
+  // Un clic n'est pas une saisie : l'erreur du titre doit s'effacer aussi.
+  const signaler = useContext(SignalerSaisie);
+  return (
+    // Toujours présent : les lecteurs d'écran n'annoncent que ses changements.
+    <div role="status" className="empty:hidden">
+      {ancien !== null && (
+        <div className="flex flex-wrap items-center gap-x-3 rounded-md border border-ai-border bg-ai-soft px-3 py-1 md:py-2">
+          <p className="py-1">Le titre a pris le nom du nouveau fichier.</p>
+          <button
+            type="button"
+            onClick={() => {
+              signaler("titre");
+              onReprendre(ancien);
+            }}
+            className={lien}
+          >
+            Reprendre l&apos;ancien titre
+          </button>
+        </div>
+      )}
     </div>
   );
 }

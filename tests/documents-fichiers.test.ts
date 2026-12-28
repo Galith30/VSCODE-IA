@@ -16,6 +16,7 @@ import {
   TAILLE_MAX_FICHIER,
   controlerFichier,
   formaterTaille,
+  nettoyerNomFichier,
 } from "@/lib/documents/fichiers";
 import { lireFichier } from "@/lib/documents/lire-fichier";
 import { MESSAGE_TROP_LONG, titreDuFichier } from "@/lib/documents/saisie";
@@ -50,6 +51,15 @@ describe("un fichier avant de l'ouvrir", () => {
       MESSAGE_TROP_LOURD,
     );
     expect(MESSAGE_TROP_LOURD).toBe("Ce fichier dépasse 20 Mo.");
+  });
+
+  it("garde le nom d'origine, sans dossier ni signe invisible", () => {
+    expect(nettoyerNomFichier("Congés et absences.txt")).toBe("Congés et absences.txt");
+    expect(nettoyerNomFichier("../a\\b.pdf")).toBe("..-a-b.pdf");
+    // Ce signe afficherait « facturefdp.exe » à l'envers.
+    expect(nettoyerNomFichier("facture\u202Eexe\n.pdf")).toBe("factureexe.pdf");
+    expect(nettoyerNomFichier(`${"a".repeat(300)}.markdown`)).toBe(`${"a".repeat(200)}.markdown`);
+    expect(nettoyerNomFichier(`${"a".repeat(199)}😀.md`).isWellFormed()).toBe(true);
   });
 
   it("propose le nom du fichier comme titre, et donne sa taille", () => {
