@@ -12,3 +12,18 @@ export function Squelette({ lignes }: { lignes: number }) {
     </div>
   );
 }
+
+/** La même attente, pour une liste de documents. */
+export function SqueletteListe() {
+  return (
+    <div role="status" className="grid gap-3">
+      <span className="sr-only">Chargement…</span>
+      {Array.from({ length: 6 }, (_, ligne) => (
+        <div
+          key={ligne}
+          className="h-[74px] animate-skeleton rounded-lg bg-skeleton"
+        />
+      ))}
+    </div>
+  );
+}

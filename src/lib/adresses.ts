@@ -11,6 +11,8 @@ export const NOUVEAU_DOCUMENT = `${AJOUT}?visibilite=partage`;
 /** L'ajout, avec « Personnel » déjà choisi : depuis l'espace. */
 export const NOUVEAU_DOSSIER = `${AJOUT}?visibilite=personnel`;
 export const ADMINISTRATION = "/admin";
+export const CATEGORIES = "/admin/categories";
+export const UTILISATEURS = "/admin/utilisateurs";
 
 export const adresseDocument = (id: string) => `/documents/${id}`;
 export const adresseModification = (id: string) => `/documents/${id}/modifier`;

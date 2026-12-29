@@ -96,12 +96,12 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 | Menu | Pas de lien « Assistant IA ». L'espace personnel est un onglet de « Bibliothèque ». |
 | Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
 | Premiers pas ([S5](#touches-signature)) | La deuxième étape est « Ouvrir un document ». Elle devient « Poser une première question » avec l'assistant. |
-| Bibliothèque et espace personnel | Champ « Rechercher un mot… ». Recherche par mots exacts, sans message de secours ni mention de « pertinence ». Pas de lien vers l'assistant. |
+| Bibliothèque et espace personnel | Champ « Rechercher un mot… ». Recherche par mots exacts, sans message de secours ni mention de « pertinence » : les documents qui ont le mot dans leur titre ou leurs mots-clés, puis les plus récents. Pas de lien vers l'assistant. |
 | Document et volet de lecture | Ni statut, ni résumé, ni « Demander à l'assistant ». |
 | Ajouter ou modifier | Pas d'étape « Résumé ». Après l'ajout : « Document ajouté. » |
 | Supprimer | « Supprimer « {titre} » ? Il disparaîtra de la bibliothèque, avec son fichier. Cette action est définitive. » |
 | Code oublié, avant l'archivage | « … Vous pouvez continuer à utiliser la bibliothèque partagée. » |
-| Administration | Ni colonne ni filtre « Statut ». |
+| Administration | Ni colonne ni filtre « Statut ». Les documents et les catégories sont en lignes, comme dans la bibliothèque, à toutes les tailles [2026-12-29]. |
 | Palette ([S4](#touches-signature)) | Champ « Rechercher un document… » et les 3 derniers documents ouverts, sans question suggérée. |
 
 **Quand l'IA arrive :** les documents ajoutés avant elle affichent « Erreur », avec « Ce document n'a pas encore été préparé. » et « Réessayer ». Pour un document personnel, l'espace doit être ouvert.

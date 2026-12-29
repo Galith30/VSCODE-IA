@@ -19,6 +19,7 @@ vi.mock("next/link", () => ({
     <a href={href} onClick={(e) => (e.preventDefault(), suivi(href))}>{children}</a>
   ),
 }));
+vi.mock("@/app/(application)/admin/actions", () => ({}));
 vi.mock("@/app/(application)/documents/actions", () => ({ supprimer }));
 vi.mock("@/components/espace/contexte-espace", () => import("./faux-espace"));
 
@@ -296,7 +297,7 @@ test("la flèche Retour demande, puis repart au même endroit", async () => {
 const afficherActions = (surSaPage = false, visibilite: "partage" | "personnel" = "partage") =>
   act(async () => racine.render(
       <FournisseurMessage>
-        <ActionsDocument document={{ id: ID, titre: "Relances", modifiable: true, visibilite }} surSaPage={surSaPage} />
+        <ActionsDocument document={{ id: ID, titre: "Relances", modifiable: true, visibilite, categorie: { id: "c1", nom: "Facturation" } }} surSaPage={surSaPage} />
       </FournisseurMessage>,
     ));
 

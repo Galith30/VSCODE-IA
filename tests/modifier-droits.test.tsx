@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/donnees/session", () => ({ exigerProfil: async () => ({}) }));
 vi.mock("@/lib/donnees/documents", () => ({ lireDocument, listerCategories }));
+vi.mock("@/app/(application)/admin/actions", () => ({}));
 vi.mock("@/app/(application)/documents/actions", () => ({ supprimer: vi.fn() }));
 vi.mock("@/components/espace/contexte-espace", () => import("./faux-espace"));
 
@@ -56,7 +57,7 @@ test("dans la liste, un collègue peut seulement télécharger", () => {
       <ListeDocuments
         documents={[{ ...document, modifiable }]}
         total={1}
-        filtres={{ categorie: null, lesMiens: false, nombre: 20 }}
+        filtres={{ recherche: "", categorie: null, lesMiens: false, nombre: 20 }}
       />,
     );
   expect(afficher(true)).toMatch(/Télécharger.*Modifier.*Supprimer/);
@@ -71,7 +72,7 @@ test("la catégorie filtre la liste, en gardant « Mes documents seulement »", 
     <ListeDocuments
       documents={[{ ...document, modifiable: false }]}
       total={1}
-      filtres={{ categorie: null, lesMiens: true, nombre: 60 }}
+      filtres={{ recherche: "", categorie: null, lesMiens: true, nombre: 60 }}
     />,
   );
   const liens = [...page.querySelectorAll("a")].map((lien) => [lien.textContent, lien.getAttribute("href")]);

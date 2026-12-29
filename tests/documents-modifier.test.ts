@@ -112,12 +112,23 @@ it("répond « introuvable » pour le document d'un collègue", async () => {
   // Avec un fichier : refusé avant de le déposer.
   reponses.push({ data: null, error: null });
   expect(await modifier(saisie, { fichier: ["%PDF-1.7", "a.pdf"] })).toEqual({ etat: "introuvable" });
-  expect(demandes[1].conditions).toContainEqual(["auteur_id", LEA]);
+  // Un document partagé se lit : c'est l'auteur qui décide.
+  reponses.push({ data: { fichier: ANCIEN, auteur_id: "karim" }, error: null });
+  expect(await modifier(saisie, { fichier: ["%PDF-1.7", "a.pdf"] })).toEqual({ etat: "introuvable" });
   expect(upload).not.toHaveBeenCalled();
 });
 
+it("l'administrateur remplace le fichier d'un collègue, dans le dossier de l'auteur", async () => {
+  lireProfil.mockResolvedValue({ etat: "connecte", profil: { id: "chef", role: "administrateur" } });
+  reponses.push({ data: { fichier: ANCIEN, auteur_id: LEA }, error: null }, trouve);
+  expect(await modifier(saisie, { fichier: ["Un texte", "note.txt"] })).toEqual({ etat: "modifie" });
+  expect(upload.mock.calls[0][0]).toMatch(new RegExp(`^${LEA}/`));
+  expect(JSON.stringify(demandes[1].valeurs)).not.toContain("auteur");
+  expect(remove).toHaveBeenCalledWith([ANCIEN]);
+});
+
 it("remplace le fichier, puis efface l'ancien", async () => {
-  reponses.push({ data: { fichier: ANCIEN }, error: null }, trouve);
+  reponses.push({ data: { fichier: ANCIEN, auteur_id: LEA }, error: null }, trouve);
   remove.mockImplementation(async () => {
     expect(demandes).toHaveLength(2);
     return { data: [{}], error: null };
@@ -139,7 +150,7 @@ it("un remplacement refusé garde l'ancien fichier et efface le nouveau", async 
   ] as [Reponse, object][]) {
     upload.mockClear();
     remove.mockClear();
-    reponses.push({ data: { fichier: ANCIEN }, error: null }, echec);
+    reponses.push({ data: { fichier: ANCIEN, auteur_id: LEA }, error: null }, echec);
     expect(await modifier(saisie, { fichier: ["Un texte", "note.txt"] })).toEqual(attendu);
     expect(remove.mock.calls).toEqual([[[upload.mock.calls[0][0]]]]);
   }
@@ -152,14 +163,14 @@ it("refuse un mauvais fichier, et un dépôt raté ne change rien", async () => 
   expect(await modifier({ ...saisie, texte: undefined }, { fichier: ["a", "a.txt"] })).toMatchObject({ etat: "refuse" });
   expect(demandes).toEqual([]);
   upload.mockResolvedValue({ data: null, error: { status: 500 } });
-  reponses.push({ data: { fichier: ANCIEN }, error: null });
+  reponses.push({ data: { fichier: ANCIEN, auteur_id: LEA }, error: null });
   expect(await modifier(saisie, { fichier: ["a", "a.txt"] })).toEqual({ etat: "panne" });
   expect(demandes).toHaveLength(1);
   expect(remove).not.toHaveBeenCalled();
 });
 
 it("supprime le document, puis son fichier", async () => {
-  reponses.push({ data: { fichier: ANCIEN }, error: null });
+  reponses.push({ data: { fichier: ANCIEN, auteur_id: LEA }, error: null });
   expect(await supprimer(ID)).toBe("supprime");
   expect(demandes).toEqual([{ action: "supprimer", conditions: [["id", ID]] }]);
   expect(remove).toHaveBeenCalledWith([ANCIEN]);
@@ -172,7 +183,7 @@ it("supprime le document, puis son fichier", async () => {
 it("un fichier resté en place est noté, sans son nom : le document est bien supprimé", async () => {
   for (const echec of [{ data: [], error: null }, { data: null, error: { status: 500 } }]) {
     remove.mockResolvedValue(echec);
-    reponses.push({ data: { fichier: ANCIEN }, error: null });
+    reponses.push({ data: { fichier: ANCIEN, auteur_id: LEA }, error: null });
     expect(await supprimer(ID)).toBe("supprime");
   }
   const notes = vi.mocked(console.error).mock.calls.flat().join();

@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 import { IconeCadenas, IconeGlobe } from "@/components/icones";
 import { lien } from "@/components/styles";
 import { NOMS_FORMATS } from "@/lib/documents/fichiers";
-import type { DocumentComplet, ResumeDocument } from "@/lib/donnees/documents";
+import type {
+  DocumentComplet,
+  Extrait,
+  ResumeDocument,
+} from "@/lib/donnees/documents";
 
 const badge =
   "inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-small leading-none";
@@ -40,12 +44,13 @@ function Etiquette({ children }: { children: ReactNode }) {
   );
 }
 
-/** Visibilité, format, catégorie, auteur et date : dans la liste, le volet et la page. */
+/** Visibilité, format, catégorie, auteur et dates : dans la liste, le volet et la page. */
 export function InfosDocument({
-  document: { visibilite, format, categorie, auteur, quand },
+  document: { visibilite, format, categorie, auteur, quand, modifie_le, modifie_par },
   filtre,
 }: {
-  document: ResumeDocument;
+  document: ResumeDocument &
+    Partial<Pick<DocumentComplet, "modifie_le" | "modifie_par">>;
   /** Dans la liste, l'adresse qui ne montre que cette catégorie. */
   filtre?: string;
 }) {
@@ -67,7 +72,47 @@ export function InfosDocument({
       <span className="text-small text-text-muted wrap-anywhere">
         {auteur} · {quand}
       </span>
+      {modifie_le && (
+        <span className="text-small text-text-muted wrap-anywhere">
+          Modifié {modifie_par && `par ${modifie_par} `}le {modifie_le}
+        </span>
+      )}
     </div>
+  );
+}
+
+/** Un texte, avec les mots cherchés surlignés. */
+export function TexteSurligne({ extrait }: { extrait: Extrait }) {
+  return extrait.map(({ texte, trouve }, rang) =>
+    trouve ? (
+      <mark key={rang} className="rounded-sm bg-highlight px-0.5 text-text">
+        {texte}
+      </mark>
+    ) : (
+      texte
+    ),
+  );
+}
+
+/** Après une recherche : les mots-clés trouvés, et le passage du texte. */
+export function ExtraitDocument({
+  document: { mots_cles_trouves, extrait },
+}: {
+  document: ResumeDocument;
+}) {
+  return (
+    <>
+      {!!mots_cles_trouves?.length && (
+        <p className="text-small wrap-anywhere text-text-muted">
+          Mots-clés : <TexteSurligne extrait={mots_cles_trouves} />
+        </p>
+      )}
+      {!!extrait?.length && (
+        <p className="border-l-[3px] border-ai-border pl-2.5 text-label font-normal wrap-anywhere text-text-muted">
+          <TexteSurligne extrait={extrait} />
+        </p>
+      )}
+    </>
   );
 }
 

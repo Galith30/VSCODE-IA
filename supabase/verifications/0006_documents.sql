@@ -45,6 +45,11 @@ declare
   lea constant uuid := gen_random_uuid();
   bruno constant uuid := gen_random_uuid();
   chef constant uuid := gen_random_uuid();
+  -- Depuis la migration 0011, l'administrateur gère tous les documents partagés : son
+  -- script est le 0011. Ici, le troisième compte est alors un autre collaborateur.
+  avec_0011 constant boolean := to_regprocedure('public.est_administrateur()') is not null;
+  nom_chef constant text :=
+    case when avec_0011 then 'Un autre collaborateur' else 'L''administrateur' end;
   ajouter constant text :=
     'insert into public.documents (titre, texte, categorie_id, mots_cles) '
     'values (%L, %s, %L, %L) returning id';
@@ -81,9 +86,10 @@ begin
     from unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE',
                       'REFERENCES', 'TRIGGER', 'MAINTAIN']) as d (droit)
     where has_table_privilege(essai.nom_role, 'public.' || essai.nom_table, d.droit)
-      -- Supprimer ses documents vient de la migration 0008, qui a son script.
-      and not (essai.nom_role = 'authenticated' and essai.nom_table = 'documents'
-               and d.droit = 'DELETE');
+      -- Supprimer vient des migrations 0008 (documents) et 0011 (catégories), qui ont
+      -- leur script.
+      and not (essai.nom_role = 'authenticated' and d.droit = 'DELETE'
+               and (essai.nom_table = 'documents' or avec_0011));
     insert into resultats (test, reussi, detail)
     values ('Droits sur ' || essai.nom_table || ' : ' || essai.nom_role,
             valeur = essai.attendu,
@@ -102,6 +108,9 @@ begin
     and c.column_name not in ('format', 'fichier', 'nom_fichier', 'visibilite')
     -- Modifier ses documents vient de la migration 0008.
     and not (r.nom_role = 'authenticated' and c.table_name = 'documents' and d.droit = 'UPDATE')
+    -- Le nom des catégories vient de la migration 0011.
+    and not (r.nom_role = 'authenticated' and c.table_name = 'categories'
+             and c.column_name = 'nom' and avec_0011)
     and has_column_privilege(r.nom_role, 'public.' || c.table_name, c.column_name, d.droit);
   insert into resultats (test, reussi, detail)
   values ('On écrit seulement le titre, le texte, la catégorie et les mots-clés',
@@ -138,7 +147,7 @@ begin
      'verification-b-' || bruno || '@example.invalid', '{"nom": "Compte Fictif B"}'),
     (chef, 'authenticated', 'authenticated',
      'verification-c-' || chef || '@example.invalid', '{"nom": "Compte Fictif C"}');
-  update public.profils set role = 'administrateur' where id = chef;
+  update public.profils set role = 'administrateur' where id = chef and not avec_0011;
 
   select id into facturation from public.categories where nom = 'Facturation';
   select id into procedures from public.categories where nom = 'Procédures';
@@ -256,7 +265,7 @@ begin
 
   for essai in
     select j.nom_joueur, j.joueur, e.nom, e.commande
-    from (values ('B', bruno), ('L''administrateur', chef)) as j (nom_joueur, joueur),
+    from (values ('B', bruno), (nom_chef, chef)) as j (nom_joueur, joueur),
          (values
       ('ne change pas le document de A',
        format('update public.documents set titre = ''pris'' where id = %L returning id', document_a)),

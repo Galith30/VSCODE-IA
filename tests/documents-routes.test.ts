@@ -127,7 +127,7 @@ it("ne lit rien sans session, et signale une panne", async () => {
 
 it("signale une réponse inattendue de la base au lieu d'une liste vide", async () => {
   rpc.mockResolvedValue({ data: { total: 0 }, error: null });
-  expect(await listerDocuments({ categorie: null, lesMiens: false, nombre: 20 })).toBeNull();
+  expect(await listerDocuments({ recherche: "", categorie: null, lesMiens: false, nombre: 20 })).toBeNull();
 });
 
 it("dépose le fichier dans le dossier de la personne connectée, puis ajoute le document", async () => {
@@ -175,6 +175,7 @@ it("n'ajoute pas de document si le dépôt du fichier échoue", async () => {
 const complet = {
   id: ID, titre: "Congés d'été & tarifs 2026/2027 ?", texte: "J+35", format: "pdf", nom_fichier: null, auteur: "Karim",
   categorie: { id: ID, nom: "Facturation" }, mots_cles: [], visibilite: "partage", ajoute_le: "2026-12-27T10:00:00Z", modifiable: false,
+  modifie_par: null, modifie_le: null,
 };
 const lu = (changement: object = {}) => rpc.mockResolvedValue({ data: { ...complet, ...changement }, error: null });
 

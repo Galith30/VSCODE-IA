@@ -57,6 +57,14 @@ Second lot du sprint 4, écrit le 2026-12-28 :
 | 10 | 2.8 — Ranger un dossier client dans son espace |
 | 11 | 2.9 — Gérer ses dossiers clients sans perdre son travail |
 
+Premier lot du sprint 5, écrit le 2026-12-29 :
+
+| Fiche | Story |
+| --- | --- |
+| 12 | 2.10 — Chercher par mots exacts |
+| 13 | 2.11 — Gérer tous les documents partagés |
+| 14 | 2.12 — Gérer les catégories |
+
 ## Requirements
 
 - **E02-REQ-01 — Ajout d'un texte :** QUAND un utilisateur envoie un titre, un texte et une catégorie, l'application doit enregistrer le document et ouvrir sa page, avec son nom et la date.
@@ -91,3 +99,14 @@ Second lot du sprint 4, écrit le 2026-12-28 :
 - **E02-REQ-30 — Gestion personnelle :** QUAND l'auteur modifie, remplace ou supprime un dossier, espace ouvert, l'application doit l'enregistrer comme pour un document partagé.
 - **E02-REQ-31 — Saisie protégée :** SI l'espace se verrouille pendant la saisie d'un dossier, ALORS l'application doit masquer la saisie, puis la rendre après le bon code.
 - **E02-REQ-32 — Visibilité définitive :** La base doit refuser de changer la visibilité d'un document.
+- **E02-REQ-33 — Recherche :** QUAND un utilisateur cherche des mots, l'application doit montrer les documents partagés qui les contiennent tous, dans le titre, les mots-clés ou le texte, avec un extrait.
+- **E02-REQ-34 — Recherche en français :** La recherche doit ignorer les accents, les majuscules et la différence entre singulier et pluriel.
+- **E02-REQ-35 — Recherche personnelle :** La recherche doit rendre un dossier personnel seulement à son auteur, seulement dans son espace, et seulement s'il est ouvert.
+- **E02-REQ-36 — Administrateur :** La base doit permettre à l'administrateur de modifier, reclasser et supprimer tout document partagé, et d'en remplacer le fichier.
+- **E02-REQ-37 — Modifié par :** QUAND un document change, la base doit noter qui l'a changé et quand, et sa page doit l'afficher.
+- **E02-REQ-38 — Limite de l'administrateur :** La base doit refuser à l'administrateur tout accès aux dossiers personnels des autres et à leurs fichiers.
+- **E02-REQ-39 — Administration réservée :** SI la personne n'est pas administrateur, ALORS la page doit être introuvable et la base doit refuser.
+- **E02-REQ-40 — Catégories :** QUAND l'administrateur crée ou renomme une catégorie, l'application doit la montrer aussitôt dans l'ajout et dans le filtre.
+- **E02-REQ-41 — Nom déjà pris :** SI le nom existe déjà, ALORS la base doit le refuser et l'application doit écrire « Cette catégorie existe déjà. »
+- **E02-REQ-42 — Catégorie utilisée :** SI une catégorie contient des documents, ALORS la base doit refuser de la supprimer.
+- **E02-REQ-43 — Dossiers clients :** La base doit refuser de renommer ou de supprimer « Dossiers clients », et ne doit pas en donner le nombre.

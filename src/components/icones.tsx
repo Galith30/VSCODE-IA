@@ -122,6 +122,17 @@ export const IconeTelecharger = (props: Props) => (
     <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16" />
   </Icone>
 );
+export const IconeLoupe = (props: Props) => (
+  <Icone {...props}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.5 15.5 5 5" />
+  </Icone>
+);
+export const IconeCategorie = (props: Props) => (
+  <Icone {...props}>
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  </Icone>
+);
 export const IconeFiltre = (props: Props) => (
   <Icone {...props}>
     <path d="M4 6h16M7 12h10M10 18h4" />

@@ -179,3 +179,52 @@ hitl = false
 risk = "high"
 references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-3, AD-7)"]
 refine = true
+
+# Premier lot du sprint 5, écrit le 2026-12-29.
+[[entry]]
+id = 12
+type = "story"
+title = "2.10 — Chercher par mots exacts"
+description = "Une recherche en français dans le titre, les mots-clés et le texte, avec un extrait."
+verify = "Un mot du dossier d'un collègue ne donne rien ; mes dossiers se cherchent seulement dans mon espace ouvert."
+covers = ["E02-REQ-33", "E02-REQ-34", "E02-REQ-35"]
+okrs = ["OKR-4"]
+invariants = ["INV-3", "INV-5", "INV-33"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [11]
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-3, AD-8)"]
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "2.11 — Gérer tous les documents partagés"
+description = "L'administrateur modifie, reclasse et supprime tout document partagé."
+verify = "B ne touche à rien chez A ; l'administrateur ne voit ni ne change aucun dossier personnel de A."
+covers = ["E02-REQ-36", "E02-REQ-37", "E02-REQ-38", "E02-REQ-39"]
+okrs = ["OKR-4"]
+invariants = ["INV-10", "INV-11", "INV-12", "INV-21", "INV-32"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [12]
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-3, AD-7)"]
+refine = true
+
+[[entry]]
+id = 14
+type = "story"
+title = "2.12 — Gérer les catégories"
+description = "L'administrateur crée, renomme et supprime des catégories."
+verify = "Nom en double et catégorie utilisée refusés ; « Dossiers clients » intouchable et sans nombre."
+covers = ["E02-REQ-40", "E02-REQ-41", "E02-REQ-42", "E02-REQ-43"]
+okrs = []
+invariants = ["INV-12", "INV-21", "INV-31"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [13]
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2)"]
+refine = true

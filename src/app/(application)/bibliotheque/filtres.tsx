@@ -9,19 +9,23 @@ import {
 } from "react";
 
 import { styleCase } from "@/components/champ";
+import { ChampRecherche } from "@/components/documents/champ-recherche";
 import { IconeFiltre } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
+import { BIBLIOTHEQUE } from "@/lib/adresses";
 import { PAS, adresseBibliotheque, type Filtres } from "@/lib/documents/filtres";
 import type { Categorie } from "@/lib/donnees/documents";
 
 type Props = {
   categories: Categorie[];
   filtres: Filtres;
+  /** L'adresse de la page : la bibliothèque ou l'administration. */
+  page: string;
   children: ReactNode;
 };
 
-/** Les filtres changent l'adresse de la page ; la liste suit. */
-export function FiltresBibliotheque({ categories, filtres, children }: Props) {
+/** La recherche et les filtres changent l'adresse de la page ; la liste suit. */
+export function FiltresBibliotheque({ categories, filtres, page, children }: Props) {
   const { replace } = useRouter();
   const [enCours, demarrer] = useTransition();
   // Le choix s'affiche tout de suite, avant la réponse du serveur.
@@ -33,11 +37,17 @@ export function FiltresBibliotheque({ categories, filtres, children }: Props) {
     demarrer(() => {
       const suivant = { ...choix, ...changement, nombre: PAS };
       setChoix(suivant);
-      replace(adresseBibliotheque(suivant), { scroll: false });
+      replace(adresseBibliotheque(suivant, page), { scroll: false });
     });
 
   return (
     <div className="grid gap-4">
+      <ChampRecherche
+        libelle="Rechercher dans les documents partagés"
+        valeur={choix.recherche}
+        enCours={enCours}
+        onChercher={(recherche) => filtrer({ recherche })}
+      />
       <button
         type="button"
         aria-expanded={deplie}
@@ -71,17 +81,19 @@ export function FiltresBibliotheque({ categories, filtres, children }: Props) {
             ))}
           </select>
         </label>
-        <label className="flex min-h-11 items-center gap-2.5 text-label md:min-h-10">
-          <input
-            type="checkbox"
-            checked={choix.lesMiens}
-            onChange={(evenement) =>
-              filtrer({ lesMiens: evenement.target.checked })
-            }
-            className="size-[18px] shrink-0 accent-primary"
-          />
-          Mes documents seulement
-        </label>
+        {page === BIBLIOTHEQUE && (
+          <label className="flex min-h-11 items-center gap-2.5 text-label md:min-h-10">
+            <input
+              type="checkbox"
+              checked={choix.lesMiens}
+              onChange={(evenement) =>
+                filtrer({ lesMiens: evenement.target.checked })
+              }
+              className="size-[18px] shrink-0 accent-primary"
+            />
+            Mes documents seulement
+          </label>
+        )}
       </div>
       <div
         aria-busy={enCours}

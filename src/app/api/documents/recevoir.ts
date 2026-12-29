@@ -34,7 +34,9 @@ async function lireCorps(request: Request): Promise<Corps | null> {
 
 async function lireOctets(
   fichier: File,
-): Promise<Omit<FichierRecu, "auteur"> | { erreur: string }> {
+): Promise<
+  Omit<FichierRecu, "auteur" | "administrateur"> | { erreur: string }
+> {
   const { format, erreur } = controlerFichier(fichier);
   if (!format) return { erreur };
   const octets = await fichier.arrayBuffer();
@@ -76,6 +78,7 @@ export async function recevoirDocument<Saisie>(
   const corps = await lireCorps(request).catch(() => null);
   if (!corps) return new Response(null, { status: 400 });
   const { saisie, fichier } = corps;
+  const { id: auteur, role } = connexion.profil;
 
   const lue = valider(saisie, fichier !== null);
   if (!lue.ok) return repondre({ etat: "refuse", erreurs: lue.erreurs });
@@ -86,7 +89,7 @@ export async function recevoirDocument<Saisie>(
   return repondre(
     await enregistrer(
       lue.donnees,
-      recu && { ...recu, auteur: connexion.profil.id },
+      recu && { ...recu, auteur, administrateur: role === "administrateur" },
     ),
   );
 }

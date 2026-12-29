@@ -43,6 +43,11 @@ declare
   lea constant uuid := gen_random_uuid();
   bruno constant uuid := gen_random_uuid();
   chef constant uuid := gen_random_uuid();
+  -- Depuis la migration 0011, l'administrateur gère tous les documents partagés : son
+  -- script est le 0011. Ici, le troisième compte est alors un autre collaborateur.
+  avec_0011 constant boolean := to_regprocedure('public.est_administrateur()') is not null;
+  nom_chef constant text :=
+    case when avec_0011 then 'Un autre collaborateur' else 'L''administrateur' end;
   fichier_a constant text := lea || '/' || gen_random_uuid() || '.pdf';
   nouveau_a constant text := lea || '/' || gen_random_uuid() || '.txt';
   depot_a constant text := lea || '/' || gen_random_uuid() || '.md';
@@ -91,8 +96,10 @@ begin
                     order by schemaname, cmd)
   into valeur
   from pg_policies
-  where (schemaname = 'public' and tablename = 'documents')
-     or (schemaname = 'storage' and tablename in ('objects', 'buckets'));
+  where ((schemaname = 'public' and tablename = 'documents')
+     or (schemaname = 'storage' and tablename in ('objects', 'buckets')))
+    -- Le dépôt par l'administrateur vient de la migration 0011, qui a son script.
+    and policyname <> 'Documents : l''administrateur dépose chez l''auteur d''un partagé';
   insert into resultats (test, reussi, detail)
   values ('Le nombre et les rôles des règles d''accès n''ont pas changé : quatre et quatre',
           valeur = 'public DELETE authenticated, public INSERT authenticated, '
@@ -126,7 +133,7 @@ begin
      'verification-b-' || bruno || '@example.invalid', '{"nom": "Compte Fictif B"}'),
     (chef, 'authenticated', 'authenticated',
      'verification-c-' || chef || '@example.invalid', '{"nom": "Compte Fictif C"}');
-  update public.profils set role = 'administrateur' where id = chef;
+  update public.profils set role = 'administrateur' where id = chef and not avec_0011;
   select id into facturation from public.categories where nom = 'Facturation';
 
   insert into storage.objects (bucket_id, name)
@@ -146,7 +153,7 @@ begin
 
   for essai in
     select j.nom_joueur, j.joueur, e.nom, e.commande
-    from (values ('B', bruno), ('L''administrateur', chef)) as j (nom_joueur, joueur),
+    from (values ('B', bruno), (nom_chef, chef)) as j (nom_joueur, joueur),
          (values
       ('ne change pas le nom du fichier de A',
        format('update public.documents set nom_fichier = ''pris.pdf'' where id = %L returning id', pdf_a)),

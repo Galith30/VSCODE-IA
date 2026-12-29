@@ -232,10 +232,11 @@ function LienMenu(props: LienProps) {
 
 /** L'espace personnel et la page d'un document font partie de la bibliothèque. */
 function estDansLaRubrique(adresse: string, rubrique: string): boolean {
-  if (adresse === rubrique) return true;
+  if (rubrique === ACCUEIL) return adresse === ACCUEIL;
   return (
-    rubrique === BIBLIOTHEQUE &&
-    (adresse.startsWith(`${BIBLIOTHEQUE}/`) || adresse.startsWith("/documents/"))
+    adresse === rubrique ||
+    adresse.startsWith(`${rubrique}/`) ||
+    (rubrique === BIBLIOTHEQUE && adresse.startsWith("/documents/"))
   );
 }
 

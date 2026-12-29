@@ -13,9 +13,9 @@ import { NOMBRE_MAX } from "@/lib/documents/filtres";
 import { listerDocuments, listerDossiers } from "@/lib/donnees/documents";
 import { exigerProfil } from "@/lib/donnees/session";
 
-import { ListeDocuments } from "../liste";
 import { Onglets } from "../onglets";
 
+import { DossiersPersonnels } from "./dossiers-personnels";
 import { EspacePersonnel } from "./espace-personnel";
 
 export const metadata: Metadata = { title: "Mon espace personnel" };
@@ -77,15 +77,9 @@ function Dossiers({
     );
   }
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-text-muted">
-          {total} dossier{total > 1 ? "s" : ""}
-        </p>
-        {lienAjouter}
-      </div>
-      <ListeDocuments documents={documents} total={total} filtres={null} />
-    </>
+    <DossiersPersonnels documents={documents} total={total}>
+      {lienAjouter}
+    </DossiersPersonnels>
   );
 }
 
@@ -93,6 +87,7 @@ function Dossiers({
 async function Compteur() {
   await exigerProfil();
   const liste = await listerDocuments({
+    recherche: "",
     categorie: null,
     lesMiens: false,
     nombre: 0,

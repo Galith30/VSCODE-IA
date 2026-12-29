@@ -45,6 +45,11 @@ declare
   lea constant uuid := gen_random_uuid();
   bruno constant uuid := gen_random_uuid();
   chef constant uuid := gen_random_uuid();
+  -- Depuis la migration 0011, l'administrateur gère tous les documents partagés : son
+  -- script est le 0011. Ici, le troisième compte est alors un autre collaborateur.
+  avec_0011 constant boolean := to_regprocedure('public.est_administrateur()') is not null;
+  nom_chef constant text :=
+    case when avec_0011 then 'Un autre collaborateur' else 'L''administrateur' end;
   fichier_a constant text := lea || '/' || gen_random_uuid() || '.pdf';
   seul_a constant text := lea || '/' || gen_random_uuid() || '.pdf';
   fichier_b constant text := bruno || '/' || gen_random_uuid() || '.txt';
@@ -98,7 +103,10 @@ begin
   select string_agg(tablename || ' ' || cmd || ' ' || array_to_string(roles, '+'), ', '
                     order by tablename, cmd)
   into valeur
-  from pg_policies where schemaname = 'storage' and tablename in ('objects', 'buckets');
+  from pg_policies
+  where schemaname = 'storage' and tablename in ('objects', 'buckets')
+    -- Le dépôt par l'administrateur vient de la migration 0011, qui a son script.
+    and policyname <> 'Documents : l''administrateur dépose chez l''auteur d''un partagé';
   insert into resultats (test, reussi, detail)
   values ('Les règles des fichiers sont celles prévues, pour un utilisateur connecté',
           coalesce(valeur, '') in (
@@ -140,7 +148,7 @@ begin
      'verification-b-' || bruno || '@example.invalid', '{"nom": "Compte Fictif B"}'),
     (chef, 'authenticated', 'authenticated',
      'verification-c-' || chef || '@example.invalid', '{"nom": "Compte Fictif C"}');
-  update public.profils set role = 'administrateur' where id = chef;
+  update public.profils set role = 'administrateur' where id = chef and not avec_0011;
   select id into procedures from public.categories where nom = 'Procédures';
 
   for essai in
@@ -179,7 +187,7 @@ begin
     select * from (values
       ('B lit le fichier du document partagé de A', bruno, fichier_a, '1'),
       ('B ne lit pas le fichier de A qui n''a pas de document', bruno, seul_a, '0'),
-      ('L''administrateur non plus', chef, seul_a, '0'),
+      (nom_chef || ' non plus', chef, seul_a, '0'),
       ('A non plus : un fichier sans document n''est lisible par personne', lea, seul_a, '0')
     ) as e (nom, compte, chemin, attendu)
   loop
@@ -238,7 +246,7 @@ begin
 
   for essai in
     select j.nom_joueur, j.joueur, e.nom, e.commande
-    from (values ('B', bruno), ('L''administrateur', chef)) as j (nom_joueur, joueur),
+    from (values ('B', bruno), (nom_chef, chef)) as j (nom_joueur, joueur),
          (values
       ('ne renomme pas le fichier de A',
        format('update storage.objects set name = name || ''x'' where name = %L returning id', fichier_a)),
@@ -262,7 +270,7 @@ begin
 
   for essai in
     select j.nom_joueur, j.joueur, e.nom, e.commande
-    from (values ('B', bruno), ('L''administrateur', chef)) as j (nom_joueur, joueur),
+    from (values ('B', bruno), (nom_chef, chef)) as j (nom_joueur, joueur),
          (values
       ('ne détache pas le document de A de son fichier',
        format('update public.documents set format = ''texte'', fichier = null where id = %L returning id',

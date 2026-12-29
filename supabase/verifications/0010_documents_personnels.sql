@@ -152,8 +152,10 @@ begin
                     order by schemaname, cmd)
   into valeur
   from pg_policies
-  where (schemaname = 'public' and tablename = 'documents')
-     or (schemaname = 'storage' and tablename in ('objects', 'buckets'));
+  where ((schemaname = 'public' and tablename = 'documents')
+     or (schemaname = 'storage' and tablename in ('objects', 'buckets')))
+    -- Le dépôt par l'administrateur vient de la migration 0011, qui a son script.
+    and policyname <> 'Documents : l''administrateur dépose chez l''auteur d''un partagé';
   insert into resultats (test, reussi, detail)
   values ('Quatre règles pour les documents, quatre pour les fichiers, aucune autre',
           valeur = 'public DELETE authenticated, public INSERT authenticated, '
@@ -298,12 +300,14 @@ begin
       ('ne devient pas l''auteur du dossier de A',
        format('update public.documents set auteur_id = auth.uid() where id = %L returning id', dossier_a)),
       ('ne modifie pas tous les dossiers d''un coup',
-       'with m as (update public.documents set titre = titre where auteur_id <> auth.uid() returning 1) '
+       'with m as (update public.documents set titre = titre '
+       'where auteur_id <> auth.uid() and visibilite = ''personnel'' returning 1) '
        'select nullif(count(*), 0) from m'),
       ('ne supprime pas le dossier de A',
        format('delete from public.documents where id = %L returning id', dossier_a)),
       ('ne supprime pas tous les dossiers d''un coup',
-       'with m as (delete from public.documents where auteur_id <> auth.uid() returning 1) '
+       'with m as (delete from public.documents '
+       'where auteur_id <> auth.uid() and visibilite = ''personnel'' returning 1) '
        'select nullif(count(*), 0) from m'),
       ('ne range rien dans l''espace de A',
        format('insert into public.documents (titre, texte, visibilite, espace_id) '

@@ -3,15 +3,20 @@ import { Activity, act, type ComponentProps, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-const { push, replace, refresh } = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
+const { push, replace, refresh, chercher } = vi.hoisted(() => ({
+  push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), chercher: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace, refresh, bfcacheId: "essai" }),
 }));
 vi.mock("@/components/espace/contexte-espace", () => import("./faux-espace"));
 vi.mock("server-only", () => ({}));
+vi.mock("@/app/(application)/admin/actions", () => ({}));
+vi.mock("@/app/(application)/bibliotheque/personnel/actions", () => ({ chercher }));
 vi.mock("@/app/(application)/documents/actions", () => ({ supprimer: vi.fn() }));
 
 import { ListeDocuments } from "@/app/(application)/bibliotheque/liste";
+import { DossiersPersonnels } from "@/app/(application)/bibliotheque/personnel/dossiers-personnels";
 import { FormulaireDocument } from "@/app/(application)/documents/formulaire-document";
 import { AttendreOuverture, GardePersonnel } from "@/components/espace/garde-personnel";
 
@@ -128,6 +133,49 @@ test("« Afficher plus » ne met pas le nombre de dossiers dans l'adresse", asyn
   await cliquer(bouton("Afficher plus"));
   expect(page.querySelectorAll("li h2")).toHaveLength(25);
   expect(replace).not.toHaveBeenCalled();
+});
+
+test("chercher dans ses dossiers : ni les mots, ni les résultats ne restent après le verrouillage", async () => {
+  const documents = ["Dupont", "Martin"].map((titre) => ({
+    id: titre, titre, format: "texte" as const, auteur: "Léa",
+    categorie: dossier.categorie, visibilite: "personnel" as const, quand: "hier", modifiable: true,
+  }));
+  const extrait = [{ texte: "Le ", trouve: false }, { texte: "budget", trouve: true }];
+  const ecran = (liste: typeof documents) => (
+    <GardePersonnel>
+      <DossiersPersonnels documents={liste} total={liste.length}>{null}</DossiersPersonnels>
+    </GardePersonnel>
+  );
+  const valider = () => act(async () => { trouver("form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+  await montrer(ecran(documents));
+  expect(trouver("[role=status]").textContent).toBe("2 dossiers");
+
+  chercher.mockResolvedValue({ etat: "trouve", total: 1, documents: [{ ...documents[1], extrait, titre_trouve: extrait, mots_cles_trouves: extrait }] });
+  await taper("form input", "budgets");
+  await valider();
+  expect(chercher.mock.calls).toEqual([["budgets"]]);
+  expect(trouver("[role=status]").textContent).toBe("1 dossier pour « budgets »");
+  expect(trouver("mark").textContent).toBe("budget");
+  // Les mots ne vont jamais dans l'adresse.
+  expect(replace).not.toHaveBeenCalled();
+  // Supprimé depuis les résultats, le dossier les quitte aussi.
+  await montrer(ecran([documents[0]]));
+  expect(page.textContent).toContain("Aucun dossier ne correspond à « budgets »");
+  await montrer(ecran(documents));
+  // Ajouté sur un autre appareil : absent de la liste, mais trouvé.
+  chercher.mockResolvedValue({ etat: "trouve", total: 1, documents: [{ ...documents[0], id: "ailleurs", titre: "Durand" }] });
+  await valider();
+  expect(page.textContent).toContain("Durand");
+
+  chercher.mockResolvedValue({ etat: "panne" });
+  await valider();
+  expect(page.textContent).toContain("Impossible de chercher pour le moment");
+
+  await espace({ etat: "verrouille" });
+  expect(contenu()).not.toMatch(/budget|Martin|Dupont/);
+  await espace({ etat: "ouvert", fenetre: null });
+  expect(trouver<HTMLInputElement>("form input").value).toBe("");
+  expect(trouver("[role=status]").textContent).toBe("2 dossiers");
 });
 
 test("une erreur déjà corrigée ne revient pas après le masquage", async () => {

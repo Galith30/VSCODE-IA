@@ -1,7 +1,7 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.8.0
+version: 1.9.0
 status: final
 created: 2026-12-22
 updated: 2026-12-29
@@ -298,6 +298,13 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Dossiers personnels [2026-12-28, stories 2.8 et 2.9, migration 0010] :** chaque dossier est relié à l'espace de son auteur. La base remplit elle-même l'espace et la catégorie, et refuse tout changement de visibilité, dans les deux sens. Elle efface puis arrête les statistiques sur les documents : l'API de Supabase en tirait une estimation du nombre de dossiers de l'équipe. Il ne reste qu'un ordre de grandeur très large de toute la table (environ une ligne annoncée pour 150 documents), jamais par personne. Un lien de téléchargement signé pendant que l'espace est ouvert reste valable après le verrouillage, jusqu'à la fin de sa durée : 60 secondes dans l'application.
 - **À l'écran :** quand l'espace se verrouille, le contenu personnel est retiré de la page, même sans réseau, et des pages que Next.js garde en mémoire. L'onglet du navigateur affiche « Dossier client », jamais le titre.
 - **Pourquoi :** l'écran peut être trompé, pas la base.
+
+### Recherche et administration [2026-12-29, stories 2.10 à 2.12, migration 0011]
+- **Recherche par mots exacts :** une seule fonction, `chercher_documents` (AD-8), exécutée avec les droits de la personne. Une portée sépare les documents partagés et mes dossiers ; elle ne rend rien si l'espace n'est pas ouvert. Le français de PostgreSQL est complété par `texte_a_chercher`, sans extension.
+- **Mots personnels :** la recherche dans l'espace passe par une action du serveur. Les mots ne vont ni dans l'adresse de la page, ni dans un journal.
+- **Administrateur :** les règles de modification et de suppression l'acceptent pour un document partagé seulement. L'auteur ne change pas, et le fichier reste dans le dossier de l'auteur.
+- **Fichiers :** la table fermée `fichiers_liberes` note les fichiers que des documents partagés n'utilisent plus. L'administrateur efface seulement ceux-là, ou un fichier qu'il vient de déposer et qui ne sert pas.
+- **« Modifié par » et la date** sont écrits par la base, à chaque vrai changement.
 
 ### AD-4 — Le code à 6 chiffres est vérifié par le serveur seul
 - **Concerne :** E01 (INV-6, INV-8, INV-23 à INV-25).

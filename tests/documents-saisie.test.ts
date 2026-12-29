@@ -71,7 +71,7 @@ describe("les mots-clés tapés un par un", () => {
 
 describe("les filtres dans l'adresse", () => {
   it("relit ce qu'il écrit", () => {
-    const filtres = { categorie: CATEGORIE, lesMiens: true, nombre: 40 };
+    const filtres = { recherche: "congés payés", categorie: CATEGORIE, lesMiens: true, nombre: 40 };
     const url = new URL(adresseBibliotheque(filtres), "http://localhost");
     expect(url.pathname).toBe("/bibliotheque");
     expect(lireFiltres(Object.fromEntries(url.searchParams))).toEqual(filtres);
@@ -86,6 +86,7 @@ describe("les filtres dans l'adresse", () => {
     [{ nombre: ["40", "60"] }, PAS],
   ])("ignore une valeur étrange : %j", (parametres, nombre) => {
     expect(lireFiltres({ ...parametres, categorie: "' or 1=1", mes: "non" })).toEqual({
+      recherche: "",
       categorie: null,
       lesMiens: false,
       nombre,

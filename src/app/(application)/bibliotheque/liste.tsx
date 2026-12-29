@@ -5,17 +5,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 
 import { ActionsDocument } from "@/components/documents/actions-document";
-import { InfosDocument } from "@/components/documents/elements";
+import {
+  ExtraitDocument,
+  InfosDocument,
+  TexteSurligne,
+} from "@/components/documents/elements";
 import { IconeRoue } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
-import { adresseDocument } from "@/lib/adresses";
+import { BIBLIOTHEQUE, adresseDocument } from "@/lib/adresses";
 import {
   NOMBRE_MAX,
   PAS,
   adresseBibliotheque,
   type Filtres,
 } from "@/lib/documents/filtres";
-import type { ResumeDocument } from "@/lib/donnees/documents";
+import type { Categorie, ResumeDocument } from "@/lib/donnees/documents";
 
 import { VoletDocument } from "./volet-document";
 
@@ -28,9 +32,19 @@ type Props = {
    * l'adresse, encore visible une fois l'espace verrouillé, ne dit pas leur nombre.
    */
   filtres: Filtres | null;
+  /** L'adresse de la page qui montre cette liste. */
+  page?: string;
+  /** Dans l'administration : ajoute « Changer de catégorie ». */
+  categories?: Categorie[];
 };
 
-export function ListeDocuments({ documents: recus, total, filtres }: Props) {
+export function ListeDocuments({
+  documents: recus,
+  total,
+  filtres,
+  page = BIBLIOTHEQUE,
+  categories,
+}: Props) {
   const { replace } = useRouter();
   const [enCours, demarrer] = useTransition();
   const [montres, setMontres] = useState(PAS);
@@ -61,7 +75,9 @@ export function ListeDocuments({ documents: recus, total, filtres }: Props) {
     const nombre = documents.length + PAS;
     if (!filtres) return setMontres(nombre);
     demarrer(() =>
-      replace(adresseBibliotheque({ ...filtres, nombre }), { scroll: false }),
+      replace(adresseBibliotheque({ ...filtres, nombre }, page), {
+        scroll: false,
+      }),
     );
   };
 
@@ -71,7 +87,10 @@ export function ListeDocuments({ documents: recus, total, filtres }: Props) {
         {documents.map((document) => (
           <li
             key={document.id}
-            className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 shadow-flat md:flex-row md:items-center ${
+            className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 shadow-flat ${
+              // Avec quatre boutons, ils passent sous le titre.
+              categories ? "" : "md:flex-row md:items-center"
+            } ${
               document.visibilite === "personnel"
                 ? "border-personal-border"
                 : "border-border"
@@ -97,23 +116,34 @@ export function ListeDocuments({ documents: recus, total, filtres }: Props) {
                   }}
                   className="inline-flex min-h-11 items-center wrap-anywhere text-primary hover:text-primary-hover hover:underline md:min-h-6"
                 >
-                  {document.titre}
+                  {document.titre_trouve ? (
+                    // Un seul bloc : le lien aligne ses enfants, sinon il collerait les mots.
+                    <span>
+                      <TexteSurligne extrait={document.titre_trouve} />
+                    </span>
+                  ) : (
+                    document.titre
+                  )}
                 </Link>
               </h2>
               <InfosDocument
                 document={document}
                 filtre={
                   filtres
-                    ? adresseBibliotheque({
-                        ...filtres,
-                        categorie: document.categorie.id,
-                        nombre: PAS,
-                      })
+                    ? adresseBibliotheque(
+                        {
+                          ...filtres,
+                          categorie: document.categorie.id,
+                          nombre: PAS,
+                        },
+                        page,
+                      )
                     : undefined
                 }
               />
+              <ExtraitDocument document={document} />
             </div>
-            <ActionsDocument document={document} />
+            <ActionsDocument document={document} categories={categories} />
           </li>
         ))}
       </ul>
@@ -130,7 +160,7 @@ export function ListeDocuments({ documents: recus, total, filtres }: Props) {
           </button>
         ) : (
           <p className="text-center text-text-muted">
-            Seuls les {NOMBRE_MAX} documents les plus récents sont affichés.
+            Seuls les {NOMBRE_MAX} premiers documents sont affichés.
             {filtres && " Choisissez une catégorie pour voir les autres."}
           </p>
         ))}

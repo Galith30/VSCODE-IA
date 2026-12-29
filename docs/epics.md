@@ -441,10 +441,10 @@ En tant que collaborateur, je veux modifier et supprimer mes dossiers clients, a
 
 En tant que collaborateur, je veux chercher un mot, afin de retrouver un document sans parcourir toute la liste.
 
-- [ ] Un mot présent dans le titre, les mots-clés ou le texte fait apparaître le bon document, avec un extrait.
-- [ ] Les filtres s'appliquent aussi aux résultats.
-- [ ] Un mot absent affiche « Aucun document ne correspond » et « Effacer les filtres ».
-- [ ] Un mot du dossier personnel d'un collègue ne donne aucun résultat ; mes propres dossiers se cherchent seulement dans mon espace ouvert.
+- [x] Un mot présent dans le titre, les mots-clés ou le texte fait apparaître le bon document, avec un extrait.
+- [x] Les filtres s'appliquent aussi aux résultats.
+- [x] Un mot absent affiche « Aucun document ne correspond » et « Effacer les filtres ».
+- [x] Un mot du dossier personnel d'un collègue ne donne aucun résultat ; mes propres dossiers se cherchent seulement dans mon espace ouvert.
 
 *Repères : CAP-7 (partie sans IA), INV-3, INV-33 (recherche de secours), OKR-4.*
 
@@ -452,12 +452,12 @@ En tant que collaborateur, je veux chercher un mot, afin de retrouver un documen
 
 En tant qu'administrateur, je veux modifier, reclasser et supprimer tout document partagé, afin de garder une base propre.
 
-- [ ] Je modifie le document d'un collaborateur ; sa page affiche « Modifié par » avec mon nom et la date.
-- [ ] « Changer de catégorie » déplace le document dans la bonne catégorie.
-- [ ] Je supprime le document partagé d'un collaborateur ; il disparaît de la bibliothèque, et son fichier n'est plus téléchargeable.
-- [ ] La liste d'administration ne montre aucun document personnel d'un autre.
-- [ ] En collaborateur, ces boutons et cette page restent inaccessibles.
-- [ ] Le script SQL joue B contre A : B, collaborateur, ne peut ni modifier, ni reclasser, ni supprimer un document partagé de A, ni son fichier. L'administrateur le peut, mais ne peut ni voir, ni modifier, ni supprimer un document personnel de A.
+- [x] Je modifie le document d'un collaborateur ; sa page affiche « Modifié par » avec mon nom et la date.
+- [x] « Changer de catégorie » déplace le document dans la bonne catégorie.
+- [x] Je supprime le document partagé d'un collaborateur ; il disparaît de la bibliothèque, et son fichier n'est plus téléchargeable.
+- [x] La liste d'administration ne montre aucun document personnel d'un autre.
+- [x] En collaborateur, ces boutons et cette page restent inaccessibles.
+- [x] Le script SQL joue B contre A : B, collaborateur, ne peut ni modifier, ni reclasser, ni supprimer un document partagé de A, ni son fichier. L'administrateur le peut, mais ne peut ni voir, ni modifier, ni supprimer un document personnel de A.
 
 *Repères : CAP-12, INV-10, INV-11, INV-12, INV-21.*
 
@@ -465,11 +465,11 @@ En tant qu'administrateur, je veux modifier, reclasser et supprimer tout documen
 
 En tant qu'administrateur, je veux créer, renommer et supprimer des catégories, afin que le classement reste clair.
 
-- [ ] Une catégorie créée ou renommée apparaît aussitôt dans le formulaire d'ajout et dans le filtre.
-- [ ] Un nom déjà pris est refusé avec « Cette catégorie existe déjà. »
-- [ ] Une catégorie qui contient des documents ne peut pas être supprimée.
-- [ ] « Dossiers clients » ne peut être ni renommée ni supprimée, et son nombre de documents n'est pas révélé.
-- [ ] En collaborateur, créer, renommer ou supprimer une catégorie est refusé, même sans passer par l'écran.
+- [x] Une catégorie créée ou renommée apparaît aussitôt dans le formulaire d'ajout et dans le filtre.
+- [x] Un nom déjà pris est refusé avec « Cette catégorie existe déjà. »
+- [x] Une catégorie qui contient des documents ne peut pas être supprimée.
+- [x] « Dossiers clients » ne peut être ni renommée ni supprimée, et son nombre de documents n'est pas révélé.
+- [x] En collaborateur, créer, renommer ou supprimer une catégorie est refusé, même sans passer par l'écran.
 
 *Repères : CAP-4, CAP-12, INV-12, INV-31.*
 

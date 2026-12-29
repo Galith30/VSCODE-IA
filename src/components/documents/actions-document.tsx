@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   useTransition,
+  type ReactNode,
 } from "react";
 
 import {
@@ -35,8 +36,10 @@ import {
   adresseConnexion,
   adresseModification,
 } from "@/lib/adresses";
-import type { ResumeDocument } from "@/lib/donnees/documents";
+import type { Categorie, ResumeDocument } from "@/lib/donnees/documents";
 import { ouvrirPage } from "@/lib/ouvrir-page";
+
+import { ChangerCategorie } from "./changer-categorie";
 
 import { useTelechargement } from "./telechargement";
 
@@ -50,17 +53,26 @@ const ERREURS = {
 };
 
 type Props = {
-  document: Pick<ResumeDocument, "id" | "titre" | "modifiable" | "visibilite">;
+  document: Pick<
+    ResumeDocument,
+    "id" | "titre" | "modifiable" | "visibilite" | "categorie"
+  >;
   /** Sur la page du document, la suppression ramène à la bibliothèque, ou à l'espace. */
   surSaPage?: boolean;
+  /** Dans l'administration seulement : ajoute « Changer de catégorie ». */
+  categories?: Categorie[];
 };
 
 /**
  * « Télécharger » pour toute personne qui peut lire le document ; « Modifier » et
- * « Supprimer » pour son auteur seulement. Sur téléphone, les boutons occupent
- * toute la largeur.
+ * « Supprimer » pour son auteur, et pour l'administrateur si le document est partagé.
+ * Sur téléphone, les boutons occupent toute la largeur.
  */
-export function ActionsDocument({ document, surSaPage = false }: Props) {
+export function ActionsDocument({
+  document,
+  surSaPage = false,
+  categories,
+}: Props) {
   const { id, titre, modifiable, visibilite } = document;
   const { etat, telecharger } = useTelechargement(id);
   return (
@@ -82,7 +94,11 @@ export function ActionsDocument({ document, surSaPage = false }: Props) {
             titre={titre}
             visibilite={visibilite}
             surSaPage={surSaPage}
-          />
+          >
+            {categories && (
+              <ChangerCategorie document={document} categories={categories} />
+            )}
+          </ActionsAuteur>
         )}
       </div>
       {(etat === "erreur" || etat === "verrouille") && (
@@ -104,7 +120,12 @@ function ActionsAuteur({
   titre,
   visibilite,
   surSaPage,
-}: Omit<Props["document"], "modifiable"> & { surSaPage: boolean }) {
+  children,
+}: Omit<Props["document"], "modifiable" | "categorie"> & {
+  surSaPage: boolean;
+  /** Entre « Modifier » et « Supprimer ». */
+  children?: ReactNode;
+}) {
   const personnel = visibilite === "personnel";
   const { replace, refresh } = useRouter();
   const annoncer = useMessageFlottant();
@@ -174,6 +195,7 @@ function ActionsAuteur({
         Modifier
         <span className="sr-only"> {titre}</span>
       </Link>
+      {children}
       <button
         type="button"
         onClick={() => setOuverte(true)}

@@ -100,7 +100,7 @@ it("espace verrouillé : lire, télécharger, modifier, remplacer et supprimer l
 
 it("verrouillé pendant un remplacement : le nouveau fichier est effacé, l'ancien reste", async () => {
   base({ document_verrouille: true });
-  maybeSingle.mockResolvedValueOnce({ data: { fichier: "ancien" }, error: null });
+  maybeSingle.mockResolvedValueOnce({ data: { fichier: "ancien", auteur_id: LEA }, error: null });
   expect(await envoyer(saisie, { modifier: true, fichier: true })).toEqual({ etat: "verrouille" });
   expect(remove.mock.calls).toEqual([[[upload.mock.calls[0][0]]]]);
 });

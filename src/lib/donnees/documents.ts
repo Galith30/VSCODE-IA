@@ -3,13 +3,13 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 
-import { formaterMoment } from "@/lib/dates";
+import { formaterJour, formaterMoment } from "@/lib/dates";
 import {
   TYPES_FICHIER,
   nomDuDocument,
   type FormatFichier,
 } from "@/lib/documents/fichiers";
-import type { Filtres } from "@/lib/documents/filtres";
+import { NOMBRE_MAX, type Filtres } from "@/lib/documents/filtres";
 import type { SaisieDocument, SaisieModification } from "@/lib/documents/saisie";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,7 +31,7 @@ const schemaResume = z.object({
   categorie: schemaCategorie,
   visibilite: z.enum(["partage", "personnel"]),
   ajoute_le: z.string(),
-  /** Montre « Modifier » et « Supprimer ». C'est la base qui protège (0008). */
+  /** Montre « Modifier » et « Supprimer ». C'est la base qui protège (0011). */
   modifiable: z.boolean(),
   format: z.enum(["texte", "txt", "md", "pdf"]),
 });
@@ -46,17 +46,58 @@ const schemaListe = z.object({
   documents: z.array(schemaResume.transform(ajouterQuand)),
 });
 const schemaDossiers = schemaListe.omit({ total_partages: true });
+/** Un passage du texte, en morceaux : `trouve` dit lesquels surligner. */
+const schemaExtrait = z
+  .array(z.object({ texte: z.string(), trouve: z.boolean() }))
+  // La base rend chaque mot à part : ce qui n'est pas surligné est recollé.
+  .transform((morceaux) => {
+    const recolles: typeof morceaux = [];
+    for (const morceau of morceaux) {
+      const dernier = recolles.at(-1);
+      if (dernier && !dernier.trouve && !morceau.trouve) dernier.texte += morceau.texte;
+      else recolles.push({ ...morceau });
+    }
+    return recolles;
+  });
+const schemaResultats = schemaListe.extend({
+  documents: z.array(
+    schemaResume
+      // Vides quand la base a déjà passé 3 secondes sur les premiers résultats.
+      .extend({
+        titre_trouve: schemaExtrait.nullable(),
+        mots_cles_trouves: schemaExtrait.nullable(),
+        extrait: schemaExtrait.nullable(),
+      })
+      .transform(ajouterQuand),
+  ),
+});
 const schemaDocument = schemaResume
   .extend({
     texte: z.string(),
     /** Vide pour un texte collé, et pour un fichier ajouté avant la migration 0009. */
     nom_fichier: z.string().nullable(),
     mots_cles: z.array(z.string()),
+    /** Vide si son compte a été supprimé depuis. */
+    modifie_par: z.string().nullable(),
+    modifie_le: z.string().nullable(),
   })
-  .transform(ajouterQuand);
+  .transform(({ modifie_le, ...document }) => ({
+    ...ajouterQuand(document),
+    modifie_le: modifie_le && formaterJour(modifie_le),
+  }));
 
 export type Categorie = z.infer<typeof schemaCategorie>;
-export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number];
+export type Extrait = z.infer<typeof schemaExtrait>;
+export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number] & {
+  /** Seulement après une recherche : où sont les mots cherchés. */
+  titre_trouve?: Extrait | null;
+  mots_cles_trouves?: Extrait | null;
+  extrait?: Extrait | null;
+};
+/** Ce que reçoit la recherche dans l'espace personnel. */
+export type ReponseRecherche =
+  | { etat: "trouve"; total: number; documents: ResumeDocument[] }
+  | { etat: "verrouille" | "session_expiree" | "panne" };
 export type DocumentComplet = z.infer<typeof schemaDocument>;
 
 /** Absent et interdit donnent la même réponse. */
@@ -75,17 +116,62 @@ export async function listerCategories(): Promise<Categorie[] | null> {
   const { data, error } = await supabase
     .from("categories")
     .select("id, nom")
-    .eq("reservee", false)
-    .order("nom");
+    .eq("reservee", false);
   if (error) {
     noterEchecBase("lister les catégories", error.code);
     return null;
   }
-  return z.array(schemaCategorie).safeParse(data).data ?? null;
+  return trierParNom(z.array(schemaCategorie).safeParse(data).data ?? null);
 }
 
-/** Les documents partagés, du plus récent au plus ancien. `null` en cas d'échec. */
-export async function listerDocuments({ categorie, lesMiens, nombre }: Filtres) {
+/** L'ordre du français : « Événements » avant « Facturation ». */
+export const trierParNom = <T extends { nom: string }>(liste: T[] | null) =>
+  liste && liste.toSorted((a, b) => a.nom.localeCompare(b.nom, "fr"));
+
+/**
+ * La seule recherche (AD-8). La portée ne mélange jamais les documents partagés et les
+ * dossiers personnels. Les mots cherchés ne sont écrits dans aucun journal.
+ */
+async function chercher(
+  portee: "partage" | "personnel",
+  { recherche, categorie, lesMiens, nombre }: Filtres,
+): Promise<z.infer<typeof schemaResultats> | "VERROUILLE" | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("chercher_documents", {
+    p_recherche: recherche,
+    p_portee: portee,
+    p_categorie: categorie,
+    p_les_miens: lesMiens,
+    p_nombre: nombre,
+  });
+  if (error) {
+    noterEchecBase("chercher_documents", error.code);
+    return null;
+  }
+  if (data === null) return "VERROUILLE";
+  return schemaResultats.safeParse(data).data ?? null;
+}
+
+/** Les mots dans mes dossiers personnels. Verrouillé : ni titre, ni nombre. */
+export async function chercherDossiers(recherche: string) {
+  return chercher("personnel", {
+    recherche,
+    categorie: null,
+    lesMiens: false,
+    nombre: NOMBRE_MAX,
+  });
+}
+
+/**
+ * Les documents partagés, du plus récent au plus ancien, ou ceux qui contiennent les
+ * mots cherchés. `null` en cas d'échec.
+ */
+export async function listerDocuments(filtres: Filtres) {
+  if (filtres.recherche) {
+    const resultats = await chercher("partage", filtres);
+    return resultats === "VERROUILLE" ? null : resultats;
+  }
+  const { categorie, lesMiens, nombre } = filtres;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("lister_documents", {
     p_categorie: categorie,
@@ -150,8 +236,10 @@ export const lireDocument = cache(
 );
 
 export type FichierRecu = {
-  /** La personne connectée : le fichier va dans son dossier. */
+  /** La personne connectée. Pour un ajout, le fichier va dans son dossier. */
   auteur: string;
+  /** Il peut remplacer le fichier d'un document partagé d'une autre personne. */
+  administrateur: boolean;
   format: FormatFichier;
   /** Le nom d'origine, déjà nettoyé. */
   nom: string;
@@ -161,7 +249,7 @@ export type FichierRecu = {
 /** Rend le nom du fichier déposé, ou `null` en cas d'échec. */
 async function deposerFichier(
   supabase: Supabase,
-  { auteur, format, octets }: FichierRecu,
+  { auteur, format, octets }: Omit<FichierRecu, "administrateur">,
 ): Promise<string | null> {
   const fichier = `${auteur}/${crypto.randomUUID()}.${format}`;
   const { error } = await supabase.storage
@@ -236,7 +324,8 @@ const ABSENCES = {
 } as const;
 
 /**
- * Change un document de la personne connectée ; la base refuse celui d'une autre.
+ * Change un document. La base refuse celui d'une autre personne, sauf un document
+ * partagé à l'administrateur. L'auteur ne change pas : le fichier reste dans son dossier.
  * Avec `recu`, le nouveau fichier part d'abord, et l'ancien n'est effacé qu'une fois
  * remplacé : un échec laisse toujours le document entier.
  */
@@ -253,20 +342,22 @@ export async function modifierDocument(
   let ancien: string | null = null;
   let nouveau: string | null = null;
   if (recu) {
-    // Avant d'envoyer 20 Mo : ce document est-il bien à cette personne ?
+    // Avant d'envoyer 20 Mo : cette personne peut-elle modifier ce document ?
     const { data, error } = await supabase
       .from("documents")
-      .select("fichier")
+      .select("fichier, auteur_id")
       .eq("id", id)
-      .eq("auteur_id", recu.auteur)
-      .maybeSingle<{ fichier: string | null }>();
+      .maybeSingle<{ fichier: string | null; auteur_id: string }>();
     if (error) {
       noterEchecBase("trouver le fichier à remplacer", error.code);
       return "ERREUR_INTERNE";
     }
-    if (!data?.fichier) return ABSENCES[await expliquerAbsence(supabase, id)];
+    const permis = data?.auteur_id === recu.auteur || recu.administrateur;
+    if (!data?.fichier || !permis) {
+      return ABSENCES[await expliquerAbsence(supabase, id)];
+    }
     ancien = data.fichier;
-    nouveau = await deposerFichier(supabase, recu);
+    nouveau = await deposerFichier(supabase, { ...recu, auteur: data.auteur_id });
     if (!nouveau) return "ERREUR_INTERNE";
   }
 
@@ -303,6 +394,29 @@ export async function modifierDocument(
   }
   noterEchecBase("modifier un document", error?.code);
   return "ERREUR_INTERNE";
+}
+
+/** « Changer de catégorie », dans l'administration : un document partagé seulement. */
+export async function changerCategorie(
+  id: string,
+  categorie: string,
+): Promise<"MODIFIE" | "INTROUVABLE" | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
+  if (!z.uuid().safeParse(id).success) return "INTROUVABLE";
+  if (!z.uuid().safeParse(categorie).success) return "CATEGORIE_REFUSEE";
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("documents")
+    .update({ categorie_id: categorie })
+    .eq("id", id)
+    .eq("visibilite", "partage")
+    .select("id")
+    .maybeSingle();
+  if (error?.code === "23503") return "CATEGORIE_REFUSEE";
+  if (error) {
+    noterEchecBase("changer la catégorie", error.code);
+    return "ERREUR_INTERNE";
+  }
+  return data ? "MODIFIE" : "INTROUVABLE";
 }
 
 /** Le document d'abord : dès qu'il est supprimé, plus personne ne lit son fichier. */
