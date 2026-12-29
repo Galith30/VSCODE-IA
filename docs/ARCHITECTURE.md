@@ -1,17 +1,17 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.7.0
+version: 1.8.0
 status: final
 created: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-29
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - EXPERIENCE.md
   - DESIGN.md
   - "Atelier architecture avec le porteur de projet, 2026-12-22"
   - "Découpage du lot E01 validé par le porteur de projet, 2026-12-22 : compte administrateur, documents personnels, mise en ligne en E02"
-  - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : epics.md (ordre E01, E02, E05, E03, E04)"
+  - "Découpage en epics et sprints validé par le porteur de projet, 2026-12-22 : epics.md (ordre E01, E02, E05, E03, E04), changé le 2026-12-28 : l'IA (E03, E04) passe avant le tableau de bord (E05)"
   - "Contrôle de préparation, corrections validées par le porteur de projet, 2026-12-22 : controle-preparation.md"
   - "Règles de la formation, données par le porteur de projet, 2026-12-23 : SQL Editor, vérifications en SQL, IA à la séquence 9, mise en ligne à la séquence 12"
   - "Code existant : package.json, next.config.ts, src/proxy.ts, src/lib/supabase/"
@@ -23,7 +23,7 @@ sources:
 
 > **Qui lit ce document :** le porteur du projet, le jury et les assistants IA qui coderont l'application.
 > **Ce qu'il fixe :** les outils, les briques, les données et les règles communes à tous les lots. Il ne contient pas de code. Le détail de chaque lot (colonnes exactes, textes envoyés à l'IA) sera décidé au début du lot.
-> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions. La version 1.6, du même jour, applique les [règles de la formation](epics.md#règles-de-ma-formation). La version 1.7 du 2026-12-24 retire la clé secrète de l'espace personnel et de la liste des utilisateurs (AD-4 et AD-5).
+> **Statut :** validé par le porteur de projet le 2026-12-22, puis corrigé le même jour après la [vérification BMAD](#vérification-bmad) (version 1.1) aligné sur le découpage du lot E01 (version 1.2), puis sur l'ordre des epics de [epics.md](epics.md) (version 1.3), et enfin complété après le [contrôle de préparation](controle-preparation.md) (version 1.4). La version 1.5 du 2026-12-23 précise la vérification des sessions. La version 1.6, du même jour, applique les [règles de la formation](epics.md#règles-de-ma-formation). La version 1.7 du 2026-12-24 retire la clé secrète de l'espace personnel et de la liste des utilisateurs (AD-4 et AD-5). La version 1.8 du 2026-12-29 suit le [nouvel ordre des sprints](epics.md#vos-décisions-du-2026-12-28) et précise quand Gemini devient payant.
 
 **D'où vient chaque choix ?** **[PRD]** repris du [PRD v1.13](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md) · **[Décision]** validé par le porteur de projet le 2026-12-22 · **[Hypothèse]** proposé par l'assistant, à confirmer ou corriger.
 
@@ -51,7 +51,7 @@ sources:
 NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle s'appuie sur trois services : **Supabase** (comptes, données, fichiers), **Gemini** (intelligence artificielle) et **Resend** (e-mails).
 
 - **La sécurité est dans la base de données.** Même si un écran contient une erreur, la base refuse de donner un document interdit.
-- **Le coût de départ est d'environ 5 $**, payés une fois à Google.
+- **Le coût de départ est d'environ 5 $**, payés une fois à Google, avant la mise en ligne.
 - **Taille visée :** une cinquantaine d'utilisateurs la première année. Une architecture simple suffit : pas de serveur à administrer.
 
 | Question à trancher | Réponse |
@@ -261,7 +261,7 @@ Un document a **une** seule catégorie, comme dans le PRD et l'écran d'ajout. *
 
 **Contenus piégés.** Un document partagé pourrait contenir « ignore tes consignes ». Les dégâts restent limités : l'IA ne reçoit que des passages autorisés et ne peut déclencher aucune action. Les réponses s'affichent sans code HTML ni image externe.
 
-**Données envoyées à Google.** Les passages utiles partent chez Gemini, y compris ceux de l'espace personnel quand il est ouvert. Selon les conditions de Google, les données des utilisateurs européens ne servent pas à améliorer ses produits. Pour la démonstration, tous les dossiers clients restent fictifs.
+**Données envoyées à Google.** Les passages utiles partent chez Gemini, y compris ceux de l'espace personnel quand il est ouvert. Selon les conditions de Google, les données des utilisateurs européens ne servent pas à améliorer ses produits. Pendant la construction, avec l'offre gratuite, on envoie seulement des données inventées [Décision du 2026-12-28]. Pour la démonstration, tous les dossiers clients restent fictifs.
 
 **Qualité à vérifier avant de livrer**
 
@@ -384,7 +384,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Remise à zéro :** à minuit, heure de Paris.
 - **Exception :** le script de démonstration n'est compté dans aucune de ces limites. Il se lance à la main, jamais depuis l'application.
 - **Essais de qualité [Décision] :** pour rejouer les questions de contrôle plusieurs fois le même jour, on relève la limite de questions dans la configuration, puis on la remet à 30. Le plafond de 1 $ reste actif.
-- **Dernière barrière :** chez Google, on achète 5 $ de crédit **sans recharge automatique**. Une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé.
+- **Dernière barrière :** avant la mise en ligne, on achète chez Google 5 $ de crédit **sans recharge automatique**. Une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé. Jusque-là, l'offre gratuite ne facture rien [Décision du 2026-12-28].
 - **Limite connue :** en préparant beaucoup de documents énormes, une seule personne peut atteindre le plafond et priver les autres d'IA jusqu'à minuit. La bibliothèque et la recherche par mots exacts continuent de marcher.
 - **Pourquoi :** le pire cas est connu à l'avance ; voir [Pire coût par jour](#pire-coût-par-jour).
 
@@ -523,11 +523,12 @@ Deux bases évitent qu'un essai raté abîme la démonstration. L'offre gratuite
 | Vercel | Hobby | 0 € | Usage personnel et non commercial |
 | Supabase | Free | 0 € | 500 Mo de base, 1 Go de fichiers, mise en pause si peu d'activité pendant 7 jours, aucune sauvegarde automatique |
 | Resend | Free | 0 € | 100 e-mails par jour |
-| Gemini | Crédit prépayé | **environ 5 $, une fois** | Environ 2 000 questions |
+| Gemini, pendant la construction | Gratuite | 0 € | Données inventées seulement ; limites du compte à lire dans Google AI Studio |
+| Gemini, dès la mise en ligne | Crédit prépayé, sans recharge automatique | **environ 5 $, une fois** | Environ 2 000 questions |
 | Nom de domaine | Déjà acheté | 0 € de plus | Renouvellement annuel habituel |
 | **Total** | | **environ 5 $** | |
 
-**Pourquoi payer Gemini ?** Ses conditions imposent le mode payant dès que l'application est proposée à des utilisateurs en Europe. Le mode gratuit sert seulement tant que vous développez seul.
+**Pourquoi payer Gemini ?** Ses conditions imposent le mode payant dès que l'application est proposée à des utilisateurs en Europe. Le mode gratuit sert seulement tant que vous développez seul. Le crédit est donc acheté avant la mise en ligne (story 2.14) [Décision du 2026-12-28].
 
 **Calcul du coût d'une question** (estimation) : environ 4 000 tokens lus à 0,30 $ le million, plus 500 tokens écrits à 2,50 $ le million, soit environ 0,0025 $.
 
@@ -608,11 +609,11 @@ tests/                règles du code, sans connexion à Supabase
 |---|---|---|
 | **E01 — Comptes et espaces** | Session, rôles, espace personnel, fonction « cet espace est-il ouvert ? », codes d'erreur, envoi d'e-mails, compte administrateur de développement | AD-1 à AD-5, AD-12, AD-14 |
 | **E02 — Bibliothèque** | Documents, fichiers, catégories, versions, recherche par mots exacts, lien entre document personnel et espace, données de démonstration | AD-2, AD-3, AD-5 à AD-8, AD-14 |
-| **E05 — Tableau de bord** | Accueil sans IA, préférences, palette de recherche | AD-2, AD-3, AD-14 |
 | **E03 — Recherche** | Passages, vecteurs, recherche par le sens, limites et plafond d'IA | AD-2, AD-3, AD-5, AD-7 à AD-9, AD-13 |
 | **E04 — Assistant** | Conversations, sources, résumés, parties IA du tableau de bord, mise en ligne | AD-2, AD-3, AD-8 à AD-11, AD-13, AD-14 |
+| **E05 — Tableau de bord** | Accueil sans IA, préférences, palette de recherche | AD-2, AD-3, AD-14 |
 
-L'ordre du tableau est l'ordre de construction. À la fin d'E05, l'application fonctionne sans aucune clé Gemini [Décision].
+L'ordre du tableau est l'ordre de construction [Décision du 2026-12-28]. Une exception : les dernières stories d'E04 (IA sur l'accueil, mise en ligne, contrôle de qualité) viennent après E05. À la fin d'E05, l'application reste utilisable avec l'IA coupée.
 
 **Trois points à partager entre lots :**
 - E02 pose la version (dès la story 2.6, qui modifie un document) et le statut ; E03 y branche la préparation. Avant E03, un document passe directement à « Prêt », et l'écran n'affiche pas de statut (voir [EXPERIENCE.md](EXPERIENCE.md#avant-larrivée-de-lia)).

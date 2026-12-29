@@ -4,6 +4,7 @@
 > **Ce qu'il fixe :** l'ordre de construction, les stories et les sprints.
 > **Statut :** epics, stories et sprints validés par le porteur de projet le 2026-12-22.
 > **Contrôle :** corrections du [contrôle de préparation](controle-preparation.md) appliquées le 2026-12-22. En cas de changement de calendrier, ce document est modifié d'abord, puis [plan-sprints.md](plan-sprints.md) dans la même demande.
+> **Nouvel ordre :** depuis le 2026-12-28, l'IA (sprints 6 à 8) passe avant le tableau de bord (sprint 9). **Cet ordre remplace celui des autres documents** : PRD, EXPERIENCE.md, controle-preparation.md et tickets. Voir [Vos décisions du 2026-12-28](#vos-décisions-du-2026-12-28).
 > **Règles de la formation :** ajoutées le 2026-12-23, voir [Règles de ma formation](#règles-de-ma-formation). Elles passent avant tout autre document.
 > **Sources :** [énoncé du challenge](enonce-challenge.md), [PRD v1.13](../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md), [EXPERIENCE.md](EXPERIENCE.md), [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), [note de cadrage](note-de-cadrage.md.odt) et [tickets du lot E01](../_bmad-output/initiative-nexamind-ai/tickets/epic-comptes-et-espaces/epic-comptes-et-espaces.md).
 
@@ -35,17 +36,18 @@ Le projet compte **4 epics et 10 sprints**, avec **38 stories prévues** et **4 
 ```mermaid
 flowchart LR
     A[Epic 1 : Comptes et espaces] --> B[Epic 2 : Bibliothèque]
-    B --> C[Epic 3 : Tableau de bord]
-    C --> J{{Jalon : tout marche sans IA}}
-    J --> D[Epic 4 : IA]
+    B --> D[Epic 4 : IA, sprints 6 à 8]
+    D --> C[Epic 3 : Tableau de bord]
+    C --> J{{Jalon : tout marche avec l'IA coupée}}
+    J --> F[Epic 4, fin : IA sur l'accueil, mise en ligne, contrôle de qualité]
 ```
 
 | Epic | Ce qu'on obtient à la fin | Stories | Sprints |
 |---|---|---|---|
 | **1 — Comptes et espaces** (E01) | Chacun a un compte, un rôle et un espace personnel protégé | 8, et 1 en option | 1 et 2 |
 | **2 — Bibliothèque** (E02) | Les documents sont ajoutés, classés, cherchés et protégés | 13 | 3 à 5 |
-| **3 — Tableau de bord** (E05) | L'application est complète sans IA | 3, et 2 en option | 6 |
-| **4 — IA** (E03 + E04) | L'assistant répond avec ses sources, sans fuite ; l'application est en ligne | 14, et 1 en option | 7 à 10 |
+| **3 — Tableau de bord** (E05) | L'accueil montre l'essentiel, et l'application reste utilisable avec l'IA coupée | 3, et 2 en option | 9 |
+| **4 — IA** (E03 + E04) | L'assistant répond avec ses sources, sans fuite ; l'application est en ligne | 14, et 1 en option | 6 à 8, puis 10 |
 
 ## Mots utiles
 
@@ -72,13 +74,13 @@ flowchart LR
 | **3** | Standard | **dim. 3 janv.** | L'équipe ajoute et lit des documents partagés. | 2.1a, 2.1b, 2.2, 2.3, 2.4, 2.5 | Un texte collé, un fichier TXT, un Markdown et un PDF sont dans la bibliothèque, classés et lisibles. |
 | **4** | Standard | **mar. 5 janv.** | Chacun gère ses documents, partagés ou personnels. | 2.6, 2.7, 2.8, 2.9 | Un dossier client personnel reste invisible pour un second compte. |
 | **5** | Standard | **ven. 8 janv.** | La bibliothèque est remplie et bien tenue. | 2.10, 2.11, 2.12, 2.13 | Sur l'ordinateur de développement, on cherche parmi 15 à 20 documents de démonstration. |
-| **6** | Standard | **dim. 10 janv.** | L'application est complète sans IA. | 3.1, 3.3, 3.4 · *en option : 3.2, 3.5* | Le [jalon « sans IA »](#jalon--tout-marche-sans-ia) est joué en entier. |
-| **7** | IA | **mer. 13 janv.** | La recherche comprend le sens des mots, à un coût limité. | 4.1, 4.2, 4.3, 4.4 | « Facturer un freelance » trouve la procédure de facturation des indépendants. |
-| **8** | IA | **lun. 18 janv.** | L'assistant répond, prouve et reconnaît ses limites. | 4.5a, 4.5b, 4.6, 4.7 | Une réponse s'écrit à l'écran, puis un clic sur sa source montre le passage utilisé. |
-| **9** | IA | **mer. 20 janv.** | L'assistant se souvient et respecte les données personnelles. | 4.8, 4.9, 4.10 | Léa obtient une réponse marquée « 🔒 Personnel » ; Karim, avec la même question, n'obtient rien. |
+| **6** | IA | **lun. 11 janv.** | La recherche comprend le sens des mots, à un coût limité. | 4.1, 4.2, 4.3, 4.4 | « Facturer un freelance » trouve la procédure de facturation des indépendants. |
+| **7** | IA | **sam. 16 janv.** | L'assistant répond, prouve et reconnaît ses limites. | 4.5a, 4.5b, 4.6, 4.7 | Une réponse s'écrit à l'écran, puis un clic sur sa source montre le passage utilisé. |
+| **8** | IA | **lun. 18 janv.** | L'assistant se souvient et respecte les données personnelles. | 4.8, 4.9, 4.10 | Léa obtient une réponse marquée « 🔒 Personnel » ; Karim, avec la même question, n'obtient rien. |
+| **9** | Standard | **mer. 20 janv.** | L'accueil montre l'essentiel, et tout reste utilisable avec l'IA coupée. | 3.1, 3.3, 3.4 · *en option : 3.2, 3.5* | Le [jalon « IA coupée »](#jalon--tout-marche-avec-lia-coupée) est joué en entier. |
 | **10** | IA | **ven. 22 janv.** | L'IA est accessible dès l'accueil, l'application est en ligne et sa qualité est prouvée. | 4.11, 2.14, 4.13 · *en option : 4.12* | À l'adresse `nexamind.kerynovia.com`, les 25 questions de contrôle sont jouées, avec leurs résultats notés. |
 
-Un sprint commence quand les stories prévues du précédent sont acceptées. L'IA commence à la séquence 9 ; le 11 janvier est un repère. S'il reste alors des stories 2.11, 2.12, 3.3 ou 3.4, vous choisissez : les finir d'abord ou après. Une story en option ne se commence que si vous êtes en avance.
+Un sprint commence quand les stories prévues du précédent sont acceptées. L'IA commence à la séquence 9 ; le 9 janvier est un repère. S'il reste alors des stories 2.11 ou 2.12, vous choisissez : les finir d'abord ou après. Une story en option ne se commence que si vous êtes en avance.
 
 ## Calendrier
 
@@ -87,9 +89,9 @@ Un sprint commence quand les stories prévues du précédent sont acceptées. L'
 ### Le découpage tient-il dans le délai ?
 
 - **Les 38 stories prévues : oui, mais c'est serré.** Il faut en terminer 1 à 2 par jour, tests compris.
-- **L'IA a assez de temps :** 13 stories d'IA et la mise en ligne (2.14) du 11 au 22 janvier, puis 3 jours de marge.
-- **Le point le plus fragile est le sprint 6 :** 3 stories en un seul week-end, soit 2 à 3 heures chacune. La 3.1 passe donc en premier.
-- **Il n'y a pas de marge avant l'IA.** En cas de retard, on décale les dates, ou on réduit le sprint 6 si vous le décidez.
+- **L'IA a assez de temps :** 11 stories du 9 au 18 janvier (6 jours de semaine et 2 week-ends). Les deux dernières (4.11 et 4.13) et la mise en ligne (2.14) suivent les 21 et 22 janvier, puis 3 jours de marge.
+- **Le point le plus fragile est la fin :** 3 stories de tableau de bord les 19 et 20 janvier, puis 3 stories les 21 et 22. La 3.1 passe en premier, car la 4.11 en a besoin.
+- **Il n'y a pas de marge avant l'IA.** En cas de retard, on décale les dates, ou on réduit le sprint 9 si vous le décidez. Un retard touche maintenant le tableau de bord avant de toucher l'IA.
 
 Du 23 décembre au 22 janvier, il y a 22 jours de semaine (sans le 25 décembre) et 4 week-ends. Seul le 25 décembre est exclu : le 1er janvier compte donc comme un jour travaillé.
 
@@ -106,8 +108,9 @@ Ce temps comprend tout : construire, tester, corriger et valider. Le temps pass�
 | Période | Ce qu'on fait |
 |---|---|
 | 23 décembre au 8 janvier | Sprints 1 à 5 : comptes, puis bibliothèque |
-| 9 et 10 janvier | Sprint 6 : accueil, puis jalon « sans IA » |
-| 11 au 22 janvier | Sprints 7 à 10 : l'IA, puis la mise en ligne, sur 10 jours de semaine et 1 week-end |
+| 9 au 18 janvier | Sprints 6 à 8 : l'IA (recherche par le sens, assistant, historique et dossiers personnels) |
+| 19 et 20 janvier | Sprint 9 : tableau de bord, puis jalon « IA coupée » |
+| 21 et 22 janvier | Sprint 10 : question depuis l'accueil, crédit Gemini, mise en ligne, puis contrôle de qualité |
 | **23 et 24 janvier** | **Marge** : corriger et finir l'IA ; tester toute l'application avec NVDA, une seule fois |
 | **25 janvier** | Dernière vérification. Le soir, l'application est figée : plus aucune nouvelle fonction |
 | 26 et 27 janvier | Rejouer tous les tests en ligne, avec une personne qui découvre l'application |
@@ -125,9 +128,11 @@ Ces dates sont des repères. La dernière colonne propose une solution : prendre
 |---|---|---|
 | **27 décembre** | Les 4 stories du sprint 1 sont-elles acceptées ? | Reporter la 4.10 si le rythme ne suit pas |
 | **3 janvier** | Les 13 stories des sprints 1 à 3 sont-elles acceptées ? | Reporter la 4.10, et repousser les 2.11 et 2.12 après l'IA, mais avant la soutenance |
-| **8 janvier** | Le sprint 5 est-il terminé ? | Les 9 et 10 janvier, finir la bibliothèque et faire **seulement la 3.1**, puis commencer l'IA le 11 |
-| **10 janvier** | Les 3.3 et 3.4 sont-elles acceptées ? | Les reporter et commencer l'IA le 11 |
-| **18 janvier** | L'assistant répond-il avec ses sources ? | Reporter la 4.10 si elle est encore prévue, et garder les 4.8, 4.9, 4.11 et 4.13 |
+| **8 janvier** | Le sprint 5 est-il terminé ? | Finir d'abord les 2.10 et 2.13, dont l'IA a besoin. Repousser les 2.11 et 2.12 après l'IA, mais avant la soutenance |
+| **11 janvier** | La recherche par le sens trouve-t-elle les bons documents, sans fuite ? | Finir la 4.4 avant l'assistant, qui en dépend, et reporter la 4.10 |
+| **16 janvier** | L'assistant répond-il avec ses sources ? | Reporter la 4.10 si elle est encore prévue, et garder les 4.8, 4.9, 4.11 et 4.13 |
+| **20 janvier** | Les 3.1, 3.3 et 3.4 sont-elles acceptées ? | Finir la 3.1, dont la 4.11 a besoin, et reporter les 3.3 et 3.4 |
+| **Avant la 2.14** | Le crédit Gemini de 5 $ est-il acheté, sans recharge automatique ? | Ne pas mettre en ligne |
 | **25 janvier** | Les 25 questions de contrôle sont-elles réussies, avec 0 fuite ? | Corriger seulement cela, avant toute autre chose |
 
 ### À préparer à l'avance
@@ -137,7 +142,8 @@ Ces dates sont des repères. La dernière colonne propose une solution : prendre
 | 29 décembre | La clé Resend (story 1.8) |
 | 3 janvier | Commencer à relire les documents de démonstration et les jeux de test, rédigés dès le sprint 3 (story 2.13) |
 | 7 janvier | Les mots de passe et les codes des comptes de démonstration, choisis par vous et gardés hors de Git (story 2.13) |
-| 10 janvier | La clé Gemini, 5 $ de crédit et la lecture des limites du compte (epic 4) |
+| 8 janvier | La clé Gemini gratuite : **faite**, rangée dans `.env.local`. Reste à lire les limites du compte dans Google AI Studio (epic 4) |
+| Séquence 12, avant la mise en ligne | 5 $ de crédit Gemini, **sans recharge automatique** (story 2.14) |
 | Séquence 12 | Le compte Vercel, la ligne DNS chez OVH et votre accord pour le second projet Supabase (story 2.14) |
 
 ## Règles de ma formation
@@ -488,11 +494,13 @@ En tant que nouvel arrivant, je veux trouver une bibliothèque déjà remplie, a
 
 ## Epic 3 — Tableau de bord (E05)
 
-**But :** l'accueil montre l'essentiel, et toute l'application fonctionne sans IA.
+**But :** l'accueil montre l'essentiel, et l'application reste utilisable avec l'IA coupée.
 
-**Ce qui attend l'epic 4 :** la barre de question, les conversations et le nombre de documents en erreur.
+**Place :** cet epic se fait après les sprints 6 à 8 de l'epic 4 [Décision du 2026-12-28]. Il garde son numéro.
 
-### Sprint 6
+**Ce qui attend la story 4.11 :** la barre de question, les conversations et le nombre de documents en erreur.
+
+### Sprint 9
 
 L'ordre est : 3.1, puis 3.3, puis 3.4. Les stories 3.2 et 3.5 sont facultatives : elles se font en cas d'avance, ou après le sprint 10.
 
@@ -550,23 +558,25 @@ En tant que collaborateur, je veux savoir que je suis hors connexion, afin de ne
 
 *Repères : états communs d'EXPERIENCE.md, contrainte C2.*
 
-### Jalon : tout marche sans IA
+### Jalon : tout marche avec l'IA coupée
 
-L'epic 3 est terminé quand vous réussissez ce parcours sur l'ordinateur de développement, **sans clé Gemini dans l'application** :
+L'epic 3 est terminé quand vous réussissez ce parcours sur l'ordinateur de développement, **avec l'IA coupée** (la clé Gemini est retirée le temps de l'essai) :
 
 - [ ] un nouveau compte s'inscrit et arrive sur l'accueil (avec les premiers pas, si la 3.3 est faite) ;
 - [ ] il ajoute un document partagé, le retrouve par la recherche, le modifie et le supprime ;
 - [ ] il crée son espace, y range un dossier, le verrouille, puis un second compte ne trouve rien ;
 - [ ] l'administrateur reclasse un document et gère une catégorie (si les 2.11 et 2.12 sont faites ; sinon, à rejouer avant la soutenance) ;
-- [ ] aucun bouton, lien ou texte ne parle d'une fonction d'IA absente.
+- [ ] chaque écran reste utilisable, avec un message clair.
 
 ## Epic 4 — IA (E03 + E04)
 
 **But :** la recherche comprend le sens, et l'assistant répond avec ses sources, sans fuite et à un coût limité.
 
-**Avant de commencer, vous devrez :** créer la clé Gemini, acheter environ 5 $ de crédit **sans recharge automatique** et lire dans Google AI Studio le nombre de demandes permises par minute.
+**Place :** les sprints 6 à 8 passent juste après le sprint 5, avant le tableau de bord. Le sprint 10 vient après [Décision du 2026-12-28].
 
-### Sprint 7
+**Gemini [Décision du 2026-12-28] :** l'IA est construite avec l'**offre gratuite** et des **données inventées** seulement. La clé est créée. Avant de commencer, vous lirez dans Google AI Studio le nombre de demandes permises par minute et par jour. Le crédit de 5 $ sera acheté **avant la mise en ligne** (2.14), **sans recharge automatique**.
+
+### Sprint 6
 
 #### 4.1 — Préparer les documents pour l'IA *(E03)*
 
@@ -613,7 +623,7 @@ En tant que nouvel arrivant, je veux chercher avec mes propres mots, afin de tro
 
 *Repères : CAP-7, INV-3, INV-15, INV-26, INV-33, INV-34, OKR-1, OKR-4. Votre accord : fonction de recherche dans la base.*
 
-### Sprint 8
+### Sprint 7
 
 #### 4.5a — Obtenir une réponse avec ses sources *(E04)*
 
@@ -661,7 +671,7 @@ En tant que collaborateur, je veux un message clair quand l'IA est arrêtée ou 
 
 *Repères : CAP-8, INV-27, INV-33, INV-34 (30 questions par jour).*
 
-### Sprint 9
+### Sprint 8
 
 #### 4.8 — Retrouver et poursuivre ses conversations *(E04)*
 
@@ -680,7 +690,7 @@ En tant que collaborateur, je veux interroger mes dossiers clients quand mon esp
 
 - [ ] Espace ouvert, le bandeau indique « Partagés + Espace personnel », et la réponse cite une source « 🔒 Personnel ».
 - [ ] Espace verrouillé, la même question ne trouve rien de personnel.
-- [ ] Espace verrouillé, la question et l'ancienne réponse sont remplacées par « 🔒 Réponse masquée », et le titre par « 🔒 Conversation personnelle », dans l'historique comme sur l'accueil ; tout revient après le bon code.
+- [ ] Espace verrouillé, la question et l'ancienne réponse sont remplacées par « 🔒 Réponse masquée », et le titre par « 🔒 Conversation personnelle », dans l'historique ; tout revient après le bon code.
 - [ ] Avec un second compte, puis en administrateur, la même question ne révèle rien.
 
 *Repères : CAP-8, CAP-9, INV-3, INV-5, INV-12, INV-15, INV-16, INV-20, INV-25, OKR-4, AD-3, AD-10. Taille à surveiller (A10).*
@@ -706,8 +716,9 @@ En tant que nouvel arrivant, je veux poser ma première question dès l'accueil,
 - [ ] L'accueil affiche le nombre de mes conversations et les 3 dernières, qui s'ouvrent d'un clic.
 - [ ] Un nouveau compte voit « Pas encore de conversation » et des questions suggérées.
 - [ ] La carte de l'administrateur affiche les documents partagés en erreur ; elle est absente en collaborateur.
+- [ ] Espace verrouillé, la question et l'ancienne réponse sont remplacées par « 🔒 Réponse masquée », et le titre par « 🔒 Conversation personnelle », sur l'accueil ; tout revient après le bon code.
 
-*Repères : CAP-9, CAP-10, INV-12, INV-14, OKR-6, S5. La barre de question remplace la barre de recherche de la story 3.1. Si la 3.3 est faite, l'étape « poser une première question » remplace « ouvrir un document ».*
+*Repères : CAP-9, CAP-10, INV-5, INV-12, INV-14, OKR-6, S5, AD-3, AD-10. Le masquage sur l'accueil vient de la 4.9 [Décision du 2026-12-28]. La barre de question remplace la barre de recherche de la story 3.1. Si la 3.3 est faite, l'étape « poser une première question » remplace « ouvrir un document ».*
 
 #### 4.12 — Interroger l'assistant de partout *(E04, en option)*
 
@@ -728,6 +739,8 @@ En tant que membre du jury, je veux ouvrir NexaMind AI depuis mon navigateur, af
 - [ ] Les trois comptes de démonstration fonctionnent, et un PDF de plus de 4,5 Mo s'ajoute.
 - [ ] L'e-mail de mot de passe oublié arrive, et son lien ouvre l'adresse en ligne.
 - [ ] Sans connexion, l'adresse d'un document mène à la page de connexion.
+
+**Avant de commencer :** le crédit Gemini de 5 $ est acheté, sans recharge automatique. L'offre gratuite ne suffit plus dès que d'autres personnes utilisent l'application.
 
 *Repères : CAP-1, CAP-3, INV-1, OQ-4. À couper au début du sprint 10 (A10). Cette story garde son numéro, mais elle se fait après l'IA : la mise en ligne a lieu à la séquence 12. Votre accord : second projet Supabase, compte Vercel et ligne DNS chez OVH.*
 
@@ -825,7 +838,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | INV-2 | 2.1, 2.2 | INV-19 | 4.5a, 4.5b, 4.6 |
 | INV-3 | 2.8, 2.9, 2.10, 2.13, 3.2, 3.4, 4.4, 4.9 | INV-20 | 4.9 |
 | INV-4 | 2.9 | INV-21 | 1.1, 1.4, 1.5, 2.1, 2.4, 2.6, 2.7, 2.8, 2.11 |
-| INV-5 | 1.6, 1.7, 2.8, 2.9, 3.1, 3.4, 4.9 | INV-22 | 1.4, 1.5, 1.8, 4.1, 4.10 |
+| INV-5 | 1.6, 1.7, 2.8, 2.9, 3.1, 3.4, 4.9, 4.11 | INV-22 | 1.4, 1.5, 1.8, 4.1, 4.10 |
 | INV-6 | 1.6 | INV-23 | 1.1, 1.5, 1.8 |
 | INV-7 | 1.7 | INV-24 | 1.5, 1.6, 1.8 |
 | INV-8 | 1.6 | INV-25 | 1.6, 1.7, 2.8, 4.1, 4.3, 4.9, 4.10 |
@@ -871,11 +884,11 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 **D'abord, on prend plus de temps** : les dates sont des repères et la qualité passe avant [Décision du 2026-12-23]. Ce qui suit sert seulement si vous décidez de garder les dates.
 
-**Le risque principal vient de l'ordre choisi.** Le PRD dit que le jury évalue d'abord E01 à E04. Or l'IA arrive en dernier : un retard la toucherait directement. C'est pourquoi on surveille son début, prévu vers le 11 janvier. Le délai peut être allongé si besoin.
+**L'ordre protège l'essentiel.** Le PRD dit que le jury évalue d'abord E01 à E04. L'IA passe maintenant avant le tableau de bord [Décision du 2026-12-28] : un retard touche d'abord l'accueil. Le risque restant est la fin, où se suivent le tableau de bord, la mise en ligne et le contrôle de qualité. Le délai peut être allongé si besoin.
 
 **Déjà en option :** 1.9 (reportée le 2026-12-26), 3.2, 3.5 et 4.12.
 
-**Si le sprint 5 n'est pas fini le 8 janvier :** on fait seulement la 3.1, puis on commence l'IA. Les 3.3 et 3.4 sont reportées.
+**Si le sprint 5 n'est pas fini le 8 janvier :** on termine les 2.10 et 2.13, puis on commence l'IA. **Si le sprint 9 n'est pas fini le 20 janvier :** on termine la 3.1, et les 3.3 et 3.4 sont reportées.
 
 **Reporter n'est pas retirer.** Un report est une décision datée. La fonction reste exigée par le PRD ; si elle n'est pas construite pour la soutenance, elle est signalée « non livrée ».
 
@@ -896,7 +909,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 | Sujet | Décision |
 |---|---|
-| Ordre | Comptes, bibliothèque, tableau de bord, puis IA |
+| Ordre | Comptes, bibliothèque, tableau de bord, puis IA. **Changé le 2026-12-28 :** l'IA passe avant le tableau de bord |
 | Accueil avant l'IA | Une barre de recherche par mots exacts, remplacée ensuite par la barre de question |
 | Options | Stories 1.9, 3.2, 3.5 et 4.12 |
 | Calendrier | Application terminée et testée le 25 janvier 2027 ; soutenance au plus tard le 1er février. Assoupli le 2026-12-23 : ces dates sont des repères |
@@ -918,7 +931,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | A9 | Dépôt public : aucun secret dans Git | Règle 6, 1.1, 2.13 |
 | A10 | Stories à couper au début de leur lot, voir ci-dessous | 2.1, 2.13, 2.14, 4.1 |
 | A11 | On reporte, on ne retire pas ; les 2.11 et 2.12 sont faites avant le 25 janvier | Si le temps manque |
-| A12 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi | 4.9 |
+| A12 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi | 4.9, 4.11 |
 | A13 | INV-22 couvre toutes les clés secrètes ; un e-mail mal saisi oblige à créer un nouveau compte | PRD, EXPERIENCE.md |
 | A14 | epics.md est modifié d'abord, puis plan-sprints.md | En-tête |
 
@@ -960,6 +973,19 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | V6 | Aucune fonction hors de la story : elle est proposée en une ligne | Vérifications allégées |
 | V7 | Les scripts SQL de sécurité ne changent pas | Règle 4 |
 
+### Vos décisions du 2026-12-28
+
+Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
+
+| Point | Décision | Où |
+|---|---|---|
+| O1 | L'IA passe juste après le sprint 5, puis viennent le tableau de bord (3.1, 3.3, 3.4), la 4.11, la 2.14 et la 4.13 | Tableau des sprints, Calendrier |
+| O2 | Les sprints sont renumérotés : 7, 8 et 9 deviennent 6, 7 et 8 ; le 6 devient 9. Les stories gardent leur numéro | Tableau des sprints |
+| O3 | Le masquage des conversations personnelles sur l'accueil passe de la 4.9 à la 4.11 : l'accueil ne montre les conversations qu'à partir de la 4.11 | 4.9, 4.11 |
+| O4 | Le jalon « sans IA » devient « IA coupée », joué après le tableau de bord | [Jalon](#jalon--tout-marche-avec-lia-coupée) |
+| O5 | Offre gratuite de Gemini et données inventées pendant la construction ; 5 $ de crédit avant la mise en ligne, sans recharge automatique | Epic 4, 2.14, [ARCHITECTURE.md](ARCHITECTURE.md#coût-au-démarrage) |
+| O6 | Cet ordre remplace celui des autres documents : PRD, EXPERIENCE.md, controle-preparation.md et tickets | En-tête |
+
 **Les découpages prévus (A10).** Ils se font en écrivant les fiches, au début du lot, sans retirer aucun critère.
 
 | Story | Quand | Coupe envisagée |
@@ -967,7 +993,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | 2.1 | Début d'E02 (sprint 3) | **Faite le 26 décembre :** 2.1a, ajouter un texte et lire sa page ; 2.1b, voir la liste |
 | 2.13 | Début d'E02, pour le sprint 5 | Documents et jeux de test, puis comptes et chargement |
 | 2.14 | Début du sprint 10 | Application en ligne, puis e-mails et vérifications |
-| 4.1 | Début d'E03 (sprint 7) | Préparer un nouveau document, puis modification et erreurs |
+| 4.1 | Début d'E03 (sprint 6) | Préparer un nouveau document, puis modification et erreurs |
 | 2.8, 4.5a, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
 
 ### Hypothèses validées le 2026-12-22
@@ -975,7 +1001,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | # | Décision | Où |
 |---|---|---|
 | A1 | La version en ligne est mise à jour à la fin de chaque sprint | Dès 2.14 |
-| A2 | Les statuts et les textes qui parlent de l'IA restent cachés avant l'epic 4 | Epics 2 et 3 |
+| A2 | Les statuts et les textes qui parlent de l'IA restent cachés avant l'epic 4 | Epic 2 |
 | A3 | Quatre catégories de départ : Procédures, Facturation, Ressources humaines, Comptes rendus | 2.1 |
 | A4 | Avant l'assistant, les questions pièges sont jouées comme des recherches | Epic 2 |
 | A5 | Une nouvelle visite commence après 30 minutes sans activité | 3.2 |
@@ -1008,5 +1034,7 @@ Alignés le 2026-12-23, après le troisième contrôle : ARCHITECTURE.md v1.5, E
 Alignés de nouveau le 2026-12-23, sur les [règles de la formation](#règles-de-ma-formation) : PRD v1.13 (avec HTML et PDF), ARCHITECTURE.md v1.6, plan-sprints.md, suivi-sprint-1.md, controle-preparation.md, journal-vibe-coding.md et tickets.
 
 Alignés le 2026-12-26, sur les [vérifications allégées](#vérifications-allégées) : plan-sprints.md et suivi-sprint-2.md. **Ces règles remplacent ce que disent encore les autres documents** (EXPERIENCE.md, suivi-sprint-1.md et ticket du lot E01).
+
+Alignés le 2026-12-29, sur le [nouvel ordre des sprints](#vos-décisions-du-2026-12-28) : plan-sprints.md et ARCHITECTURE.md v1.8. Les autres documents ne sont pas modifiés : **pour l'ordre des sprints et leurs numéros, epics.md les remplace**.
 
 Les fiches détaillées des stories d'E02 à E05 seront créées au début de chaque lot.
