@@ -5,7 +5,11 @@ export const MOT_DE_PASSE_OUBLIE = "/mot-de-passe-oublie";
 export const NOUVEAU_MOT_DE_PASSE = "/nouveau-mot-de-passe";
 export const BIBLIOTHEQUE = "/bibliotheque";
 export const ESPACE = "/bibliotheque/personnel";
-export const NOUVEAU_DOCUMENT = "/documents/nouveau";
+export const AJOUT = "/documents/nouveau";
+/** L'ajout, avec « Partagé » déjà choisi : depuis la bibliothèque. */
+export const NOUVEAU_DOCUMENT = `${AJOUT}?visibilite=partage`;
+/** L'ajout, avec « Personnel » déjà choisi : depuis l'espace. */
+export const NOUVEAU_DOSSIER = `${AJOUT}?visibilite=personnel`;
 export const ADMINISTRATION = "/admin";
 
 export const adresseDocument = (id: string) => `/documents/${id}`;

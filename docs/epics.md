@@ -410,11 +410,11 @@ En tant que collaborateur, je veux supprimer un document que j'ai partagé, afin
 
 En tant que collaborateur, je veux ajouter un dossier client personnel, afin d'être le seul à pouvoir le lire.
 
-- [ ] Espace ouvert, j'ajoute un dossier ; il porte « 🔒 Personnel » et la catégorie « Dossiers clients », qui ne peut pas être changée.
-- [ ] Une fois l'espace verrouillé, aucun titre ni nombre de dossiers n'est visible, et l'adresse du dossier demande le code, sans donner ni titre ni nombre.
-- [ ] Avec un second compte ou en administrateur, l'adresse du dossier affiche la page introuvable, même si l'espace de son auteur est verrouillé.
-- [ ] Avec un second compte, en administrateur ou espace verrouillé, le téléchargement du fichier d'origine est refusé.
-- [ ] Si l'espace est verrouillé, choisir « Personnel » pendant un ajout demande d'abord le code.
+- [x] Espace ouvert, j'ajoute un dossier ; il porte « 🔒 Personnel » et la catégorie « Dossiers clients », qui ne peut pas être changée.
+- [x] Une fois l'espace verrouillé, aucun titre ni nombre de dossiers n'est visible, et l'adresse du dossier demande le code, sans donner ni titre ni nombre.
+- [x] Avec un second compte ou en administrateur, l'adresse du dossier affiche la page introuvable, même si l'espace de son auteur est verrouillé.
+- [x] Avec un second compte, en administrateur ou espace verrouillé, le téléchargement du fichier d'origine est refusé.
+- [x] Si l'espace est verrouillé, choisir « Personnel » pendant un ajout demande d'abord le code.
 
 *Repères : CAP-2, CAP-3, INV-3, INV-5, INV-12, INV-21, INV-25, INV-31, OKR-4, AD-3. Taille à surveiller (A10). Votre accord : lien entre document et espace, et réponse « à vous, mais verrouillé ».*
 
@@ -422,10 +422,10 @@ En tant que collaborateur, je veux ajouter un dossier client personnel, afin d'�
 
 En tant que collaborateur, je veux modifier et supprimer mes dossiers clients, afin de les tenir à jour en sécurité.
 
-- [ ] Je modifie puis je supprime un dossier personnel, espace ouvert.
-- [ ] Si l'espace se verrouille pendant que j'écris, ma saisie est masquée, puis revient après le bon code.
-- [ ] Aucun écran ne permet de partager un dossier personnel : je lis « Un document personnel ne peut jamais être partagé. »
-- [ ] Le script SQL joue B contre A : B, son propre espace ouvert, ne peut ni lire, ni modifier, ni supprimer un dossier personnel de A, ni son fichier ; un administrateur non plus. A lui-même est refusé si son espace est verrouillé, et ne peut pas rendre son dossier partagé.
+- [x] Je modifie puis je supprime un dossier personnel, espace ouvert.
+- [x] Si l'espace se verrouille pendant que j'écris, ma saisie est masquée, puis revient après le bon code.
+- [x] Aucun écran ne permet de partager un dossier personnel : je lis « Un document personnel ne peut jamais être partagé. »
+- [x] Le script SQL joue B contre A : B, son propre espace ouvert, ne peut ni lire, ni modifier, ni supprimer un dossier personnel de A, ni son fichier ; un administrateur non plus. A lui-même est refusé si son espace est verrouillé, et ne peut pas rendre son dossier partagé.
 
 *Repères : CAP-4, INV-3, INV-4, INV-5, INV-32 (fichier).*
 

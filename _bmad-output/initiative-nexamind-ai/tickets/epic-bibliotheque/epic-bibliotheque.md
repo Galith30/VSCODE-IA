@@ -50,6 +50,13 @@ Premier lot du sprint 4, écrit le 2026-12-27 :
 | 8 | 2.7 — Supprimer ses documents partagés |
 | 9 | Retours d'essais — Télécharger, retrouver et remplacer plus facilement |
 
+Second lot du sprint 4, écrit le 2026-12-28 :
+
+| Fiche | Story |
+| --- | --- |
+| 10 | 2.8 — Ranger un dossier client dans son espace |
+| 11 | 2.9 — Gérer ses dossiers clients sans perdre son travail |
+
 ## Requirements
 
 - **E02-REQ-01 — Ajout d'un texte :** QUAND un utilisateur envoie un titre, un texte et une catégorie, l'application doit enregistrer le document et ouvrir sa page, avec son nom et la date.
@@ -76,3 +83,11 @@ Premier lot du sprint 4, écrit le 2026-12-27 :
 - **E02-REQ-22 — Suppression :** QUAND l'auteur confirme la suppression, l'application doit retirer le document de la bibliothèque, puis effacer son fichier.
 - **E02-REQ-23 — Suppression annulée :** SI l'auteur annule, ALORS l'application ne doit rien changer.
 - **E02-REQ-24 — Suppression réservée :** SI la personne n'est pas l'auteur, ALORS l'application ne doit pas montrer « Supprimer », et la base doit refuser.
+- **E02-REQ-25 — Ajout personnel :** QUAND un utilisateur ajoute un document « Personnel », espace ouvert, l'application doit le relier à son espace et le classer dans « Dossiers clients ».
+- **E02-REQ-26 — Lecture personnelle :** La base doit rendre un document personnel, et son fichier, seulement à son auteur et seulement si son espace est ouvert dans cette session.
+- **E02-REQ-27 — Espace verrouillé :** SI l'espace est verrouillé, ALORS l'application ne doit montrer ni titre ni nombre, et l'adresse d'un dossier doit demander le code à son auteur.
+- **E02-REQ-28 — Dossier d'un autre :** SI la personne n'est pas l'auteur, administrateur compris, ALORS l'adresse du dossier doit être introuvable.
+- **E02-REQ-29 — Choisir « Personnel » :** SI l'espace est verrouillé, ALORS l'application doit demander le code avant d'accepter ce choix.
+- **E02-REQ-30 — Gestion personnelle :** QUAND l'auteur modifie, remplace ou supprime un dossier, espace ouvert, l'application doit l'enregistrer comme pour un document partagé.
+- **E02-REQ-31 — Saisie protégée :** SI l'espace se verrouille pendant la saisie d'un dossier, ALORS l'application doit masquer la saisie, puis la rendre après le bon code.
+- **E02-REQ-32 — Visibilité définitive :** La base doit refuser de changer la visibilité d'un document.

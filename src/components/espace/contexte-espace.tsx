@@ -133,6 +133,22 @@ export function useEspace(): Espace {
   return { ...suivi, ...vue, avertir: vue.avertir && vue.etat === "ouvert" };
 }
 
+/** L'état seul : l'écran ne se redessine pas à chaque seconde du compte à rebours. */
+export function useEtatEspace(): Vue["etat"] {
+  const suivi = useSuivi();
+  return useSyncExternalStore(
+    suivi.abonner,
+    () => suivi.lireVue().etat,
+    () => VUE_INITIALE.etat,
+  );
+}
+
+/** Les actions seules, qui ne changent jamais. */
+export const useEspaceStable = (): Pick<
+  Suivi,
+  "relire" | "setFenetre" | "verrouiller"
+> => useSuivi();
+
 /**
  * L'état de l'espace personnel, partagé par le coffre, la page et les fenêtres.
  *

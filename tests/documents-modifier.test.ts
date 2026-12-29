@@ -18,6 +18,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/donnees/session", () => ({ lireProfil }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
+    // Ce document n'est pas un dossier personnel verrouillé.
+    rpc: async () => ({ data: false, error: null }),
     from: () => {
       const demande = { action: "lire", conditions: [] as unknown[][] } as (typeof demandes)[number];
       demandes.push(demande);
@@ -70,7 +72,7 @@ beforeEach(() => {
 
 it("modifie un texte collé, sans envoyer ni auteur, ni date, ni version", async () => {
   reponses.push(trouve);
-  const pirate = { ...saisie, auteur_id: "autre", visibilite: "personnel", ajoute_le: "2000", version: 9, fichier: "x" };
+  const pirate = { ...saisie, auteur_id: "autre", visibilite: "public", ajoute_le: "2000", version: 9, fichier: "x" };
   expect(await modifier(pirate)).toEqual({ etat: "modifie" });
   expect(demandes).toEqual([
     {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useEspaceStable } from "@/components/espace/contexte-espace";
 import { adresseConnexion } from "@/lib/adresses";
 import type { ReponseTelechargement } from "@/lib/donnees/documents";
 import { ouvrirPage } from "@/lib/ouvrir-page";
@@ -20,7 +21,10 @@ function enregistrer(nom: string, texte: string) {
 
 /** Rend le fichier d'origine. Le lien est créé au clic, car il dure 60 secondes. */
 export function useTelechargement(id: string) {
-  const [etat, setEtat] = useState<"repos" | "enCours" | "erreur">("repos");
+  const [etat, setEtat] = useState<
+    "repos" | "enCours" | "verrouille" | "erreur"
+  >("repos");
+  const { relire } = useEspaceStable();
 
   const telecharger = async () => {
     if (etat === "enCours") return;
@@ -54,6 +58,9 @@ export function useTelechargement(id: string) {
         // Supabase répond par un fichier à enregistrer : la page reste affichée.
         window.location.assign(recue.adresse);
         return setEtat("repos");
+      case "verrouille":
+        void relire();
+        return setEtat("verrouille");
       default:
         return setEtat("erreur");
     }

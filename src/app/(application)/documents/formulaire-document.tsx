@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   useActionState,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  type RefObject,
 } from "react";
 
 import {
@@ -19,6 +21,11 @@ import {
 } from "@/components/champ";
 import { SignalerSaisie } from "@/components/champs-modifies";
 import { BadgeVisibilite } from "@/components/documents/elements";
+import { useEspaceStable } from "@/components/espace/contexte-espace";
+import {
+  GardePersonnel,
+  usePersonnelVisible,
+} from "@/components/espace/garde-personnel";
 import {
   FormulaireCompte,
   type EtatFormulaire,
@@ -26,7 +33,12 @@ import {
 import { GardeSaisie } from "@/components/garde-saisie";
 import { useMessageFlottant } from "@/components/message-flottant";
 import { boutonSecondaire, lien } from "@/components/styles";
-import { BIBLIOTHEQUE, adresseConnexion, adresseDocument } from "@/lib/adresses";
+import {
+  BIBLIOTHEQUE,
+  ESPACE,
+  adresseConnexion,
+  adresseDocument,
+} from "@/lib/adresses";
 import { EnvoiRefuse, envoyerDocument } from "@/lib/documents/envoyer";
 import { nomDuDocument } from "@/lib/documents/fichiers";
 import {
@@ -36,6 +48,7 @@ import {
   type ChampDocument,
   type ErreursDocument,
   type ReponseEnvoi,
+  type Visibilite,
 } from "@/lib/documents/saisie";
 import type { Categorie, DocumentComplet } from "@/lib/donnees/documents";
 import { ouvrirPage } from "@/lib/ouvrir-page";
@@ -46,12 +59,14 @@ import {
   type EtatFichier,
   type Mode,
 } from "./choix-contenu";
+import { ChoixVisibilite } from "./choix-visibilite";
 import { MotsCles } from "./mots-cles";
 
 const LIBELLES: Record<ChampDocument, string> = {
   fichier: "Fichier",
   texte: "Texte",
   titre: "Titre",
+  visibilite: "Visibilité",
   categorie: "Catégorie",
   motsCles: "Mots-clés (facultatif)",
 };
@@ -64,7 +79,7 @@ const TEXTES = {
     impossible:
       "Impossible d'ajouter le document. Vérifiez votre connexion puis réessayez.",
     incertain:
-      "Le serveur ne répond pas. Regardez dans la bibliothèque si votre document y est déjà, puis réessayez.",
+      "Le serveur ne répond pas. Regardez dans la bibliothèque, ou dans votre espace personnel, si votre document y est déjà, puis réessayez.",
   },
   modification: {
     bouton: "Enregistrer les modifications",
@@ -75,10 +90,15 @@ const TEXTES = {
       "Le serveur ne répond pas. Vos modifications sont peut-être déjà enregistrées. Réessayez.",
   },
 };
+const VERROUILLE =
+  "Votre espace personnel s'est verrouillé avant l'enregistrement : rien n'a été enregistré. Réessayez.";
+const SANS_ERREUR: EtatFormulaire<ChampDocument> = {};
 const INTROUVABLE = "Ce contenu n'existe pas ou ne vous est pas accessible.";
 
 type Props = {
   categories: Categorie[];
+  /** Pour un ajout : le choix déjà coché, ou `null` pour laisser choisir. */
+  visibiliteDemandee?: Visibilite | null;
   /** Le document à modifier ; sans lui, c'est un ajout. */
   document?: Pick<
     DocumentComplet,
@@ -89,6 +109,7 @@ type Props = {
     | "nom_fichier"
     | "categorie"
     | "mots_cles"
+    | "visibilite"
   >;
 };
 
@@ -97,33 +118,47 @@ export function FormulaireDocument(props: Props) {
   const { bfcacheId } = useRouter();
   const [visite, setVisite] = useState(0);
   const aOublier = useRef(false);
-  // Une fois la page quittée, pour ne pas vider le formulaire sous les yeux.
+  /** Une saisie que personne n'a accepté de perdre, ou un envoi en cours. */
+  const aGarderRef = useRef(false);
+  const ajout = !props.document;
+  // Une fois la page quittée, pour ne pas vider le formulaire sous les yeux. Un ajout
+  // sans saisie repart aussi de zéro : sinon, la flèche Retour ramènerait « Partagé »,
+  // choisi à la main, sur un formulaire ouvert depuis l'espace personnel.
   useLayoutEffect(
     () => () => {
-      if (!aOublier.current) return;
+      if (!aOublier.current && (!ajout || aGarderRef.current)) return;
       aOublier.current = false;
       setVisite((actuelle) => actuelle + 1);
     },
-    [],
+    [ajout],
   );
   return (
     <Formulaire
-      key={`${bfcacheId}-${visite}`}
+      // Avec la visibilité : Next.js donne parfois le numéro de la nouvelle visite
+      // avant ses données, et le choix de départ n'est lu qu'une fois.
+      key={`${bfcacheId}-${visite}-${props.visibiliteDemandee}`}
       {...props}
       recommencer={() => setVisite((actuelle) => actuelle + 1)}
       oublierEnPartant={() => {
         aOublier.current = true;
       }}
+      aGarderRef={aGarderRef}
     />
   );
 }
 
 function Formulaire({
   categories,
+  visibiliteDemandee = null,
   document,
   recommencer,
   oublierEnPartant,
-}: Props & { recommencer: () => void; oublierEnPartant: () => void }) {
+  aGarderRef,
+}: Props & {
+  recommencer: () => void;
+  oublierEnPartant: () => void;
+  aGarderRef: RefObject<boolean>;
+}) {
   const { push, replace, refresh } = useRouter();
   const textes = document ? TEXTES.modification : TEXTES.ajout;
   const formatActuel = document?.format;
@@ -138,6 +173,15 @@ function Formulaire({
       affiche.current = false;
     };
   }, []);
+  // Ne change plus une fois le document ajouté (INV-4).
+  const [visibilite, setVisibilite] = useState(
+    document ? document.visibilite : visibiliteDemandee,
+  );
+  const personnel = visibilite === "personnel";
+  const { relire } = useEspaceStable();
+  const lecture = useRef<AbortController>(null);
+  // La page quittée, la lecture en cours s'arrête.
+  useEffect(() => () => lecture.current?.abort(), []);
   const [mode, setMode] = useState<Mode>(
     formatActuel === "texte" ? "texte" : "fichier",
   );
@@ -182,13 +226,17 @@ function Formulaire({
       const saisie = validerModification({
         titre,
         texte: garde ? undefined : (lu?.texte ?? texte),
-        categorie,
         motsCles: complets.mots ?? motsCles,
+        ...(personnel ? { visibilite: "personnel" } : { categorie }),
       });
       const erreurs: ErreursDocument = {
         ...(saisie.ok ? {} : saisie.erreurs),
         ...(complets.erreur && { motsCles: complets.erreur }),
       };
+      if (!visibilite) {
+        delete erreurs.categorie;
+        erreurs.visibilite = "Choisissez « Partagé » ou « Personnel ».";
+      }
       if (importe && !lu && !garde) {
         delete erreurs.texte;
         erreurs.fichier =
@@ -227,6 +275,10 @@ function Formulaire({
           return {};
         case "introuvable":
           return { message: INTROUVABLE };
+        case "verrouille":
+          // L'écran se masque et demande le code ; la saisie, elle, est gardée.
+          void relire();
+          return { message: VERROUILLE };
         case "refuse":
           if (lu && reponse.erreurs.fichier) {
             setFichier({
@@ -241,7 +293,7 @@ function Formulaire({
           return ouvrirPage(
             adresseConnexion({
               message: "session-expiree",
-              retour: window.location.pathname,
+              retour: window.location.pathname + window.location.search,
             }),
           );
         case "panne":
@@ -251,125 +303,240 @@ function Formulaire({
     {},
   );
 
+  useLayoutEffect(() => {
+    aGarderRef.current = modifie || enCours;
+  }, [aGarderRef, modifie, enCours]);
+
+  const masque = !usePersonnelVisible() && personnel;
+  // Les erreurs d'avant le masquage, peut-être déjà corrigées, ne reviennent pas.
+  const [etaitMasque, setEtaitMasque] = useState(masque);
+  const [etatOublie, setEtatOublie] = useState<typeof etat>();
+  // Sauf « s'est verrouillé avant l'enregistrement », à lire une fois, après le code.
+  const [etatRevenu, setEtatRevenu] = useState<typeof etat>();
+  if (masque !== etaitMasque) {
+    setEtaitMasque(masque);
+    if (!masque) setEtatRevenu(etat);
+    else if (etat.message !== VERROUILLE || etat === etatRevenu) {
+      setEtatOublie(etat);
+    }
+  }
+  const etatAffiche = etat === etatOublie ? SANS_ERREUR : etat;
+  const curseur = useRef<Curseur>(null);
+  useReprendre(curseur, masque, etatAffiche.message !== undefined);
+
   const zoneTexte = (
     <ZoneTexte
       id={`${prefixe}-texte`}
+      aide={
+        personnel
+          ? "Collez ici le texte du dossier."
+          : visibilite
+            ? "Collez ici le texte à partager."
+            : "Collez ici le texte."
+      }
       value={texte}
       onValeur={setTexte}
-      erreur={etat.erreurs?.texte}
+      erreur={etatAffiche.erreurs?.texte}
     />
   );
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-4 shadow-flat md:p-6">
+    <div
+      onFocus={({ target: { id } }) => {
+        if (id) curseur.current = { id, debut: null, fin: null };
+      }}
+      className="rounded-lg border border-border bg-surface p-4 shadow-flat md:p-6"
+    >
       {/* Pendant l'envoi, quitter n'annule rien : dire « perdues » serait faux. */}
       <GardeSaisie actif={modifie && !enCours} onQuitter={oublierEnPartant} />
-      <FormulaireCompte
-        prefixe={prefixe}
-        etat={etat}
-        action={action}
-        enCours={enCours}
-        libelles={LIBELLES}
-        bouton={textes.bouton}
-        boutonEnCours={
-          envoi === null
-            ? "Envoi…"
-            : envoi < 100
-              ? `Envoi… ${envoi} %`
-              : "Enregistrement…"
-        }
-        attendre={mode === "fichier" && fichier.etat === "lecture"}
-        autreAction={
-          <Link
-            href={document ? adresseDocument(document.id) : BIBLIOTHEQUE}
-            className={boutonSecondaire}
-          >
-            Annuler
-          </Link>
-        }
+      {/* Masquée, la saisie n'est plus dans la page : elle reste dans cet onglet. */}
+      <GardePersonnel
+        actif={personnel}
+        message="Votre espace personnel est verrouillé. Votre saisie est masquée : vous la retrouverez en l'ouvrant."
       >
-        {formatActuel === "texte" ? (
-          zoneTexte
-        ) : (
-          <ChoixContenu
-            id={`${prefixe}-fichier`}
-            mode={mode}
-            onMode={setMode}
-            actuel={document && nomDuDocument(document)}
-            fichier={fichier}
-            onFichier={(suivant) => {
-              setFichier(suivant);
-              // « Retirer » : l'ancien fichier reste, son titre aussi.
-              if (suivant.etat !== "aucun" || ancienTitre === null) return;
-              if (titre === titreRempli.current) setTitre(ancienTitre);
-              setAncienTitre(null);
-            }}
-            onLu={({ nom }) => {
-              const ancien = titreRempli.current;
-              const propose = titreDuFichier(nom);
-              titreRempli.current = propose;
-              if (document) {
-                // Un titre tapé entre deux fichiers devient le titre à reprendre.
-                const { titre, ancienTitre } = titres.current;
-                const garde =
-                  ancienTitre === null || titre !== ancien ? titre : ancienTitre;
-                // Le même nom que le titre : rien n'a changé, rien à reprendre.
-                setAncienTitre(garde === propose ? null : garde);
-                setTitre(propose);
-                return;
+        {/* Avant le formulaire : il doit encore être dans la page. */}
+        <RetenirCurseur curseurRef={curseur} />
+        <FormulaireCompte
+          prefixe={prefixe}
+          etat={etatAffiche}
+          action={action}
+          enCours={enCours}
+          libelles={LIBELLES}
+          bouton={textes.bouton}
+          boutonEnCours={
+            envoi === null
+              ? "Envoi…"
+              : envoi < 100
+                ? `Envoi… ${envoi} %`
+                : "Enregistrement…"
+          }
+          attendre={mode === "fichier" && fichier.etat === "lecture"}
+          autreAction={
+            <Link
+              href={
+                document
+                  ? adresseDocument(document.id)
+                  : personnel
+                    ? ESPACE
+                    : BIBLIOTHEQUE
               }
-              setTitre((actuel) =>
-                !actuel.trim() || actuel === ancien ? propose : actuel,
-              );
-            }}
-            erreur={etat.erreurs?.fichier}
-            envoi={enCours ? (envoi ?? 0) : null}
-            zoneTexte={zoneTexte}
+              className={boutonSecondaire}
+            >
+              Annuler
+            </Link>
+          }
+        >
+          {formatActuel === "texte" ? (
+            zoneTexte
+          ) : (
+            <ChoixContenu
+              id={`${prefixe}-fichier`}
+              mode={mode}
+              onMode={setMode}
+              actuel={document && nomDuDocument(document)}
+              fichier={fichier}
+              onFichier={(suivant) => {
+                setFichier(suivant);
+                // « Retirer » : l'ancien fichier reste, son titre aussi.
+                if (suivant.etat !== "aucun" || ancienTitre === null) return;
+                if (titre === titreRempli.current) setTitre(ancienTitre);
+                setAncienTitre(null);
+              }}
+              onLu={({ nom }) => {
+                const ancien = titreRempli.current;
+                const propose = titreDuFichier(nom);
+                titreRempli.current = propose;
+                if (document) {
+                  // Un titre tapé entre deux fichiers devient le titre à reprendre.
+                  const { titre, ancienTitre } = titres.current;
+                  const garde =
+                    ancienTitre === null || titre !== ancien ? titre : ancienTitre;
+                  // Le même nom que le titre : rien n'a changé, rien à reprendre.
+                  setAncienTitre(garde === propose ? null : garde);
+                  setTitre(propose);
+                  return;
+                }
+                setTitre((actuel) =>
+                  !actuel.trim() || actuel === ancien ? propose : actuel,
+                );
+              }}
+              lectureRef={lecture}
+              erreur={etatAffiche.erreurs?.fichier}
+              envoi={enCours ? (envoi ?? 0) : null}
+              zoneTexte={zoneTexte}
+            />
+          )}
+          <Champ
+            id={`${prefixe}-titre`}
+            name="titre"
+            libelle={LIBELLES.titre}
+            type="text"
+            autoComplete="off"
+            value={titre}
+            onValeur={setTitre}
+            erreur={etatAffiche.erreurs?.titre}
           />
-        )}
-        <Champ
-          id={`${prefixe}-titre`}
-          name="titre"
-          libelle={LIBELLES.titre}
-          type="text"
-          autoComplete="off"
-          value={titre}
-          onValeur={setTitre}
-          erreur={etat.erreurs?.titre}
-        />
-        {document && (
-          <TitreRemplace
-            ancien={ancienTitre === titre ? null : ancienTitre}
-            onReprendre={(ancien) => {
-              setTitre(ancien);
-              setAncienTitre(null);
-              window.document.getElementById(`${prefixe}-titre`)?.focus();
-            }}
+          {document && (
+            <TitreRemplace
+              ancien={ancienTitre === titre ? null : ancienTitre}
+              onReprendre={(ancien) => {
+                setTitre(ancien);
+                setAncienTitre(null);
+                window.document.getElementById(`${prefixe}-titre`)?.focus();
+              }}
+            />
+          )}
+          {document ? (
+            <p className="flex flex-wrap items-center gap-2 text-text-muted">
+              <BadgeVisibilite visibilite={document.visibilite} />
+              {personnel
+                ? "Un document personnel ne peut jamais être partagé."
+                : "Toute l'équipe peut lire ce document."}
+            </p>
+          ) : (
+            <ChoixVisibilite
+              id={`${prefixe}-visibilite`}
+              visibilite={visibilite}
+              onVisibilite={setVisibilite}
+              erreur={etatAffiche.erreurs?.visibilite}
+            />
+          )}
+          {personnel ? (
+            <div className="grid gap-1.5">
+              <p className="text-label">{LIBELLES.categorie}</p>
+              <p>Dossiers clients</p>
+            </div>
+          ) : visibilite && (
+            <ListeCategories
+              id={`${prefixe}-categorie`}
+              categories={categories}
+              value={categorie}
+              onValeur={setCategorie}
+              erreur={etatAffiche.erreurs?.categorie}
+            />
+          )}
+          <MotsCles
+            id={`${prefixe}-motsCles`}
+            libelle={LIBELLES.motsCles}
+            mots={motsCles}
+            onMots={setMotsCles}
+            saisie={motTape}
+            onSaisie={setMotTape}
+            erreur={etatAffiche.erreurs?.motsCles}
           />
-        )}
-        <p className="flex flex-wrap items-center gap-2 text-text-muted">
-          <BadgeVisibilite visibilite="partage" />
-          Toute l&apos;équipe {document ? "peut" : "pourra"} lire ce document.
-        </p>
-        <ListeCategories
-          id={`${prefixe}-categorie`}
-          categories={categories}
-          value={categorie}
-          onValeur={setCategorie}
-          erreur={etat.erreurs?.categorie}
-        />
-        <MotsCles
-          id={`${prefixe}-motsCles`}
-          libelle={LIBELLES.motsCles}
-          mots={motsCles}
-          onMots={setMotsCles}
-          saisie={motTape}
-          onSaisie={setMotTape}
-          erreur={etat.erreurs?.motsCles}
-        />
-      </FormulaireCompte>
+        </FormulaireCompte>
+      </GardePersonnel>
     </div>
   );
+}
+
+/** Le dernier champ utilisé, et la place du curseur dans ce champ. */
+type Curseur = { id: string; debut: number | null; fin: number | null };
+
+/** Note la place du curseur juste avant que la saisie quitte la page. */
+function RetenirCurseur({ curseurRef }: { curseurRef: RefObject<Curseur | null> }) {
+  useLayoutEffect(
+    () => () => {
+      const { id } = curseurRef.current ?? {};
+      const champ = id && window.document.getElementById(id);
+      if (!champ) return;
+      const { selectionStart = null, selectionEnd = null } =
+        champ as HTMLInputElement;
+      curseurRef.current = { id, debut: selectionStart, fin: selectionEnd };
+    },
+    [curseurRef],
+  );
+  return null;
+}
+
+/**
+ * La saisie démasquée, rend le curseur au dernier champ utilisé, au même endroit.
+ * `message` : un message attend en haut du formulaire, et prend déjà le focus.
+ */
+function useReprendre(
+  curseur: RefObject<Curseur | null>,
+  masque: boolean,
+  message: boolean,
+) {
+  const attend = useRef(false);
+  useEffect(() => {
+    if (masque) {
+      attend.current = true;
+      return;
+    }
+    if (!attend.current) return;
+    attend.current = false;
+    if (message || !curseur.current) return;
+    const { id, debut, fin } = curseur.current;
+    const champ = window.document.getElementById(id);
+    champ?.focus();
+    if (
+      debut !== null &&
+      (champ instanceof HTMLInputElement || champ instanceof HTMLTextAreaElement)
+    ) {
+      champ.setSelectionRange(debut, fin);
+    }
+  }, [curseur, masque, message]);
 }
 
 /** Après « Remplacer le fichier » : dit que le titre a changé, et permet d'annuler. */
@@ -411,8 +578,13 @@ type PropsCase = {
   erreur?: string;
 };
 
-function ZoneTexte({ id, value, onValeur, erreur: recue }: PropsCase) {
-  const aide = "Collez ici le texte à partager.";
+function ZoneTexte({
+  id,
+  value,
+  onValeur,
+  erreur: recue,
+  aide,
+}: PropsCase & { aide: string }) {
   const element = useSaisiePrecoce<HTMLTextAreaElement>(value, onValeur);
   const { erreur, attributs } = useLiens({
     id,

@@ -15,6 +15,7 @@ import {
   type ReponseSuppression,
 } from "@/app/(application)/documents/actions";
 import { EncadreErreur } from "@/components/encadre";
+import { useEspaceStable } from "@/components/espace/contexte-espace";
 import { FenetreConfirmation } from "@/components/fenetre-confirmation";
 import {
   IconeModifier,
@@ -30,6 +31,7 @@ import {
 } from "@/components/styles";
 import {
   BIBLIOTHEQUE,
+  ESPACE,
   adresseConnexion,
   adresseModification,
 } from "@/lib/adresses";
@@ -38,15 +40,18 @@ import { ouvrirPage } from "@/lib/ouvrir-page";
 
 import { useTelechargement } from "./telechargement";
 
+const VERROUILLE =
+  "Votre espace personnel est verrouillé. Ouvrez-le, puis réessayez.";
 const ERREURS = {
+  verrouille: VERROUILLE,
   panne:
     "Impossible de supprimer ce document. Vérifiez votre connexion puis réessayez.",
   introuvable: "Ce contenu n'existe pas ou ne vous est pas accessible.",
 };
 
 type Props = {
-  document: Pick<ResumeDocument, "id" | "titre" | "modifiable">;
-  /** Sur la page du document, la suppression ramène à la bibliothèque. */
+  document: Pick<ResumeDocument, "id" | "titre" | "modifiable" | "visibilite">;
+  /** Sur la page du document, la suppression ramène à la bibliothèque, ou à l'espace. */
   surSaPage?: boolean;
 };
 
@@ -56,7 +61,7 @@ type Props = {
  * toute la largeur.
  */
 export function ActionsDocument({ document, surSaPage = false }: Props) {
-  const { id, titre, modifiable } = document;
+  const { id, titre, modifiable, visibilite } = document;
   const { etat, telecharger } = useTelechargement(id);
   return (
     <div className="grid gap-2">
@@ -72,15 +77,21 @@ export function ActionsDocument({ document, surSaPage = false }: Props) {
           <span className="sr-only"> {titre}</span>
         </button>
         {modifiable && (
-          <ActionsAuteur id={id} titre={titre} surSaPage={surSaPage} />
+          <ActionsAuteur
+            id={id}
+            titre={titre}
+            visibilite={visibilite}
+            surSaPage={surSaPage}
+          />
         )}
       </div>
-      {etat === "erreur" && (
+      {(etat === "erreur" || etat === "verrouille") && (
         // La largeur reste celle des boutons.
         <div className="w-0 min-w-full">
           <EncadreErreur>
-            Impossible de télécharger ce document. Vérifiez votre connexion puis
-            réessayez.
+            {etat === "verrouille"
+              ? VERROUILLE
+              : "Impossible de télécharger ce document. Vérifiez votre connexion puis réessayez."}
           </EncadreErreur>
         </div>
       )}
@@ -91,10 +102,13 @@ export function ActionsDocument({ document, surSaPage = false }: Props) {
 function ActionsAuteur({
   id,
   titre,
+  visibilite,
   surSaPage,
-}: Pick<ResumeDocument, "id" | "titre"> & { surSaPage: boolean }) {
+}: Omit<Props["document"], "modifiable"> & { surSaPage: boolean }) {
+  const personnel = visibilite === "personnel";
   const { replace, refresh } = useRouter();
   const annoncer = useMessageFlottant();
+  const { relire } = useEspaceStable();
   const [ouverte, setOuverte] = useState(false);
   const [erreur, setErreur] = useState<keyof typeof ERREURS>();
   const [enCours, demarrer] = useTransition();
@@ -133,11 +147,12 @@ function ActionsAuteur({
           }),
         );
       }
+      if (reponse === "verrouille") void relire();
       if (reponse !== "supprime") return setErreur(reponse);
       supprime.current = true;
       // La fenêtre reste affichée jusqu'à l'arrivée de la nouvelle liste.
       demarrer(() => {
-        if (surSaPage) replace(BIBLIOTHEQUE);
+        if (surSaPage) replace(personnel ? ESPACE : BIBLIOTHEQUE);
         // Oublie aussi les pages gardées pour la flèche Retour.
         refresh();
       });
@@ -172,7 +187,7 @@ function ActionsAuteur({
         <FenetreConfirmation
           id="supprimer"
           titre={`Supprimer « ${titre} » ?`}
-          description="Il disparaîtra de la bibliothèque, avec son fichier. Cette action est définitive."
+          description={`Il disparaîtra de ${personnel ? "votre espace personnel" : "la bibliothèque"}, avec son fichier. Cette action est définitive.`}
           erreur={erreur && ERREURS[erreur]}
           action={
             // Jamais désactivé : il perdrait le focus.

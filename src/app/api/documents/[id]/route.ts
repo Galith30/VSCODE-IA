@@ -46,6 +46,8 @@ export async function PUT(
           return { etat: "modifie" };
         case "INTROUVABLE":
           return { etat: "introuvable" };
+        case "VERROUILLE":
+          return { etat: "verrouille" };
         case "CATEGORIE_REFUSEE":
           return { etat: "refuse", erreurs: { categorie: MESSAGE_CATEGORIE } };
         case "ERREUR_INTERNE":

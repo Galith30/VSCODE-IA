@@ -178,21 +178,28 @@ export function FenetreCode() {
   );
 }
 
-/** Le compte à rebours du blocage. Il est minuté par la base. */
-function Blocage({ restant }: { restant: number }) {
+/** L'heure de fin du blocage. */
+export function HeureDeblocage({ restant }: { restant: number }) {
   // Calculée une fois : le compte à rebours, lui, avance chaque seconde.
   const [heure] = useState(() =>
     new Date(Date.now() + restant * 1000)
       .toLocaleTimeString("fr-FR", { hour: "numeric", minute: "2-digit" })
       .replace(":", " h "),
   );
+  return heure;
+}
+
+/** Le compte à rebours du blocage. Il est minuté par la base. */
+function Blocage({ restant }: { restant: number }) {
   return (
     <div className="grid justify-items-center gap-1 rounded-md border border-danger-border bg-danger-soft p-2.5 text-danger">
       <p>Trop d&apos;essais. Réessayez dans</p>
       <p role="timer" className="text-[1.75rem] leading-tight font-bold tabular-nums">
         {formaterRebours(restant)}
       </p>
-      <p role="alert">Votre espace est bloqué jusqu&apos;à {heure}.</p>
+      <p role="alert">
+        Votre espace est bloqué jusqu&apos;à <HeureDeblocage restant={restant} />.
+      </p>
     </div>
   );
 }

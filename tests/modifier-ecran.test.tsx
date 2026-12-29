@@ -20,18 +20,21 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/app/(application)/documents/actions", () => ({ supprimer }));
+vi.mock("@/components/espace/contexte-espace", () => import("./faux-espace"));
 
 import { FormulaireDocument } from "@/app/(application)/documents/formulaire-document";
 import { ActionsDocument } from "@/components/documents/actions-document";
 import { FournisseurMessage } from "@/components/message-flottant";
 import { ouvrirPage } from "@/lib/ouvrir-page";
 
+import { relire } from "./faux-espace";
+
 const ID = "6f1c1c0e-5f0b-4c39-9f0b-0d6b6f0c7a11";
 const FACTURATION = { id: "11111111-1111-4111-8111-111111111111", nom: "Facturation" };
 const PROCEDURES = { id: "22222222-2222-4222-8222-222222222222", nom: "Procédures" };
 type Document = NonNullable<ComponentProps<typeof FormulaireDocument>["document"]>;
 const texteColle: Document = {
-  id: ID, titre: "Relances", texte: "J+35", format: "texte", nom_fichier: null, categorie: FACTURATION, mots_cles: ["tva"],
+  id: ID, titre: "Relances", texte: "J+35", format: "texte", nom_fichier: null, visibilite: "partage", categorie: FACTURATION, mots_cles: ["tva"],
 };
 
 let racine: Root;
@@ -290,10 +293,10 @@ test("la flèche Retour demande, puis repart au même endroit", async () => {
   expect(await reculer()).toBe(false);
 });
 
-const afficherActions = (surSaPage = false) =>
+const afficherActions = (surSaPage = false, visibilite: "partage" | "personnel" = "partage") =>
   act(async () => racine.render(
       <FournisseurMessage>
-        <ActionsDocument document={{ id: ID, titre: "Relances", modifiable: true }} surSaPage={surSaPage} />
+        <ActionsDocument document={{ id: ID, titre: "Relances", modifiable: true, visibilite }} surSaPage={surSaPage} />
       </FournisseurMessage>,
     ));
 
@@ -326,6 +329,20 @@ test("sur sa page, la suppression ramène à la bibliothèque", async () => {
   await cliquer(bouton("Supprimer Relances"));
   await cliquer(bouton("Supprimer"));
   expect(replace).toHaveBeenCalledWith("/bibliotheque");
+});
+
+test("un dossier personnel ramène à l'espace, et un espace verrouillé se dit", async () => {
+  await afficherActions(true, "personnel");
+  repondre({ etat: "verrouille" });
+  await cliquer(bouton("Télécharger Relances"));
+  expect(page.textContent).toContain("Votre espace personnel est verrouillé.");
+  await cliquer(bouton("Supprimer Relances"));
+  expect(page.textContent).toContain("Il disparaîtra de votre espace personnel, avec son fichier.");
+  supprimer.mockResolvedValueOnce("verrouille").mockResolvedValueOnce("supprime");
+  await cliquer(bouton("Supprimer"));
+  expect(relire).toHaveBeenCalledTimes(2);
+  await cliquer(bouton("Supprimer"));
+  expect(replace).toHaveBeenCalledWith("/bibliotheque/personnel");
 });
 
 test("une panne reste dans la fenêtre, et on peut réessayer", async () => {

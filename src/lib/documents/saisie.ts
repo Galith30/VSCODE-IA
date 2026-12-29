@@ -59,13 +59,23 @@ const schemaDocument = z.object({
     .max(NOMBRE_MAX_MOTS_CLES, MESSAGE_TROP_DE_MOTS_CLES),
 });
 
-/** Sans `texte`, le contenu ne change pas : c'est le cas d'un fichier non remplacé. */
-const schemaModification = schemaDocument.partial({ texte: true });
+/** Un dossier personnel n'a pas de catégorie à choisir : la base la remplit (INV-31). */
+const schemaPersonnel = schemaDocument
+  .omit({ categorie: true })
+  .extend({ visibilite: z.literal("personnel") });
 
-export type SaisieDocument = z.infer<typeof schemaDocument>;
-export type SaisieModification = z.infer<typeof schemaModification>;
+type Partagee = z.infer<typeof schemaDocument> & { visibilite?: undefined };
+type Personnelle = z.infer<typeof schemaPersonnel> & { categorie?: undefined };
+export type SaisieDocument = Partagee | Personnelle;
+/** Sans `texte`, le contenu ne change pas : c'est le cas d'un fichier non remplacé. */
+export type SaisieModification =
+  | (Omit<Partagee, "texte"> & { texte?: string })
+  | (Omit<Personnelle, "texte"> & { texte?: string });
 /** `fichier` remplace `texte` quand on importe un fichier. */
-export type ChampDocument = keyof SaisieDocument | "fichier";
+export type ChampDocument =
+  | keyof z.infer<typeof schemaDocument>
+  | "fichier"
+  | "visibilite";
 export type ErreursDocument = Partial<Record<ChampDocument, string>>;
 
 /** Ce que répond le serveur à un ajout ou à une modification. */
@@ -73,15 +83,34 @@ export type ReponseEnvoi =
   | { etat: "ajoute"; id: string }
   | { etat: "modifie" }
   | { etat: "refuse"; erreurs: ErreursDocument }
-  | { etat: "introuvable" | "session_expiree" | "panne" };
+  | { etat: "introuvable" | "verrouille" | "session_expiree" | "panne" };
 
 export type Validation<Saisie> =
   | { ok: true; donnees: Saisie }
   | { ok: false; erreurs: ErreursDocument };
 
-export const validerDocument = (saisie: unknown) => valider(schemaDocument, saisie);
-export const validerModification = (saisie: unknown) =>
-  valider(schemaModification, saisie);
+export type Visibilite = "partage" | "personnel";
+
+/**
+ * La visibilité demandée par l'adresse de l'ajout. `null` si elle ne le dit pas
+ * clairement : rien n'est alors coché, et surtout pas « Partagé ».
+ */
+export const lireVisibilite = (valeur: unknown): Visibilite | null =>
+  valeur === "partage" || valeur === "personnel" ? valeur : null;
+
+const estPersonnelle = (saisie: object) =>
+  "visibilite" in saisie && saisie.visibilite === "personnel";
+
+export const validerDocument = (saisie: object): Validation<SaisieDocument> =>
+  estPersonnelle(saisie)
+    ? valider(schemaPersonnel, saisie)
+    : valider(schemaDocument, saisie);
+export const validerModification = (
+  saisie: object,
+): Validation<SaisieModification> =>
+  estPersonnelle(saisie)
+    ? valider(schemaPersonnel.partial({ texte: true }), saisie)
+    : valider(schemaDocument.partial({ texte: true }), saisie);
 
 function valider<Saisie>(
   schema: z.ZodType<Saisie>,

@@ -15,6 +15,7 @@ vi.mock("next/link", () => ({
 // Le moteur des PDF ne tourne pas ici : on choisit ce que donne la lecture.
 const lirePdf = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/pdf/lire-pdf", () => ({ lirePdf }));
+vi.mock("@/components/espace/contexte-espace", () => import("./faux-espace"));
 
 import { FormulaireDocument } from "@/app/(application)/documents/formulaire-document";
 import { Champ } from "@/components/champ";
@@ -82,7 +83,7 @@ const bouton = (nom: string) =>
 const afficherAjout = () =>
   act(async () =>
     racine.render(
-      <FormulaireDocument categories={[{ id: FACTURATION, nom: "Facturation" }]} />,
+      <FormulaireDocument categories={[{ id: FACTURATION, nom: "Facturation" }]} visibiliteDemandee="partage" />,
     ),
   );
 

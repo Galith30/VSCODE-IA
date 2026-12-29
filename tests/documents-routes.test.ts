@@ -5,12 +5,13 @@ import { GET } from "@/app/api/documents/[id]/route";
 import { POST } from "@/app/api/documents/route";
 import { listerDocuments } from "@/lib/donnees/documents";
 
-const { rpc, insert, single, lireProfil, upload, createSignedUrl, maybeSingle } = vi.hoisted(() => ({
+const { rpc, insert, single, lireProfil, upload, remove, createSignedUrl, maybeSingle } = vi.hoisted(() => ({
   rpc: vi.fn(),
   insert: vi.fn(),
   single: vi.fn(),
   lireProfil: vi.fn(),
   upload: vi.fn(),
+  remove: vi.fn(),
   createSignedUrl: vi.fn(),
   maybeSingle: vi.fn(),
 }));
@@ -22,7 +23,7 @@ vi.mock("@/lib/supabase/server", () => ({
     return {
       rpc,
       from: () => ({ insert, ...lecture }),
-      storage: { from: () => ({ upload, createSignedUrl }) },
+      storage: { from: () => ({ upload, createSignedUrl, remove }) },
     };
   },
 }));
@@ -77,7 +78,7 @@ beforeEach(() => {
 });
 
 it("ajoute un document sans envoyer ni auteur, ni date, ni visibilité", async () => {
-  const pirate = { ...saisie, auteur_id: "autre", visibilite: "personnel", ajoute_le: "2000-01-01" };
+  const pirate = { ...saisie, auteur_id: "autre", visibilite: "public", espace_id: "autre", ajoute_le: "2000-01-01" };
   expect((await envoyer(pirate)).corps).toEqual({ etat: "ajoute", id: ID });
   expect(insert).toHaveBeenCalledWith({
     titre: "Relances",
@@ -111,7 +112,8 @@ it("donne la même réponse pour un document absent et une adresse fausse", asyn
   rpc.mockResolvedValue({ data: null, error: null });
   expect(await lire(ID)).toEqual({ etat: "introuvable" });
   expect(await lire("nimporte")).toEqual({ etat: "introuvable" });
-  expect(rpc).toHaveBeenCalledTimes(1);
+  // La base dit aussi si ce document est à la personne, mais verrouillé.
+  expect(rpc.mock.calls.map(([nom]) => nom)).toEqual(["lire_document", "document_verrouille"]);
 });
 
 it("ne lit rien sans session, et signale une panne", async () => {

@@ -6,22 +6,43 @@ import { Suspense } from "react";
 import { ActionsDocument } from "@/components/documents/actions-document";
 import { ContenuDocument, InfosDocument } from "@/components/documents/elements";
 import { ErreurChargement } from "@/components/erreur-chargement";
+import {
+  AttendreOuverture,
+  GardePersonnel,
+} from "@/components/espace/garde-personnel";
 import { lien } from "@/components/styles";
-import { BIBLIOTHEQUE } from "@/lib/adresses";
+import { BIBLIOTHEQUE, ESPACE } from "@/lib/adresses";
 import { adresseBibliotheque } from "@/lib/documents/filtres";
 import { lireDocument } from "@/lib/donnees/documents";
 import { exigerProfil, lireProfil } from "@/lib/donnees/session";
 
 type Props = PageProps<"/documents/[id]">;
 
+/**
+ * Jamais le titre d'un dossier personnel : l'onglet et l'historique du navigateur le
+ * montreraient encore une fois l'espace verrouillé.
+ */
+const DOSSIER = "Dossier client";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   if ((await lireProfil()).etat !== "connecte") return { title: "Document" };
   const lecture = await lireDocument(id);
-  if (lecture.etat === "panne") return { title: "Document" };
-  return {
-    title: lecture.etat === "lu" ? lecture.document.titre : "Page introuvable",
-  };
+  switch (lecture.etat) {
+    case "panne":
+      return { title: "Document" };
+    case "introuvable":
+      return { title: "Page introuvable" };
+    case "verrouille":
+      return { title: DOSSIER };
+    case "lu":
+      return {
+        title:
+          lecture.document.visibilite === "personnel"
+            ? DOSSIER
+            : lecture.document.titre,
+      };
+  }
 }
 
 export default function PageDocument({ params }: Props) {
@@ -38,24 +59,37 @@ async function Document({ params }: Pick<Props, "params">) {
   if (lecture.etat === "introuvable") notFound();
   if (lecture.etat === "panne") return <ErreurChargement quoi="ce document" />;
 
+  if (lecture.etat === "verrouille") {
+    return (
+      <GardePersonnel>
+        <AttendreOuverture />
+      </GardePersonnel>
+    );
+  }
+
   const { document } = lecture;
-  return (
+  const personnel = document.visibilite === "personnel";
+  const page = (
     <article className="grid gap-5">
       <nav aria-label="Fil d'Ariane">
         <ol className="flex flex-wrap items-center gap-x-2">
           <li>
-            <Link href={BIBLIOTHEQUE} className={lien}>
-              Bibliothèque
+            <Link href={personnel ? ESPACE : BIBLIOTHEQUE} className={lien}>
+              {personnel ? "Mon espace personnel" : "Bibliothèque"}
             </Link>
           </li>
           <li className="flex min-w-0 items-center gap-2">
             <span aria-hidden="true">›</span>
-            <Link
-              href={adresseBibliotheque({ categorie: document.categorie.id })}
-              className={`${lien} wrap-anywhere`}
-            >
-              {document.categorie.nom}
-            </Link>
+            {personnel ? (
+              document.categorie.nom
+            ) : (
+              <Link
+                href={adresseBibliotheque({ categorie: document.categorie.id })}
+                className={`${lien} wrap-anywhere`}
+              >
+                {document.categorie.nom}
+              </Link>
+            )}
           </li>
         </ol>
       </nav>
@@ -71,6 +105,7 @@ async function Document({ params }: Pick<Props, "params">) {
       </div>
     </article>
   );
+  return personnel ? <GardePersonnel>{page}</GardePersonnel> : page;
 }
 
 function SqueletteDocument() {

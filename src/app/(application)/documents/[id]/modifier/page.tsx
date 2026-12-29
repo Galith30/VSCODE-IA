@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ErreurChargement } from "@/components/erreur-chargement";
+import {
+  AttendreOuverture,
+  GardePersonnel,
+} from "@/components/espace/garde-personnel";
 import { Squelette } from "@/components/squelette";
 import { lireDocument, listerCategories } from "@/lib/donnees/documents";
 import { exigerProfil } from "@/lib/donnees/session";
@@ -40,7 +44,13 @@ async function Formulaire({ params }: Pick<Props, "params">) {
   return (
     <div className="grid max-w-[760px] gap-5">
       <h1 className="text-h1-phone md:text-h1">Modifier un document</h1>
-      <FormulaireDocument categories={categories} document={lecture.document} />
+      {lecture.etat === "verrouille" ? (
+        <GardePersonnel>
+          <AttendreOuverture />
+        </GardePersonnel>
+      ) : (
+        <FormulaireDocument categories={categories} document={lecture.document} />
+      )}
     </div>
   );
 }

@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/donnees/session", () => ({ exigerProfil: async () => ({}) }));
 vi.mock("@/lib/donnees/documents", () => ({ lireDocument, listerCategories }));
 vi.mock("@/app/(application)/documents/actions", () => ({ supprimer: vi.fn() }));
+vi.mock("@/components/espace/contexte-espace", () => import("./faux-espace"));
 
 import { ListeDocuments } from "@/app/(application)/bibliotheque/liste";
 import PageModifierDocument from "@/app/(application)/documents/[id]/modifier/page";

@@ -43,3 +43,7 @@
 - source_plan: `tickets/epic-bibliotheque/tickets/plan-lot-3-modifier-supprimer.md`
   summary: Un fichier dont l'effacement échoue reste dans Supabase sans nettoyage. Personne ne peut le lire.
   evidence: `effacerFichier` (`src/lib/donnees/documents.ts`) note l'échec sans le nom du fichier. AD-7 prévoit « il sera nettoyé ensuite » ; ARCHITECTURE.md reporte ce nettoyage. Un fichier sans document se retrouve en comparant `storage.objects` et `documents`.
+
+- source_plan: `tickets/epic-bibliotheque/tickets/plan-lot-4-dossiers-personnels.md`
+  summary: **À revoir avant une vraie mise en ligne.** En appelant Supabase sans l'application, l'auteur peut créer, espace ouvert, un lien de téléchargement de longue durée. Ce lien marche ensuite sans code.
+  evidence: Supabase vérifie le droit à la création du lien, et laisse choisir sa durée. L'application demande 60 secondes (`src/lib/donnees/documents.ts`). Il faut déjà avoir l'espace ouvert, donc le droit de télécharger le fichier.

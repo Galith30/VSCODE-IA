@@ -13,6 +13,7 @@ import type { Filtres } from "@/lib/documents/filtres";
 import type { SaisieDocument, SaisieModification } from "@/lib/documents/saisie";
 import { createClient } from "@/lib/supabase/server";
 
+import { lireEspace } from "./espace";
 import { noterEchecBase, noterEchecFichier } from "./journal";
 
 /** L'espace de stockage privé, créé par la migration 0007. */
@@ -28,7 +29,7 @@ const schemaResume = z.object({
   titre: z.string(),
   auteur: z.string(),
   categorie: schemaCategorie,
-  visibilite: z.literal("partage"),
+  visibilite: z.enum(["partage", "personnel"]),
   ajoute_le: z.string(),
   /** Montre « Modifier » et « Supprimer ». C'est la base qui protège (0008). */
   modifiable: z.boolean(),
@@ -44,6 +45,7 @@ const schemaListe = z.object({
   total: z.number(),
   documents: z.array(schemaResume.transform(ajouterQuand)),
 });
+const schemaDossiers = schemaListe.omit({ total_partages: true });
 const schemaDocument = schemaResume
   .extend({
     texte: z.string(),
@@ -60,6 +62,8 @@ export type DocumentComplet = z.infer<typeof schemaDocument>;
 /** Absent et interdit donnent la même réponse. */
 export type LectureDocument =
   | { etat: "lu"; document: DocumentComplet }
+  /** À la personne connectée, mais son espace personnel n'est pas ouvert. */
+  | { etat: "verrouille" }
   | { etat: "introuvable" }
   | { etat: "panne" };
 /** Ce que reçoit le volet de lecture. */
@@ -95,6 +99,40 @@ export async function listerDocuments({ categorie, lesMiens, nombre }: Filtres) 
   return schemaListe.safeParse(data).data ?? null;
 }
 
+/** Les dossiers personnels de la personne connectée. Verrouillé : ni titre, ni nombre. */
+export async function listerDossiers(
+  nombre: number,
+): Promise<z.infer<typeof schemaDossiers> | "VERROUILLE" | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("lister_dossiers_personnels", {
+    p_nombre: nombre,
+  });
+  if (error) {
+    noterEchecBase("lister_dossiers_personnels", error.code);
+    return null;
+  }
+  if (data === null) return "VERROUILLE";
+  return schemaDossiers.safeParse(data).data ?? null;
+}
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Pourquoi la base ne rend pas ce document. Elle répond « verrouillé » seulement à
+ * son auteur ; pour toute autre personne, il n'existe pas (AD-3).
+ */
+async function expliquerAbsence(
+  supabase: Supabase,
+  id: string,
+): Promise<"verrouille" | "introuvable" | "panne"> {
+  const { data, error } = await supabase.rpc("document_verrouille", { p_id: id });
+  if (error) {
+    noterEchecBase("document_verrouille", error.code);
+    return "panne";
+  }
+  return data === true ? "verrouille" : "introuvable";
+}
+
 /** `cache` : une seule lecture pour le titre de l'onglet et la page. */
 export const lireDocument = cache(
   async (id: string): Promise<LectureDocument> => {
@@ -105,7 +143,7 @@ export const lireDocument = cache(
       noterEchecBase("lire_document", error.code);
       return { etat: "panne" };
     }
-    if (data === null) return { etat: "introuvable" };
+    if (data === null) return { etat: await expliquerAbsence(supabase, id) };
     const lu = schemaDocument.safeParse(data);
     return lu.success ? { etat: "lu", document: lu.data } : { etat: "panne" };
   },
@@ -119,8 +157,6 @@ export type FichierRecu = {
   nom: string;
   octets: ArrayBuffer;
 };
-
-type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Rend le nom du fichier déposé, ou `null` en cas d'échec. */
 async function deposerFichier(
@@ -152,14 +188,23 @@ async function effacerFichier(supabase: Supabase, fichier: string) {
 }
 
 /**
- * L'auteur, la date et la visibilité sont écrits par la base. Le fichier part
- * d'abord : si le document échoue ensuite, personne ne peut lire ce fichier.
+ * L'auteur, la date et l'espace sont écrits par la base. Le fichier part d'abord :
+ * si le document échoue ensuite, personne ne peut lire ce fichier. Celui d'un dossier
+ * personnel est effacé aussitôt.
  */
 export async function ajouterDocument(
-  { titre, texte, categorie, motsCles }: SaisieDocument,
+  { titre, texte, categorie, motsCles, visibilite }: SaisieDocument,
   recu: FichierRecu | null,
-): Promise<{ id: string } | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
+): Promise<
+  { id: string } | "CATEGORIE_REFUSEE" | "VERROUILLE" | "ERREUR_INTERNE"
+> {
   const supabase = await createClient();
+  if (recu && visibilite) {
+    // Avant d'envoyer 20 Mo : l'espace est-il bien ouvert ?
+    const { etat } = await lireEspace();
+    if (etat === "panne") return "ERREUR_INTERNE";
+    if (etat !== "ouvert") return "VERROUILLE";
+  }
   const fichier = recu && (await deposerFichier(supabase, recu));
   if (recu && !fichier) return "ERREUR_INTERNE";
   const { data, error } = await supabase
@@ -169,16 +214,26 @@ export async function ajouterDocument(
       texte,
       categorie_id: categorie,
       mots_cles: motsCles,
+      ...(visibilite && { visibilite }),
       ...(recu && { format: recu.format, fichier, nom_fichier: recu.nom }),
     })
     .select("id")
     .single<{ id: string }>();
   if (!error) return { id: data.id };
+  if (visibilite && fichier) await effacerFichier(supabase, fichier);
+  // La règle d'accès refuse un dossier personnel quand l'espace n'est pas ouvert.
+  if (visibilite && error.code === "42501") return "VERROUILLE";
   // Catégorie supprimée entre-temps, ou réservée aux documents personnels.
   if (error.code === "23503") return "CATEGORIE_REFUSEE";
   noterEchecBase("ajouter un document", error.code);
   return "ERREUR_INTERNE";
 }
+
+const ABSENCES = {
+  introuvable: "INTROUVABLE",
+  verrouille: "VERROUILLE",
+  panne: "ERREUR_INTERNE",
+} as const;
 
 /**
  * Change un document de la personne connectée ; la base refuse celui d'une autre.
@@ -189,7 +244,9 @@ export async function modifierDocument(
   id: string,
   { titre, texte, categorie, motsCles }: SaisieModification,
   recu: FichierRecu | null,
-): Promise<"MODIFIE" | "INTROUVABLE" | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"> {
+): Promise<
+  "MODIFIE" | "INTROUVABLE" | "VERROUILLE" | "CATEGORIE_REFUSEE" | "ERREUR_INTERNE"
+> {
   if (!z.uuid().safeParse(id).success) return "INTROUVABLE";
   const supabase = await createClient();
 
@@ -207,7 +264,7 @@ export async function modifierDocument(
       noterEchecBase("trouver le fichier à remplacer", error.code);
       return "ERREUR_INTERNE";
     }
-    if (!data?.fichier) return "INTROUVABLE";
+    if (!data?.fichier) return ABSENCES[await expliquerAbsence(supabase, id)];
     ancien = data.fichier;
     nouveau = await deposerFichier(supabase, recu);
     if (!nouveau) return "ERREUR_INTERNE";
@@ -239,7 +296,11 @@ export async function modifierDocument(
   }
   if (nouveau) await effacerFichier(supabase, nouveau);
   if (error?.code === "23503") return "CATEGORIE_REFUSEE";
-  if (!error && !recu) return "INTROUVABLE";
+  if (!error) {
+    const absence = await expliquerAbsence(supabase, id);
+    // Avec un fichier, « introuvable » : il a été remplacé ailleurs entre-temps.
+    if (!recu || absence !== "introuvable") return ABSENCES[absence];
+  }
   noterEchecBase("modifier un document", error?.code);
   return "ERREUR_INTERNE";
 }
@@ -247,7 +308,7 @@ export async function modifierDocument(
 /** Le document d'abord : dès qu'il est supprimé, plus personne ne lit son fichier. */
 export async function supprimerDocument(
   id: string,
-): Promise<"SUPPRIME" | "INTROUVABLE" | "ERREUR_INTERNE"> {
+): Promise<"SUPPRIME" | "INTROUVABLE" | "VERROUILLE" | "ERREUR_INTERNE"> {
   if (!z.uuid().safeParse(id).success) return "INTROUVABLE";
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -260,7 +321,7 @@ export async function supprimerDocument(
     noterEchecBase("supprimer un document", error.code);
     return "ERREUR_INTERNE";
   }
-  if (!data) return "INTROUVABLE";
+  if (!data) return ABSENCES[await expliquerAbsence(supabase, id)];
   if (data.fichier) await effacerFichier(supabase, data.fichier);
   return "SUPPRIME";
 }
@@ -269,7 +330,7 @@ export async function supprimerDocument(
 type Telechargement =
   | { etat: "pret"; adresse: string }
   | { etat: "texte"; nom: string; texte: string }
-  | { etat: "introuvable" | "panne" };
+  | { etat: "introuvable" | "verrouille" | "panne" };
 /** Ce que reçoit le bouton « Télécharger ». */
 export type ReponseTelechargement = Telechargement | { etat: "session_expiree" };
 
@@ -304,7 +365,7 @@ export async function preparerTelechargement(id: string): Promise<Telechargement
     noterEchecBase("trouver un fichier", error.code);
     return { etat: "panne" };
   }
-  if (!data?.fichier) return { etat: "introuvable" };
+  if (!data?.fichier) return { etat: await expliquerAbsence(supabase, id) };
   const lien = await supabase.storage
     .from(ESPACE_FICHIERS)
     .createSignedUrl(data.fichier, DUREE_LIEN);

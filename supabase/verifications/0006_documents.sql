@@ -98,8 +98,8 @@ begin
        (values ('anon'), ('authenticated'), ('service_role')) as r (nom_role),
        (values ('INSERT'), ('UPDATE'), ('REFERENCES')) as d (droit)
   where c.table_schema = 'public' and c.table_name in ('categories', 'documents')
-    -- Ces colonnes viennent des migrations 0007 et 0009, qui ont leur script.
-    and c.column_name not in ('format', 'fichier', 'nom_fichier')
+    -- Ces colonnes viennent des migrations 0007, 0009 et 0010, qui ont leur script.
+    and c.column_name not in ('format', 'fichier', 'nom_fichier', 'visibilite')
     -- Modifier ses documents vient de la migration 0008.
     and not (r.nom_role = 'authenticated' and c.table_name = 'documents' and d.droit = 'UPDATE')
     and has_column_privilege(r.nom_role, 'public.' || c.table_name, c.column_name, d.droit);

@@ -146,3 +146,36 @@ hitl = false
 risk = "high"
 references = ["design — docs/EXPERIENCE.md#écrans"]
 refine = true
+
+# Second lot du sprint 4, écrit le 2026-12-28.
+[[entry]]
+id = 10
+type = "story"
+title = "2.8 — Ranger un dossier client dans son espace"
+description = "Un collaborateur ajoute un dossier que lui seul peut lire, quand son espace est ouvert."
+verify = "Verrouillé : ni titre ni nombre, et le code est demandé ; un second compte et l'administrateur voient la page introuvable."
+covers = ["E02-REQ-25", "E02-REQ-26", "E02-REQ-27", "E02-REQ-28", "E02-REQ-29"]
+okrs = ["OKR-4"]
+invariants = ["INV-3", "INV-4", "INV-5", "INV-12", "INV-21", "INV-25", "INV-31"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [9]
+hitl = true
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-3, AD-6)"]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "2.9 — Gérer ses dossiers clients sans perdre son travail"
+description = "L'auteur modifie et supprime ses dossiers ; une saisie masquée par le verrouillage revient après le code."
+verify = "B, son espace ouvert, ne touche à rien chez A ; A verrouillé est refusé ; un dossier ne devient jamais partagé."
+covers = ["E02-REQ-30", "E02-REQ-31", "E02-REQ-32"]
+okrs = ["OKR-4"]
+invariants = ["INV-3", "INV-4", "INV-5", "INV-32"]
+context = ["docs/DESIGN.md", "docs/EXPERIENCE.md", "docs/ARCHITECTURE.md"]
+after = [10]
+hitl = false
+risk = "high"
+references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2, AD-3, AD-7)"]
+refine = true

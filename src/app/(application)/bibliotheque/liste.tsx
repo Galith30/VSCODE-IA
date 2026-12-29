@@ -23,12 +23,18 @@ type Props = {
   documents: ResumeDocument[];
   /** Tous ceux du filtre, même s'ils ne sont pas encore affichés. */
   total: number;
-  filtres: Filtres;
+  /**
+   * `null` dans l'espace personnel, sans filtre. Tous les dossiers sont alors déjà là :
+   * l'adresse, encore visible une fois l'espace verrouillé, ne dit pas leur nombre.
+   */
+  filtres: Filtres | null;
 };
 
-export function ListeDocuments({ documents, total, filtres }: Props) {
+export function ListeDocuments({ documents: recus, total, filtres }: Props) {
   const { replace } = useRouter();
   const [enCours, demarrer] = useTransition();
+  const [montres, setMontres] = useState(PAS);
+  const documents = filtres ? recus : recus.slice(0, montres);
   const [ouvert, setOuvert] = useState<ResumeDocument | null>(null);
 
   const liste = useRef<HTMLUListElement>(null);
@@ -52,11 +58,10 @@ export function ListeDocuments({ documents, total, filtres }: Props) {
 
   const afficherPlus = () => {
     premierNouveau.current = documents.length;
+    const nombre = documents.length + PAS;
+    if (!filtres) return setMontres(nombre);
     demarrer(() =>
-      replace(
-        adresseBibliotheque({ ...filtres, nombre: documents.length + PAS }),
-        { scroll: false },
-      ),
+      replace(adresseBibliotheque({ ...filtres, nombre }), { scroll: false }),
     );
   };
 
@@ -66,7 +71,11 @@ export function ListeDocuments({ documents, total, filtres }: Props) {
         {documents.map((document) => (
           <li
             key={document.id}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-flat md:flex-row md:items-center"
+            className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 shadow-flat md:flex-row md:items-center ${
+              document.visibilite === "personnel"
+                ? "border-personal-border"
+                : "border-border"
+            }`}
           >
             <div className="grid min-w-0 flex-1 gap-2">
               <h2 className="text-h3">
@@ -93,11 +102,15 @@ export function ListeDocuments({ documents, total, filtres }: Props) {
               </h2>
               <InfosDocument
                 document={document}
-                filtre={adresseBibliotheque({
-                  ...filtres,
-                  categorie: document.categorie.id,
-                  nombre: PAS,
-                })}
+                filtre={
+                  filtres
+                    ? adresseBibliotheque({
+                        ...filtres,
+                        categorie: document.categorie.id,
+                        nombre: PAS,
+                      })
+                    : undefined
+                }
               />
             </div>
             <ActionsDocument document={document} />
@@ -118,7 +131,7 @@ export function ListeDocuments({ documents, total, filtres }: Props) {
         ) : (
           <p className="text-center text-text-muted">
             Seuls les {NOMBRE_MAX} documents les plus récents sont affichés.
-            Choisissez une catégorie pour voir les autres.
+            {filtres && " Choisissez une catégorie pour voir les autres."}
           </p>
         ))}
       {ouvert && (

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 import { ErreurChamp, useLiens } from "@/components/champ";
@@ -44,6 +45,8 @@ type Props = {
   onFichier: (fichier: EtatFichier) => void;
   /** Un fichier vient d'être lu : son nom peut remplir le titre. */
   onLu: (lu: FichierLu) => void;
+  /** La lecture en cours : elle continue si l'espace personnel se verrouille. */
+  lectureRef: RefObject<AbortController | null>;
   erreur?: string;
   /** De 0 à 100, pendant l'envoi du fichier. */
   envoi: number | null;
@@ -84,16 +87,14 @@ export function ChoixContenu({
   fichier,
   onFichier,
   onLu,
+  lectureRef,
   erreur: recue,
   envoi,
   zoneTexte,
 }: Props) {
   const signaler = useContext(SignalerSaisie);
-  const lecture = useRef<AbortController>(null);
   const choixTexte = useRef<HTMLInputElement>(null);
 
-  // La page quittée, la lecture en cours s'arrête.
-  useEffect(() => () => lecture.current?.abort(), []);
   // Un choix fait avant que React soit prêt.
   useLayoutEffect(() => {
     if (choixTexte.current?.checked) onMode("texte");
@@ -102,14 +103,14 @@ export function ChoixContenu({
 
   const lire = async (fichiers: FileList | null) => {
     if (!fichiers?.length || envoi !== null) return;
-    lecture.current?.abort();
+    lectureRef.current?.abort();
     signaler("fichier");
     if (fichiers.length > 1) {
       onFichier({ etat: "aucun", erreur: "Choisissez un seul fichier à la fois." });
       return;
     }
     const [choisi] = fichiers;
-    const { signal } = (lecture.current = new AbortController());
+    const { signal } = (lectureRef.current = new AbortController());
     onFichier({ etat: "lecture", nom: choisi.name });
     try {
       const resultat = await lireFichier(choisi, signal, (numero, total) => {
@@ -138,7 +139,7 @@ export function ChoixContenu({
       envoi={envoi}
       onChoisir={lire}
       onRetirer={() => {
-        lecture.current?.abort();
+        lectureRef.current?.abort();
         signaler("fichier");
         onFichier({ etat: "aucun" });
       }}

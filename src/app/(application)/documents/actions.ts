@@ -6,6 +6,7 @@ import { lireProfil } from "@/lib/donnees/session";
 export type ReponseSuppression =
   | "supprime"
   | "introuvable"
+  | "verrouille"
   | "session_expiree"
   | "panne";
 
@@ -19,6 +20,8 @@ export async function supprimer(id: string): Promise<ReponseSuppression> {
       return "supprime";
     case "INTROUVABLE":
       return "introuvable";
+    case "VERROUILLE":
+      return "verrouille";
     case "ERREUR_INTERNE":
       return "panne";
   }

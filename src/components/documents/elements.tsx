@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { IconeGlobe } from "@/components/icones";
+import { IconeCadenas, IconeGlobe } from "@/components/icones";
 import { lien } from "@/components/styles";
 import { NOMS_FORMATS } from "@/lib/documents/fichiers";
 import type { DocumentComplet, ResumeDocument } from "@/lib/donnees/documents";
@@ -20,6 +20,13 @@ export function BadgeVisibilite({ visibilite }: Pick<ResumeDocument, "visibilite
         <span className="inline-flex items-center gap-1 text-small text-shared">
           <IconeGlobe className="size-3.5" />
           Partagé
+        </span>
+      );
+    case "personnel":
+      return (
+        <span className="inline-flex items-center gap-1 text-small text-personal">
+          <IconeCadenas className="size-3.5" />
+          Personnel
         </span>
       );
   }

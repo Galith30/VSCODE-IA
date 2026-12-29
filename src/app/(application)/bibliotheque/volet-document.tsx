@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { ContenuDocument, InfosDocument } from "@/components/documents/elements";
 import { EncadreErreur } from "@/components/encadre";
+import { useEspaceStable } from "@/components/espace/contexte-espace";
 import {
   IconeDocument,
   IconeFermer,
@@ -54,6 +55,7 @@ export function VoletDocument({ resume, onFermer }: Props) {
   const appuiDehors = useRef(false);
   const [essai, setEssai] = useState(0);
   const [lecture, setLecture] = useState<Lecture>({ etat: "chargement" });
+  const { relire } = useEspaceStable();
 
   useLayoutEffect(() => {
     const element = volet.current;
@@ -67,14 +69,17 @@ export function VoletDocument({ resume, onFermer }: Props) {
     let affiche = true;
     void lire(resume.id, abandon.signal).then((recue) => {
       clearTimeout(delai);
-      if (affiche) setLecture(recue);
+      if (!affiche) return;
+      setLecture(recue);
+      // L'écran se masque alors, et demande le code.
+      if (recue.etat === "verrouille") void relire();
     });
     return () => {
       affiche = false;
       clearTimeout(delai);
       abandon.abort();
     };
-  }, [resume.id, essai]);
+  }, [resume.id, essai, relire]);
 
   const document = lecture.etat === "lu" ? lecture.document : resume;
 
@@ -128,6 +133,9 @@ export function VoletDocument({ resume, onFermer }: Props) {
             <EncadreErreur>
               Ce contenu n&apos;existe pas ou ne vous est pas accessible.
             </EncadreErreur>
+          )}
+          {lecture.etat === "verrouille" && (
+            <EncadreErreur>Votre espace personnel est verrouillé.</EncadreErreur>
           )}
           {lecture.etat === "panne" && (
             <EncadreErreur>
