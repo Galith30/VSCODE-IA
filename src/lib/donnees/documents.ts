@@ -11,10 +11,12 @@ import {
 } from "@/lib/documents/fichiers";
 import { NOMBRE_MAX, type Filtres } from "@/lib/documents/filtres";
 import type { SaisieDocument, SaisieModification } from "@/lib/documents/saisie";
+import type { Statut } from "@/lib/documents/statut";
 import { createClient } from "@/lib/supabase/server";
 
 import { lireEspace } from "./espace";
 import { noterEchecBase, noterEchecFichier } from "./journal";
+import { lireStatuts } from "./preparation";
 
 /** L'espace de stockage privé, créé par la migration 0007. */
 const ESPACE_FICHIERS = "documents";
@@ -91,7 +93,11 @@ const schemaDocument = schemaResume
 
 export type Categorie = z.infer<typeof schemaCategorie>;
 export type Extrait = z.infer<typeof schemaExtrait>;
-export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number] & {
+type AvecStatut = {
+  /** La préparation pour l'IA. Absent : jamais présenté à l'IA, ou lecture impossible. */
+  statut?: Statut;
+};
+export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number] & AvecStatut & {
   /** Seulement après une recherche : où sont les mots cherchés. */
   titre_trouve?: Extrait | null;
   mots_cles_trouves?: Extrait | null;
@@ -101,7 +107,7 @@ export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number] & 
 export type ReponseRecherche =
   | { etat: "trouve"; total: number; documents: ResumeDocument[] }
   | { etat: "verrouille" | "session_expiree" | "panne" };
-export type DocumentComplet = z.infer<typeof schemaDocument>;
+export type DocumentComplet = z.infer<typeof schemaDocument> & AvecStatut;
 
 /** Absent et interdit donnent la même réponse. */
 export type LectureDocument =
@@ -112,6 +118,26 @@ export type LectureDocument =
   | { etat: "panne" };
 /** Ce que reçoit le volet de lecture. */
 export type ReponseLecture = LectureDocument | { etat: "session_expiree" };
+
+/** Sans les statuts, la liste reste utilisable : un échec ne la fait pas échouer. */
+async function ajouterStatuts<D extends { id: string }>(
+  documents: D[],
+): Promise<(D & AvecStatut)[]> {
+  const statuts = (await lireStatuts(documents.map(({ id }) => id))) ?? {};
+  return documents.map((document) =>
+    statuts[document.id] ? { ...document, statut: statuts[document.id] } : document,
+  );
+}
+
+async function completer<L extends { documents: { id: string }[] }>(
+  liste: L | undefined,
+) {
+  if (!liste) return null;
+  const documents: (L["documents"][number] & AvecStatut)[] = await ajouterStatuts(
+    liste.documents,
+  );
+  return { ...liste, documents };
+}
 
 /** Celles qu'un document partagé peut recevoir. Rend `null` en cas d'échec. */
 export async function listerCategories(): Promise<Categorie[] | null> {
@@ -138,7 +164,7 @@ export const trierParNom = <T extends { nom: string }>(liste: T[] | null) =>
 async function chercher(
   portee: "partage" | "personnel",
   { recherche, categorie, lesMiens, nombre }: Filtres,
-): Promise<z.infer<typeof schemaResultats> | "VERROUILLE" | null> {
+) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("chercher_documents", {
     p_recherche: recherche,
@@ -152,7 +178,7 @@ async function chercher(
     return null;
   }
   if (data === null) return "VERROUILLE";
-  return schemaResultats.safeParse(data).data ?? null;
+  return completer(schemaResultats.safeParse(data).data);
 }
 
 /** Les mots dans mes dossiers personnels. Verrouillé : ni titre, ni nombre. */
@@ -185,13 +211,13 @@ export async function listerDocuments(filtres: Filtres) {
     noterEchecBase("lister_documents", error.code);
     return null;
   }
-  return schemaListe.safeParse(data).data ?? null;
+  return completer(schemaListe.safeParse(data).data);
 }
 
 /** Les dossiers personnels de la personne connectée. Verrouillé : ni titre, ni nombre. */
 export async function listerDossiers(
   nombre: number,
-): Promise<z.infer<typeof schemaDossiers> | "VERROUILLE" | null> {
+) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("lister_dossiers_personnels", {
     p_nombre: nombre,
@@ -201,7 +227,7 @@ export async function listerDossiers(
     return null;
   }
   if (data === null) return "VERROUILLE";
-  return schemaDossiers.safeParse(data).data ?? null;
+  return completer(schemaDossiers.safeParse(data).data);
 }
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -234,7 +260,9 @@ export const lireDocument = cache(
     }
     if (data === null) return { etat: await expliquerAbsence(supabase, id) };
     const lu = schemaDocument.safeParse(data);
-    return lu.success ? { etat: "lu", document: lu.data } : { etat: "panne" };
+    if (!lu.success) return { etat: "panne" };
+    const [document] = await ajouterStatuts([lu.data]);
+    return { etat: "lu", document };
   },
 );
 

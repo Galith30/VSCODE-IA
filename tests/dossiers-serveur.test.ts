@@ -19,6 +19,7 @@ const { rpc, insert, update, single, maybeSingle, upload, remove, createSignedUr
 const ID = "6f1c1c0e-5f0b-4c39-9f0b-0d6b6f0c7a11";
 const LEA = "0b6b7c1e-1111-4c39-9f0b-0d6b6f0c7a11";
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/ia/preparer", () => ({ preparerApresReponse: vi.fn() }));
 vi.mock("@/lib/donnees/session", () => ({
   lireProfil: async () => ({ etat: "connecte", profil: { id: "0b6b7c1e-1111-4c39-9f0b-0d6b6f0c7a11" } }),
 }));

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { IconeCadenas, IconeGlobe } from "@/components/icones";
 import { lien } from "@/components/styles";
 import { NOMS_FORMATS } from "@/lib/documents/fichiers";
+import type { Statut } from "@/lib/documents/statut";
 import type {
   DocumentComplet,
   Extrait,
@@ -36,6 +37,28 @@ export function BadgeVisibilite({ visibilite }: Pick<ResumeDocument, "visibilite
   }
 }
 
+const STATUTS: Record<Statut["statut"], { mot: string; texte: string; pastille: string }> = {
+  en_preparation: {
+    mot: "En préparation",
+    texte: "text-processing",
+    pastille: "bg-processing-dot",
+  },
+  pret: { mot: "Prêt", texte: "text-success", pastille: "bg-success-dot" },
+  erreur: { mot: "Erreur", texte: "text-danger", pastille: "bg-danger-dot" },
+};
+
+/** Où en est la préparation pour l'IA : une pastille et toujours un mot. */
+function PastilleStatut({ statut }: Pick<Statut, "statut">) {
+  const { mot, texte, pastille } = STATUTS[statut];
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-small ${texte}`}>
+      <span aria-hidden="true" className={`size-2 rounded-full ${pastille}`} />
+      <span className="sr-only">Préparation pour l&apos;IA : </span>
+      {mot}
+    </span>
+  );
+}
+
 function Etiquette({ children }: { children: ReactNode }) {
   return (
     <span className={`${badge} border-border bg-surface text-text-muted`}>
@@ -46,7 +69,16 @@ function Etiquette({ children }: { children: ReactNode }) {
 
 /** Visibilité, format, catégorie, auteur et dates : dans la liste, le volet et la page. */
 export function InfosDocument({
-  document: { visibilite, format, categorie, auteur, quand, modifie_le, modifie_par },
+  document: {
+    visibilite,
+    statut,
+    format,
+    categorie,
+    auteur,
+    quand,
+    modifie_le,
+    modifie_par,
+  },
   filtre,
 }: {
   document: ResumeDocument & Partial<Pick<DocumentComplet, "modifie_par">>;
@@ -56,6 +88,7 @@ export function InfosDocument({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <BadgeVisibilite visibilite={visibilite} />
+      {statut && <PastilleStatut statut={statut.statut} />}
       <span className="text-small text-text-muted">
         <span className="sr-only">Format : </span>
         {NOMS_FORMATS[format]}

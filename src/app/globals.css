@@ -32,7 +32,11 @@
   --color-success: #047857;
   --color-success-soft: #ecfdf5;
   --color-success-border: #a7f3d0;
+  --color-success-dot: #10b981;
+  --color-processing: #475569;
+  --color-processing-dot: #64748b;
   --color-danger: #b91c1c;
+  --color-danger-dot: #ef4444;
   --color-danger-soft: #fef2f2;
   --color-danger-border: #fecaca;
   --color-toast: #1e1b4b;

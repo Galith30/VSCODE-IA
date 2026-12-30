@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ActionsDocument } from "@/components/documents/actions-document";
-import { ContenuDocument, InfosDocument } from "@/components/documents/elements";
+import { ContenuDocument } from "@/components/documents/elements";
+import { InfosSuivies } from "@/components/documents/preparation";
 import { ErreurChargement } from "@/components/erreur-chargement";
 import {
   AttendreOuverture,
@@ -97,7 +98,13 @@ async function Document({ params }: Pick<Props, "params">) {
         <h1 className="text-h1-phone wrap-anywhere md:text-h1">
           {document.titre}
         </h1>
-        <InfosDocument document={document} />
+        <InfosSuivies
+          document={{
+            ...document,
+            // Le texte est déjà dans la page : inutile de l'envoyer deux fois.
+            texte: undefined,
+          }}
+        />
       </div>
       <ActionsDocument document={document} surSaPage />
       <div className="rounded-lg border border-border bg-surface p-4 shadow-flat md:p-6">

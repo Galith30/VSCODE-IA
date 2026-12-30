@@ -9,6 +9,7 @@ import {
   type ReponseLecture,
 } from "@/lib/donnees/documents";
 import { lireProfil } from "@/lib/donnees/session";
+import { preparerApresReponse } from "@/lib/ia/preparer";
 
 import { recevoirDocument } from "../recevoir";
 
@@ -43,6 +44,8 @@ export async function PUT(
     async (saisie, recu) => {
       switch (await modifierDocument(id, saisie, recu)) {
         case "MODIFIE":
+          // Sans effet si le titre et le texte n'ont pas changé : la base le sait.
+          preparerApresReponse(id);
           return { etat: "modifie" };
         case "INTROUVABLE":
           return { etat: "introuvable" };

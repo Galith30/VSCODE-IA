@@ -343,7 +343,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Chargement | 6 lignes squelettes. |
 | Erreur | « Impossible de charger la bibliothèque. » + « Réessayer ». |
 | Complet | Liste paginée, statuts à jour, badge « Nouveau » sur les documents récents. |
-| Après un ajout | Message flottant « Document ajouté. Il sera interrogeable dans moins d'une minute. » ; le document apparaît en tête, « En préparation ». |
+| Après un ajout | Message flottant « Document ajouté. » [2026-12-30 : le statut dit le reste] ; le document apparaît en tête, « En préparation ». |
 
 ### Écran 6 — Bibliothèque : mon espace personnel
 
@@ -380,8 +380,8 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | État | Ce qu'on voit |
 |---|---|
 | Chargement | Squelette du titre et de 8 lignes de texte. |
-| En préparation | Bandeau gris-bleu : « Préparation en cours… Ce document sera interrogeable par l'assistant dans moins d'une minute. » Le contenu est déjà lisible [PRD OKR-5]. |
-| Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). Si une limite d'IA est atteinte : « La limite de préparations est atteinte pour aujourd'hui. Votre document est enregistré et lisible, mais l'assistant ne peut pas encore l'utiliser. Réessayez demain. » Si le document a été ajouté avant l'IA : « Ce document n'a pas encore été préparé. » + « Réessayer ». |
+| En préparation | Bandeau gris-bleu : « Préparation en cours… L'IA pourra bientôt utiliser ce document. Vous pouvez déjà le lire. » [2026-12-30 : l'assistant n'existe pas encore, et un long texte prend plus d'une minute] Le contenu est déjà lisible [PRD OKR-5]. |
+| Erreur de préparation | Bandeau rouge : « Ce document n'a pas pu être préparé : {raison}. » + « Réessayer » ou « Remplacer le fichier » (auteur et administrateur). Si une limite d'IA est atteinte : « La limite de préparations est atteinte pour aujourd'hui. Ce document est enregistré et lisible, mais l'IA ne peut pas encore l'utiliser. Réessayez demain. » [2026-12-30 : même message pour la limite d'une personne et pour le plafond commun, car tous lisent la raison d'un document partagé] Si le document a été ajouté avant l'IA : « Ce document n'a pas encore été préparé. » + « Réessayer ». |
 | Introuvable / interdit | Page « Ce contenu n'existe pas ou ne vous est pas accessible. » |
 | Personnel, espace verrouillé | Pour son propriétaire seulement : saisie du code, puis retour au document. Ni titre ni nombre n'est affiché avant [Décision du 2026-12-22]. Pour toute autre personne : page introuvable. L'onglet du navigateur affiche « Dossier client », jamais le titre [2026-12-28, story 2.8]. |
 | Complet | Comme décrit ci-dessus. |

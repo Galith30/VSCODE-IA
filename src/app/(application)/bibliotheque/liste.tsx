@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 
 import { ActionsDocument } from "@/components/documents/actions-document";
+import { MessagePreparation, useStatuts } from "@/components/documents/preparation";
 import {
   ExtraitDocument,
   InfosDocument,
@@ -48,7 +49,8 @@ export function ListeDocuments({
   const { replace } = useRouter();
   const [enCours, demarrer] = useTransition();
   const [montres, setMontres] = useState(PAS);
-  const documents = filtres ? recus : recus.slice(0, montres);
+  const { suivis, relance } = useStatuts(recus);
+  const documents = filtres ? suivis : suivis.slice(0, montres);
   const [ouvert, setOuvert] = useState<ResumeDocument | null>(null);
 
   const liste = useRef<HTMLUListElement>(null);
@@ -84,7 +86,7 @@ export function ListeDocuments({
   return (
     <>
       <ul ref={liste} className="grid gap-3">
-        {documents.map((document) => (
+        {documents.map((document, rang) => (
           <li
             key={document.id}
             className={`flex flex-col gap-3 rounded-lg border bg-surface p-4 shadow-flat ${
@@ -142,6 +144,20 @@ export function ListeDocuments({
                 }
               />
               <ExtraitDocument document={document} />
+              {document.statut?.statut === "erreur" && (
+                <MessagePreparation
+                  document={document}
+                  onRelance={(id, statut) => {
+                    // « Réessayer » disparaît : le clavier reprend au titre.
+                    if (statut.statut !== "erreur") {
+                      liste.current?.children[rang]
+                        ?.querySelector("a")
+                        ?.focus({ preventScroll: true });
+                    }
+                    relance(id, statut);
+                  }}
+                />
+              )}
             </div>
             <ActionsDocument document={document} categories={categories} />
           </li>
@@ -169,6 +185,7 @@ export function ListeDocuments({
           key={ouvert.id}
           resume={ouvert}
           onFermer={() => setOuvert(null)}
+          onRelance={relance}
         />
       )}
     </>

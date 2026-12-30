@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { ContenuDocument, InfosDocument } from "@/components/documents/elements";
+import { ContenuDocument } from "@/components/documents/elements";
+import { InfosSuivies } from "@/components/documents/preparation";
 import { EncadreErreur } from "@/components/encadre";
 import { useEspaceStable } from "@/components/espace/contexte-espace";
 import {
@@ -14,6 +15,7 @@ import {
 import { Squelette } from "@/components/squelette";
 import { boutonSecondaire } from "@/components/styles";
 import { adresseConnexion, adresseDocument } from "@/lib/adresses";
+import type { Statut } from "@/lib/documents/statut";
 import type {
   LectureDocument,
   ReponseLecture,
@@ -47,10 +49,12 @@ type Props = {
   /** Ce que la liste sait déjà : affiché tout de suite. */
   resume: ResumeDocument;
   onFermer: () => void;
+  /** « Réessayer » a été cliqué ici : la liste le montre aussi. */
+  onRelance: (id: string, statut: Statut) => void;
 };
 
 /** Lire un document sans quitter la liste. Le navigateur rend le focus au titre. */
-export function VoletDocument({ resume, onFermer }: Props) {
+export function VoletDocument({ resume, onFermer, onRelance }: Props) {
   const volet = useRef<HTMLDialogElement>(null);
   const appuiDehors = useRef(false);
   const [essai, setEssai] = useState(0);
@@ -108,7 +112,7 @@ export function VoletDocument({ resume, onFermer }: Props) {
             <h2 id="volet-titre" className="text-h2 wrap-anywhere">
               {document.titre}
             </h2>
-            <InfosDocument document={document} />
+            <InfosSuivies document={document} onRelance={onRelance} />
           </div>
           <button
             type="button"

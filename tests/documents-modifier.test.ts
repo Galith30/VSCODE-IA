@@ -15,6 +15,7 @@ const { lireProfil, upload, remove, demandes, reponses } = vi.hoisted(() => ({
   reponses: [] as Reponse[],
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/ia/preparer", () => ({ preparerApresReponse: vi.fn() }));
 vi.mock("@/lib/donnees/session", () => ({ lireProfil }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({

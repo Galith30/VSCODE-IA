@@ -16,6 +16,7 @@ const { rpc, insert, single, lireProfil, upload, remove, createSignedUrl, maybeS
   maybeSingle: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/ia/preparer", () => ({ preparerApresReponse: vi.fn() }));
 vi.mock("@/lib/donnees/session", () => ({ lireProfil }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {

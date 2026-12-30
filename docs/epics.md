@@ -1035,7 +1035,7 @@ Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
 | 2.1 | Début d'E02 (sprint 3) | **Faite le 26 décembre :** 2.1a, ajouter un texte et lire sa page ; 2.1b, voir la liste |
 | 2.13 | Début d'E02, pour le sprint 5 | **Faite le 29 décembre :** 2.13a, documents et jeux de test ; 2.13b, comptes et chargement |
 | 2.14 | Début du sprint 10 | Application en ligne, puis e-mails et vérifications |
-| 4.1 | Début d'E03 (sprint 6) | Préparer un nouveau document, puis modification et erreurs |
+| 4.1 | Début d'E03 (sprint 6) | **Faite le 30 décembre :** 4.1a, préparer un nouveau document ; 4.1b, modification et erreurs |
 | 2.8, 4.5a, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
 
 ### Vos décisions du 2026-12-29

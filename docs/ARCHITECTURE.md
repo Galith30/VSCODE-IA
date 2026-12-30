@@ -1,10 +1,10 @@
 ---
 title: "NexaMind AI — Architecture technique"
 template: arch-spine
-version: 1.9.0
+version: 1.10.0
 status: final
 created: 2026-12-22
-updated: 2026-12-29
+updated: 2026-12-30
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - EXPERIENCE.md
@@ -92,7 +92,7 @@ NexaMind AI est **une seule application** Next.js, hébergée chez Vercel. Elle 
 | **pgvector** [Décision] | Extension de Supabase | La recherche par le sens | Les vecteurs restent à côté des documents, sous les mêmes règles de sécurité. |
 | **Gemini 3.5 Flash-Lite** [Décision] | `gemini-3.5-flash-lite` | Rédiger réponses et résumés | C'est le moins cher des modèles que Google conseille aux nouveaux projets. |
 | **Gemini Embedding 2** [Décision] | `gemini-embedding-2` | Transformer le sens en nombres | C'est le plus récent, et il comprend plus de 100 langues. |
-| **@google/genai** | 3.12.0, à installer | Appeler Gemini | C'est l'outil officiel de Google, pour les deux modèles. |
+| **@google/genai** | 3.12.0, installée | Appeler Gemini | C'est l'outil officiel de Google, pour les deux modèles. |
 | **pdf.js** (`pdfjs-dist`) [PRD] | 6.5.438, installée | Lire le texte des PDF dans le navigateur | Le serveur n'a pas à traiter de gros fichiers. |
 | **Zod** | 4.6.7, à installer | Vérifier les données reçues | Une donnée mal formée est refusée avant d'atteindre la base. |
 | **Vitest** | 5.1.2, à installer | Tester les règles du code, sans compte ni connexion à Supabase | Il vérifie en quelques secondes une adresse de retour ou un champ de formulaire. |
@@ -319,6 +319,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
 - **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage et le coût de l'IA. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Première utilisation [Décision du 2026-12-30, stories 4.1 et 4.2, migration 0013] :** `SUPABASE_SECRET_KEY` écrit les passages, les statuts et les usages. La base ne lui donne aucun droit sur ces tables ni sur les documents : seulement l'appel de cinq fonctions, qui vérifient la personne et l'espace ouvert. Pourquoi pas la session de la personne : elle pourrait alors, depuis son navigateur, fausser le compteur de coût et bloquer l'IA pour tous. Un test prouve que la clé n'arrive jamais dans le navigateur. **Limite connue :** hors de ces tables, Supabase donne d'office à cette clé l'accès aux fichiers et aux comptes. L'application ne s'en sert pas, mais une clé volée le permettrait : elle ne doit jamais quitter le serveur.
 - **Retirés de la liste [Décision du 2026-12-24] :** l'espace personnel (AD-4) et la liste des utilisateurs. Pour celle-ci, une fonction de la base vérifie elle-même que la personne est administrateur. À la fin de la story 1.7, l'application n'utilise nulle part la clé secrète.
 - **Retiré aussi de la liste, effacer un fichier [2026-12-27, stories 2.6 et 2.7] :** le serveur l'efface avec la session de l'auteur. La base l'accepte seulement si le fichier est dans son dossier et qu'aucun document ne l'utilise plus (migration 0008).
 - **Retiré aussi de la liste, charger les données de démonstration [2026-12-29, story 2.13] :** un script SQL les charge, lancé par le porteur de projet dans le SQL Editor (`supabase/operations/`). Il retrouve les comptes par leur nom ou leur rôle, sans mot de passe, code ni e-mail.
@@ -338,7 +339,9 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Suppression :** supprimer un document retire en une seule opération ses passages et les extraits cités dans les conversations, puis son fichier. L'ordre compte : même si l'effacement du fichier échoue, plus personne ne peut le lire, et il sera nettoyé ensuite. « Remplacer le fichier » supprime aussi l'ancien. La source affiche alors « Document supprimé » ; la réponse déjà écrite reste.
 - **Extraits chez les autres [Décision] :** l'auteur du document n'a aucun droit sur les conversations des autres. C'est donc la base qui efface les extraits, automatiquement, dans la même opération que la suppression. La clé secrète n'est pas utilisée, et l'auteur n'apprend pas qui avait cité son document.
 - **Documents ajoutés avant l'IA :** ils sont « Prêt » sans passages. Quand E03 arrive, la migration les met en « Erreur » avec la raison « Ce document n'a pas encore été préparé. », et « Réessayer » les prépare. Aucun nouveau statut n'est créé [Décision]. Les données de démonstration sont rechargées par le script.
-- **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » s'affiche donc « Erreur », avec « Réessayer ».
+- **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » **sans nouvelle du serveur** s'affiche donc « Erreur », avec « Réessayer ». Chaque étape donne une nouvelle : un long texte peut prendre plus de 2 minutes.
+- **Précisions [2026-12-30, migration 0013] :** le titre compte aussi, car Google le reçoit avec chaque passage. Chaque préparation a un numéro, effacé dès que le document change : l'ancienne ne peut plus rien écrire. Un document ajouté avant l'IA n'a pas de statut jusqu'à la story 4.3.
+- **À revoir avant Vercel (story 2.14) :** l'offre Hobby arrête un travail après 300 secondes. Avec l'offre gratuite de Google, les plus longs textes peuvent dépasser cette durée.
 - **Pourquoi :** un service spécialisé dans les tâches longues serait excessif pour des documents préparés en quelques secondes.
 
 ### AD-8 — Une seule fonction de recherche
@@ -390,6 +393,17 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Règle :** avant chaque appel, le serveur réserve le coût maximum possible de cet appel, puis le remplace par le coût réel. Si la réserve dépasse le plafond, l'appel ne part pas. Des demandes simultanées ne peuvent donc pas le franchir.
 - **Quand une limite est atteinte :** recherche → mots exacts (AD-8) ; question ou résumé → message ; préparation → le document reste enregistré et lisible, avec le statut « Erreur », la raison et « Réessayer » le lendemain.
 - **Remise à zéro :** à minuit, heure de Paris.
+- **Limites de Google, offre gratuite [lues dans Google AI Studio le 2026-12-30, pour tout le projet] :**
+
+  | Modèle | Demandes par minute | Tokens par minute | Demandes par jour |
+  |---|---|---|---|
+  | `gemini-embedding-2` | 100 | 30 000 | 1 000 |
+  | `gemini-3.5-flash-lite` | 15 | 250 000 | 500 |
+
+  La base compte avant chaque envoi, et le serveur attend son tour. La journée de Google commence à minuit, heure du Pacifique (9 h à Paris). Google ne dit pas si un envoi groupé compte pour une seule demande : on en compte une par passage. Conséquence : un texte de plus de 80 000 caractères environ (30 pages) prend plus d'une minute, et environ trois textes de la taille maximale épuisent la journée.
+- **« Trop de demandes » (429) :** attente de 10, 30 puis 60 secondes, soit 3 nouveaux essais. Ensuite : « Erreur » et « Réessayer ». Une autre panne n'est pas réessayée.
+- **Ce qui compte :** chaque préparation commencée, « Réessayer » compris. Un refus ne compte pas, y compris celui du plafond commun.
+- **Estimation des tokens :** comptée large pour du français. Une longue suite de codes sans mots peut la dépasser un peu ; le vrai coût la remplace après l'appel.
 - **Exception :** le script de démonstration n'est compté dans aucune de ces limites. Il se lance à la main, jamais depuis l'application.
 - **Essais de qualité [Décision] :** pour rejouer les questions de contrôle plusieurs fois le même jour, on relève la limite de questions dans la configuration, puis on la remet à 30. Le plafond de 1 $ reste actif.
 - **Dernière barrière :** avant la mise en ligne, on achète chez Google 5 $ de crédit **sans recharge automatique**. Une fois épuisé, l'IA s'arrête et rien d'autre n'est facturé. Jusque-là, l'offre gratuite ne facture rien [Décision du 2026-12-28].
@@ -682,7 +696,7 @@ Les mesures OKR-1 à OKR-4 sont vérifiées par les contrôles de [Assistant IA]
 | Sujet | Lot | À décider quand |
 |---|---|---|
 | Colonnes exactes et règles RLS détaillées | Chaque lot | Au début du lot |
-| Taille des passages et seuil de ressemblance | E03 | Avec les 10 recherches de test |
+| Taille des passages (1 800 caractères, dont 180 répétés, pour commencer) et seuil de ressemblance | E03 | Avec les 10 recherches de test |
 | Consignes données à l'IA, réglage de sa réflexion | E04 | Avec les questions de test |
 | Suppression automatique des archives après 30 jours | E01, si le temps le permet | Si l'archivage est construit |
 | Nettoyage des fichiers abandonnés, ou dont l'effacement a échoué | E02 | Si la place gratuite se remplit |
@@ -710,13 +724,14 @@ HA-1 à HA-4, HA-8 et HA-9 ont été validées le 2026-12-22. HA-5 à HA-7 seron
 | Question | Proposition | Qui répond | Pour quand |
 |---|---|---|---|
 | Que faire si un nouveau code est identique à celui d'un espace archivé ? | À étudier : le refuser révélerait l'ancien code | Porteur de projet | Seulement si l'archivage est construit |
-| Combien de demandes par minute votre compte Gemini accepte-t-il ? | Le lire dans Google AI Studio : Google ne publie pas de chiffre général | Porteur de projet | Avant E03, premier lot qui utilise Gemini |
+
+**Tranchée le 2026-12-30 :** les limites de Gemini sont lues et notées dans [AD-13](#ad-13--des-limites-par-personne-et-un-plafond-pour-toute-lapplication).
 
 **Tranchée le 2026-12-22 :** un document d'un espace archivé ne peut pas être déplacé ; l'archive s'ouvre en lecture seule.
 
 ## Sources vérifiées
 
-Consultées le 2026-12-22. Les prix et limites peuvent changer.
+Consultées le 2026-12-22. Les prix et limites peuvent changer. Relus le 2026-12-30 pour Gemini : les noms `gemini-embedding-2` et `gemini-3.5-flash-lite` (versions stables), le prix de 0,20 $ par million de tokens, les 768 nombres et la forme du texte à envoyer.
 
 - **Gemini :** [prix](https://ai.google.dev/gemini-api/docs/pricing), [conditions](https://ai.google.dev/gemini-api/terms), [facturation](https://ai.google.dev/gemini-api/docs/billing), [embeddings](https://ai.google.dev/gemini-api/docs/embeddings), [dates de retrait des modèles](https://ai.google.dev/gemini-api/docs/deprecations)
 - **Supabase :** [e-mails](https://supabase.com/docs/guides/auth/auth-smtp), [offres et quotas](https://supabase.com/docs/guides/platform/billing-on-supabase), [taille des fichiers](https://supabase.com/docs/guides/storage/uploads/file-limits), [mise en pause](https://supabase.com/docs/guides/platform/free-project-pausing), [contenu d'une session](https://supabase.com/docs/guides/auth/jwt-fields), [clés](https://supabase.com/docs/guides/getting-started/api-keys)

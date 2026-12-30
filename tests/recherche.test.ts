@@ -53,6 +53,7 @@ it("cherche dans les documents partagés seulement, et recolle le passage", asyn
   const liste = await listerDocuments(filtres);
   expect(rpc.mock.calls).toEqual([
     ["chercher_documents", { p_recherche: "facture", p_portee: "partage", p_categorie: null, p_les_miens: true, p_nombre: 40 }],
+    ["lire_statuts", { p_ids: ["d1"] }],
   ]);
   expect(liste?.documents[0]).toMatchObject({
     extrait: [
