@@ -23,7 +23,7 @@ const DUREE_LIEN = 60;
 
 const schemaCategorie = z.object({ id: z.string(), nom: z.string() });
 
-/** `quand` est la date d'ajout, prête à afficher à l'heure de Paris. */
+/** `quand` est la date d'ajout. Les dates sont prêtes à afficher, à l'heure de Paris. */
 const schemaResume = z.object({
   id: z.string(),
   titre: z.string(),
@@ -31,19 +31,26 @@ const schemaResume = z.object({
   categorie: schemaCategorie,
   visibilite: z.enum(["partage", "personnel"]),
   ajoute_le: z.string(),
+  /** Vide si le document n'a jamais été modifié, ou avant la migration 0012. */
+  modifie_le: z.string().nullish(),
   /** Montre « Modifier » et « Supprimer ». C'est la base qui protège (0011). */
   modifiable: z.boolean(),
   format: z.enum(["texte", "txt", "md", "pdf"]),
 });
-const ajouterQuand = <D extends { ajoute_le: string }>({ ajoute_le, ...reste }: D) => ({
+const formaterDates = <D extends { ajoute_le: string; modifie_le?: string | null }>({
+  ajoute_le,
+  modifie_le,
+  ...reste
+}: D) => ({
   ...reste,
   quand: formaterMoment(ajoute_le),
+  modifie_le: modifie_le ? formaterJour(modifie_le) : null,
 });
 
 const schemaListe = z.object({
   total_partages: z.number(),
   total: z.number(),
-  documents: z.array(schemaResume.transform(ajouterQuand)),
+  documents: z.array(schemaResume.transform(formaterDates)),
 });
 const schemaDossiers = schemaListe.omit({ total_partages: true });
 /** Un passage du texte, en morceaux : `trouve` dit lesquels surligner. */
@@ -68,7 +75,7 @@ const schemaResultats = schemaListe.extend({
         mots_cles_trouves: schemaExtrait.nullable(),
         extrait: schemaExtrait.nullable(),
       })
-      .transform(ajouterQuand),
+      .transform(formaterDates),
   ),
 });
 const schemaDocument = schemaResume
@@ -79,12 +86,8 @@ const schemaDocument = schemaResume
     mots_cles: z.array(z.string()),
     /** Vide si son compte a été supprimé depuis. */
     modifie_par: z.string().nullable(),
-    modifie_le: z.string().nullable(),
   })
-  .transform(({ modifie_le, ...document }) => ({
-    ...ajouterQuand(document),
-    modifie_le: modifie_le && formaterJour(modifie_le),
-  }));
+  .transform(formaterDates);
 
 export type Categorie = z.infer<typeof schemaCategorie>;
 export type Extrait = z.infer<typeof schemaExtrait>;

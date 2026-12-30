@@ -228,3 +228,36 @@ hitl = true
 risk = "high"
 references = ["design — docs/EXPERIENCE.md#écrans", "architecture — docs/ARCHITECTURE.md (AD-2)"]
 refine = true
+
+# Second lot du sprint 5, écrit le 2026-12-29.
+[[entry]]
+id = 15
+type = "story"
+title = "2.13a — Écrire les documents et les jeux de test"
+description = "18 documents partagés, 2 dossiers personnels, 25 questions, 10 recherches et un document piégé."
+verify = "Le porteur de projet valide les textes, les questions et les réponses attendues."
+covers = ["E02-REQ-48"]
+okrs = ["OKR-1", "OKR-4"]
+invariants = ["INV-3"]
+context = ["docs/enonce-challenge.md"]
+after = [14]
+hitl = true
+risk = "low"
+references = ["contenu — docs/demonstration/documents.md", "tests — docs/demonstration/jeux-de-test.md"]
+refine = true
+
+[[entry]]
+id = 16
+type = "story"
+title = "2.13b — Créer les comptes et charger la bibliothèque"
+description = "Deux scripts SQL séparés, charger et nettoyer ; la date de modification dans les listes."
+verify = "18 documents partagés, aucun doublon au second chargement, 0 fuite sur les 10 questions pièges."
+covers = ["E02-REQ-44", "E02-REQ-45", "E02-REQ-46", "E02-REQ-47", "E02-REQ-49"]
+okrs = ["OKR-4"]
+invariants = ["INV-3", "INV-12", "INV-21", "INV-31"]
+context = ["docs/ARCHITECTURE.md", "docs/EXPERIENCE.md"]
+after = [15]
+hitl = true
+risk = "high"
+references = ["architecture — docs/ARCHITECTURE.md (AD-3, AD-5)"]
+refine = true

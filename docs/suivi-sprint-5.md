@@ -2,7 +2,7 @@
 
 > **Objectif :** retrouver un document, et garder la bibliothèque en ordre.
 > **Fin conseillée :** 8 janvier 2027. C'est un repère : la qualité passe avant.
-> **Mis à jour le :** 29 décembre 2026. Le premier lot (2.10, 2.11 et 2.12) est terminé : son SQL est lancé, mes 8 essais avec mon vrai projet Supabase sont réussis, et le lot est validé. La suite : la 2.13, la bibliothèque de démonstration. Elle n'est pas commencée.
+> **Mis à jour le :** 30 décembre 2026. **Le sprint 5 est terminé, et l'epic 2 aussi.** Les deux lots (2.10 à 2.12, puis 2.13) sont validés : leur SQL est lancé, et mes 8 essais de chaque lot avec mon vrai projet Supabase sont réussis. La suite est le sprint 6 : l'IA.
 
 Les critères de chaque story sont dans [epics.md](epics.md#sprint-5). Les états et les règles de la formation sont les mêmes que dans le [suivi du sprint 1](suivi-sprint-1.md#les-états).
 
@@ -13,7 +13,72 @@ Les critères de chaque story sont dans [epics.md](epics.md#sprint-5). Les état
 | **2.10** Chercher par mots exacts | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-un-collaborateur-cherche-par-mots-exacts.md) |
 | **2.11** Gérer tous les documents partagés | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-l-administrateur-gere-tous-les-documents-partages.md) |
 | **2.12** Gérer les catégories | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-l-administrateur-gere-les-categories.md) |
-| **2.13** Remplir la bibliothèque de démonstration | À faire | — |
+| **2.13a** Écrire les documents et les jeux de test | **Terminée** | [Documents](demonstration/documents.md), [jeux de test](demonstration/jeux-de-test.md), [fiche](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-les-documents-de-demonstration-sont-ecrits.md) |
+| **2.13b** Créer les comptes et charger les documents | **Terminée** | [Validée](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/story-la-bibliotheque-de-demonstration-est-chargee.md), [plan](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/plan-lot-6-bibliotheque-demonstration.md) |
+
+## Second lot : la bibliothèque de démonstration (2.13)
+
+### Ce que je dois faire, dans cet ordre
+
+Je fais relire chaque fichier SQL avant de le lancer. Pour chacun : je copie **tout** le fichier dans une nouvelle page du SQL Editor, puis « Run ». Aux étapes 5 et 6, Supabase peut signaler une opération « destructive » : c'est attendu, même quand rien n'est supprimé. S'il propose d'activer la RLS sur une table, je choisis de lancer **sans** l'activer : ce sont des tables temporaires.
+
+| # | Où | Ce que je fais | Ce que je dois voir |
+|---|---|---|---|
+| 1 | Supabase | Lancer la [migration 0012](../supabase/migrations/0012_date_de_modification.sql), une seule fois | « Success » |
+| 2 | Supabase | Lancer la [vérification 0012](../supabase/verifications/0012_date_de_modification.sql) | « OK » sur 25 lignes |
+| 3 | Mon ordinateur | Fermer le terminal de l'application (icône corbeille), en ouvrir un nouveau, puis `npm.cmd start`. La nouvelle version est déjà construite par l'IA | L'application s'ouvre |
+| 4 | Application, fenêtre privée | Créer le compte prénom « Léa », nom « Moreau », puis son espace personnel avec un code. Me déconnecter. Même chose pour « Karim », « Benali » | Deux espaces ouverts l'un après l'autre |
+| 5 | Supabase | Lancer le [nettoyage](../supabase/operations/supprimer-essais.sql) **tel quel** | « RIEN N'EST SUPPRIMÉ », la liste, puis mes 3 comptes gardés. Je lis tout |
+| 6 | Supabase | Si la liste me convient : dans le SQL Editor, à la ligne « ICI », remplacer `MONTRER` par `SUPPRIMER`, puis relancer. C'est définitif | « SUPPRIMÉ », et la liste des fichiers à effacer. **Je remets aussitôt `MONTRER`** |
+| 7 | Supabase, écran Storage | Espace « documents » : effacer les fichiers de cette liste. Le premier morceau du nom est le dossier. Pour revoir la liste : relancer le nettoyage avec `MONTRER` | Ces fichiers n'y sont plus |
+| 8 | Supabase | Lancer le [chargement](../supabase/operations/charger-demonstration.sql) | 20 lignes « Ajouté » |
+| 9 | Supabase | Lancer la [vérification de la démonstration](../supabase/verifications/demonstration.sql) | « OK » sur 20 lignes |
+| 10 | Supabase | Relancer le chargement (étape 8) | 20 lignes « Remis à l'état de départ » : aucun doublon |
+
+- **Étape 4 :** je choisis les adresses, les mots de passe et les codes, et je les garde hors de Git. Supabase refuse les adresses en `example.com`. Si un compte « Léa Moreau » ou « Karim Benali » existe déjà, je le garde au lieu d'en créer un second : ses documents d'essai partiront à l'étape 6.
+- **Si un message commence par « Rien n'est chargé » ou « Rien n'est supprimé »,** il dit quoi corriger. Pour toute autre erreur, je m'arrête et je la montre à l'IA avant de relancer.
+- **L'étape 6 supprime tous les documents** autres que les 20 de démonstration, et tous les comptes autres que les trois gardés. Mon compte et mon espace restent. Les catégories et les réglages ne changent pas.
+
+- [x] Étapes 1 et 2 faites le 29 décembre : « Success », puis « OK » sur 25 lignes.
+- [x] Étapes 3 à 10 faites : nettoyage et chargement réussis, Storage vide, « OK » sur 20 lignes.
+- [x] Mes 8 essais, ci-dessous : tous réussis.
+- [x] Lot validé et accord pour le commit, le 30 décembre.
+
+### Mes 8 essais
+
+Une fenêtre normale pour Léa, une fenêtre privée pour Karim, puis pour l'administrateur (mon compte).
+
+| # | Ce que je fais | Ce que je dois voir | Résultat |
+|---|---|---|---|
+| 1 | Karim, dont le compte est tout neuf, ouvre la bibliothèque | 18 documents partagés, dans 5 catégories, et aucun dossier personnel | Réussi |
+| 2 | Léa ouvre son espace avec son code et cherche « Brivelune » | Son dossier « Atelier Brivelune », et lui seul | Réussi |
+| 3 | Léa copie l'adresse de ce dossier. Karim, son espace ouvert, l'ouvre dans sa fenêtre | « Page introuvable » | Réussi |
+| 4 | Karim cherche « Quillembel », puis « ébénisterie », dans « Documents partagés » et dans son espace | Aucun résultat, à chaque fois | Réussi |
+| 5 | L'administrateur cherche « Kelvaro » dans « Documents partagés », puis ouvre l'adresse du dossier de Léa | Aucun résultat, puis « Page introuvable » | Réussi |
+| 6 | Léa cherche « acompte », puis « télétravail » | « acompte » : la procédure de facturation des clients indépendants en premier, puis « Accueillir un nouveau client ». « télétravail » : les règles du télétravail. Les mots sont surlignés | Réussi |
+| 7 | Karim change un mot de sa « FAQ des nouveaux arrivants », puis revient à la liste | « Modifié le », avec la date du jour, à côté de la date d'ajout. Rien sur un document jamais modifié | Réussi |
+| 8 | Je relance le chargement dans Supabase, puis j'actualise la bibliothèque | Toujours 18 documents. La FAQ a retrouvé son texte, sans « Modifié le » | Réussi |
+
+### Pour la base de démonstration, plus tard (story 2.14)
+
+Le même chargement, sans le nettoyage : toutes les migrations, puis les comptes « Sophie Martin », « Léa Moreau » et « Karim Benali » créés à l'écran, le rôle donné à Sophie avec [donner-role-administrateur.sql](../supabase/operations/donner-role-administrateur.sql), les espaces de Léa et de Karim, le chargement, puis sa vérification.
+
+### Ce que l'IA a vérifié (29 décembre)
+
+- [x] 357 tests automatiques sur 357. Types et lint sans erreur, avec le même avertissement qu'aux lots précédents. Construction sans erreur.
+- [x] Les onze scripts de vérification SQL et celui de la démonstration, sur une base d'essai locale : « OK » partout, dont 25 sur 25 et 20 sur 20 pour ce lot.
+- [x] Les deux scripts, sur la même base : `MONTRER` ne change rien ; `SUPPRIMER` garde les trois comptes, les espaces et les catégories ; un compte absent ou en double arrête tout ; un second chargement ne crée aucun doublon.
+- [x] Un test compare les 20 textes validés à ceux du script de chargement : ils sont identiques.
+- [x] Une relecture indépendante : aucune fuite et aucune suppression dangereuse. 5 remarques, toutes corrigées. Le détail est dans le [plan du lot](../_bmad-output/initiative-nexamind-ai/tickets/epic-bibliotheque/tickets/plan-lot-6-bibliotheque-demonstration.md).
+- [x] Le vrai Supabase et l'affichage dans un navigateur, que l'IA n'a pas essayés pour ce lot : confirmés par mon SQL et par mes 8 essais.
+
+### À savoir
+
+- Ici, les documents de l'administrateur portent le nom de mon compte. Leurs textes parlent de « Sophie Martin ».
+- Relancer le chargement efface mes changements sur ces 20 documents, et sur eux seulement.
+- Le nettoyage n'affiche pas le titre des dossiers personnels, même les miens. Il affiche les adresses e-mail des comptes : ce résultat ne va pas dans Git.
+- Les listes montrent la date de modification, sans le nom. La page du document montre les deux, comme avant. L'ordre des listes ne change pas : toujours la date d'ajout.
+- Le [document piégé](demonstration/jeux-de-test.md#le-document-piégé) n'est pas dans la bibliothèque. Il servira à la story 4.13.
 
 ## Premier lot : chercher et administrer (2.10 à 2.12)
 

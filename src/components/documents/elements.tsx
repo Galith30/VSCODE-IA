@@ -49,8 +49,7 @@ export function InfosDocument({
   document: { visibilite, format, categorie, auteur, quand, modifie_le, modifie_par },
   filtre,
 }: {
-  document: ResumeDocument &
-    Partial<Pick<DocumentComplet, "modifie_le" | "modifie_par">>;
+  document: ResumeDocument & Partial<Pick<DocumentComplet, "modifie_par">>;
   /** Dans la liste, l'adresse qui ne montre que cette catégorie. */
   filtre?: string;
 }) {

@@ -27,11 +27,11 @@
 
 ## L'essentiel
 
-Le projet compte **4 epics et 10 sprints**, avec **38 stories prévues** et **4 stories en option** (1.9, 3.2, 3.5 et 4.12).
+Le projet compte **4 epics et 10 sprints**, avec **38 stories prévues** et **7 stories en option** (1.9, 3.2, 3.5, 3.6, 3.7, 3.8 et 4.12).
 
 **Repère :** une application terminée et testée vers le **25 janvier 2027**, pour une soutenance vers le 1er février. **La qualité passe avant les dates**, et le formateur accorde plus de temps si besoin.
 
-**Est-ce que cela tient ?** Oui pour les 38 stories prévues, mais c'est serré. Les 4 options se font seulement en cas d'avance. Le détail est dans [Calendrier](#calendrier).
+**Est-ce que cela tient ?** Oui pour les 38 stories prévues, mais c'est serré. Les 7 options se font seulement en cas d'avance. Le détail est dans [Calendrier](#calendrier).
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
 |---|---|---|---|
 | **1 — Comptes et espaces** (E01) | Chacun a un compte, un rôle et un espace personnel protégé | 8, et 1 en option | 1 et 2 |
 | **2 — Bibliothèque** (E02) | Les documents sont ajoutés, classés, cherchés et protégés | 13 | 3 à 5 |
-| **3 — Tableau de bord** (E05) | L'accueil montre l'essentiel, et l'application reste utilisable avec l'IA coupée | 3, et 2 en option | 9 |
+| **3 — Tableau de bord** (E05) | L'accueil montre l'essentiel, et l'application reste utilisable avec l'IA coupée | 3, et 5 en option | 9 ; 3.6 à 3.8 après |
 | **4 — IA** (E03 + E04) | L'assistant répond avec ses sources, sans fuite ; l'application est en ligne | 14, et 1 en option | 6 à 8, puis 10 |
 
 ## Mots utiles
@@ -477,12 +477,12 @@ En tant qu'administrateur, je veux créer, renommer et supprimer des catégories
 
 En tant que nouvel arrivant, je veux trouver une bibliothèque déjà remplie, afin de découvrir l'entreprise dès ma première visite.
 
-- [ ] Un nouveau compte voit 15 à 20 documents partagés, dans au moins 4 catégories.
-- [ ] Je peux me connecter avec les deux comptes collaborateurs et le compte administrateur de démonstration.
-- [ ] Chaque collaborateur de démonstration voit son dossier client personnel, et jamais celui de l'autre.
-- [ ] Relancer le chargement ne crée aucun doublon.
-- [ ] Aucun mot de passe ni code de démonstration n'est dans Git ; le jury les reçoit dans une fiche à part.
-- [ ] Les 25 questions de contrôle, 10 recherches de test et 5 comptes rendus de plus de 300 mots sont écrits, avec le résultat attendu.
+- [x] Un nouveau compte voit 15 à 20 documents partagés, dans au moins 4 catégories.
+- [x] Je peux me connecter avec les deux comptes collaborateurs et le compte administrateur. *(Ici, l'administrateur est mon compte. « Sophie Martin » est créée dans la base de démonstration, avec la 2.14 : décision du 2026-12-29.)*
+- [x] Chaque collaborateur de démonstration voit son dossier client personnel, et jamais celui de l'autre.
+- [x] Relancer le chargement ne crée aucun doublon.
+- [x] Aucun mot de passe ni code de démonstration n'est dans Git ; le jury les reçoit dans une fiche à part.
+- [x] Les 25 questions de contrôle, 10 recherches de test et 5 comptes rendus de plus de 300 mots sont écrits, avec le résultat attendu.
 
 *Repères : CAP-11, INV-3, OKR-1, OKR-4. Votre accord : chargement des données. Les documents sont fictifs. Les jeux de test sont relus par vous (OQ-2). Vous choisissez les mots de passe et les codes. À couper au début du lot (A10).*
 
@@ -567,6 +567,48 @@ L'epic 3 est terminé quand vous réussissez ce parcours sur l'ordinateur de dé
 - [ ] il crée son espace, y range un dossier, le verrouille, puis un second compte ne trouve rien ;
 - [ ] l'administrateur reclasse un document et gère une catégorie (si les 2.11 et 2.12 sont faites ; sinon, à rejouer avant la soutenance) ;
 - [ ] chaque écran reste utilisable, avec un message clair.
+
+### Après le tableau de bord *(en option)*
+
+Trois stories notées le 2026-12-29, sans date et sans sprint. Elles ne comptent pas dans le jalon ci-dessus. Le PRD place la gestion des comptes hors de la première version : il sera complété si vous décidez de les construire.
+
+**Règle commune :** l'administrateur n'obtient jamais un dossier personnel, même en désactivant ou en supprimant le compte.
+
+#### 3.6 — Désactiver et réactiver un compte *(en option)*
+
+En tant qu'administrateur, je veux désactiver puis réactiver un compte, afin qu'un collaborateur qui quitte l'entreprise n'ait plus accès.
+
+- [ ] Dans la liste des utilisateurs, un bouton « Désactiver » coupe la session de la personne, qui ne peut plus se connecter. « Réactiver » lui rend l'accès.
+- [ ] Ses documents partagés restent dans la bibliothèque, avec son nom.
+- [ ] Ses dossiers personnels restent fermés à tous, administrateur compris.
+- [ ] La liste des utilisateurs montre par défaut les comptes actifs ; un filtre « Désactivés » montre les autres.
+- [ ] L'administrateur ne peut pas se désactiver lui-même, et un collaborateur ne peut désactiver personne, même sans passer par l'écran.
+
+*Repères : CAP-12, INV-3, INV-12, INV-21. Complète la liste de la 1.4.*
+
+#### 3.7 — Supprimer définitivement un compte désactivé *(en option)*
+
+En tant qu'administrateur, je veux supprimer définitivement un compte désactivé, afin de ne pas garder des données inutiles.
+
+- [ ] Dans la liste des utilisateurs, un bouton « Supprimer définitivement » est proposé seulement pour un compte déjà désactivé ; pour un compte actif, la suppression est refusée, même sans passer par l'écran.
+- [ ] L'écran prévient que c'est définitif et demande une confirmation. Annuler ne change rien.
+- [ ] Ses documents partagés passent d'abord à l'administrateur et restent dans la bibliothèque.
+- [ ] Son espace personnel, ses fichiers et ses conversations avec l'assistant sont ensuite effacés, sans que personne ne puisse les lire.
+- [ ] L'administrateur ne peut pas se supprimer lui-même, et un collaborateur ne peut supprimer aucun compte.
+
+*Repères : CAP-12, INV-3, INV-12, INV-21, INV-32. Demande la 3.6. Raison : le RGPD interdit de garder des données personnelles sans limite de durée. La story reste en option tant que les données sont inventées ; elle devient nécessaire avant d'utiliser l'application avec de vraies personnes. À étudier avant de construire : comment le bouton efface le compte et ses fichiers sans la clé secrète.*
+
+#### 3.8 — Transmettre un dossier personnel *(en option)*
+
+En tant que collaborateur, je veux transmettre un dossier personnel à un autre collaborateur, afin que l'entreprise garde ses dossiers clients quand je pars.
+
+- [ ] Mon espace ouvert, je choisis un seul dossier et son destinataire, puis je confirme. Espace verrouillé, c'est refusé.
+- [ ] Seuls les collaborateurs au compte actif, avec un espace personnel déjà créé, sont proposés comme destinataires.
+- [ ] Le dossier quitte mon espace et arrive dans celui du destinataire, et lui seul peut le lire.
+- [ ] Il ne devient jamais partagé, à aucun moment.
+- [ ] Personne d'autre que le propriétaire ne peut transmettre un dossier, administrateur compris, même quand le compte est désactivé.
+
+*Repères : CAP-2, INV-3, INV-4, INV-5, INV-12, INV-21, INV-25. Se fait avant le départ : un compte désactivé ne peut plus rien transmettre. Règle de l'entreprise : chaque collaborateur crée son compte et son espace personnel dès son arrivée.*
 
 ## Epic 4 — IA (E03 + E04)
 
@@ -736,7 +778,7 @@ En tant que collaborateur, je veux passer d'un document ou d'une recherche à l'
 En tant que membre du jury, je veux ouvrir NexaMind AI depuis mon navigateur, afin de l'essayer sans rien installer.
 
 - [ ] `https://nexamind.kerynovia.com` affiche la connexion sur ordinateur et sur téléphone.
-- [ ] Les trois comptes de démonstration fonctionnent, et un PDF de plus de 4,5 Mo s'ajoute.
+- [ ] Les trois comptes de démonstration, dont l'administratrice « Sophie Martin », fonctionnent, et un PDF de plus de 4,5 Mo s'ajoute.
 - [ ] L'e-mail de mot de passe oublié arrive, et son lien ouvre l'adresse en ligne.
 - [ ] Sans connexion, l'adresse d'un document mène à la page de connexion.
 
@@ -818,7 +860,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | Fonctionnalité | Stories |
 |---|---|
 | CAP-1 Compte sécurisé | 1.1, 1.2, 1.3, 1.8, 2.14 |
-| CAP-2 Espace personnel protégé | 1.5, 1.6, 1.7, 2.8 ; option 1.9 |
+| CAP-2 Espace personnel protégé | 1.5, 1.6, 1.7, 2.8 ; options 1.9 et 3.8 |
 | CAP-3 Ajout de contenus | 2.1, 2.4, 2.5, 2.8, 2.14 |
 | CAP-4 Organisation et gestion | 2.2, 2.3, 2.6, 2.7, 2.9, 2.12 |
 | CAP-5 Résumé automatique | 4.10 |
@@ -828,7 +870,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 | CAP-9 Historique | 4.8, 4.9, 4.11 |
 | CAP-10 Tableau de bord | 3.1, 3.2, 3.3, puis 4.11 |
 | CAP-11 Contenu de démonstration | 2.13, 4.3 |
-| CAP-12 Administration | 1.4, 2.11, 2.12, 4.3 |
+| CAP-12 Administration | 1.4, 2.11, 2.12, 4.3 ; options 3.6 et 3.7 |
 
 ### Règles métier
 
@@ -886,7 +928,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 
 **L'ordre protège l'essentiel.** Le PRD dit que le jury évalue d'abord E01 à E04. L'IA passe maintenant avant le tableau de bord [Décision du 2026-12-28] : un retard touche d'abord l'accueil. Le risque restant est la fin, où se suivent le tableau de bord, la mise en ligne et le contrôle de qualité. Le délai peut être allongé si besoin.
 
-**Déjà en option :** 1.9 (reportée le 2026-12-26), 3.2, 3.5 et 4.12.
+**Déjà en option :** 1.9 (reportée le 2026-12-26), 3.2, 3.5, 4.12, et depuis le 2026-12-29 les 3.6, 3.7 et 3.8.
 
 **Si le sprint 5 n'est pas fini le 8 janvier :** on termine les 2.10 et 2.13, puis on commence l'IA. **Si le sprint 9 n'est pas fini le 20 janvier :** on termine la 3.1, et les 3.3 et 3.4 sont reportées.
 
@@ -899,7 +941,7 @@ Le découpage a été comparé le 2026-12-22 à l'[énoncé original du challeng
 3. **2.11, la gestion des documents par l'administrateur.** À reporter après l'IA, mais à faire avant la soutenance : c'est une exigence du PRD. Le critère « filtre Erreur » de la 4.3 est alors reporté avec elle.
 4. **« À lire aussi », dans la 4.6.** Le reste de la story est construit normalement.
 
-**Si vous prenez de l'avance,** ajoutez les options dans cet ordre : 3.5, 3.2, 4.12, 1.9.
+**Si vous prenez de l'avance,** ajoutez les options dans cet ordre : 3.5, 3.2, 4.12, 1.9. Les 3.6, 3.7 et 3.8 se placent après le tableau de bord ; leur rang parmi les options reste à choisir.
 
 **À ne jamais laisser de côté avant la soutenance :** 2.8, 2.10, 2.13, 2.14, 4.1 à 4.9, 4.11 et 4.13. Elles portent la protection des données, la démonstration en ligne, la recherche, les sources et la preuve de qualité.
 
@@ -991,10 +1033,19 @@ Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
 | Story | Quand | Coupe envisagée |
 |---|---|---|
 | 2.1 | Début d'E02 (sprint 3) | **Faite le 26 décembre :** 2.1a, ajouter un texte et lire sa page ; 2.1b, voir la liste |
-| 2.13 | Début d'E02, pour le sprint 5 | Documents et jeux de test, puis comptes et chargement |
+| 2.13 | Début d'E02, pour le sprint 5 | **Faite le 29 décembre :** 2.13a, documents et jeux de test ; 2.13b, comptes et chargement |
 | 2.14 | Début du sprint 10 | Application en ligne, puis e-mails et vérifications |
 | 4.1 | Début d'E03 (sprint 6) | Préparer un nouveau document, puis modification et erreurs |
 | 2.8, 4.5a, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
+
+### Vos décisions du 2026-12-29
+
+| Point | Décision | Où |
+|---|---|---|
+| Q1 | Trois stories en option, après le tableau de bord : désactiver un compte, le supprimer, transmettre un dossier personnel. Notées seulement, rien n'est construit | 3.6, 3.7, 3.8 |
+| Q2 | L'administrateur n'obtient jamais un dossier personnel. Il ne peut ni se désactiver, ni se supprimer lui-même | 3.6, 3.7, 3.8 |
+| Q3 | Un dossier transmis quitte l'espace de celui qui le donne. Le destinataire est un collaborateur, qui a déjà son espace | 3.8 |
+| Q4 | Les conversations d'un compte supprimé sont effacées avec lui. L'administrateur désactive, puis supprime, avec un bouton (RGPD) | 3.6, 3.7 |
 
 ### Hypothèses validées le 2026-12-22
 

@@ -126,7 +126,7 @@ test("les données écrites par Next.js dans la page sont retirées", async () =
 test("« Afficher plus » ne met pas le nombre de dossiers dans l'adresse", async () => {
   const documents = Array.from({ length: 25 }, (_, rang) => ({
     id: `d${rang}`, titre: `Client ${rang + 1}`, format: "texte" as const, auteur: "Léa",
-    categorie: dossier.categorie, visibilite: "personnel" as const, quand: "Ajouté le 28 décembre", modifiable: true,
+    categorie: dossier.categorie, visibilite: "personnel" as const, quand: "Ajouté le 28 décembre", modifie_le: null, modifiable: true,
   }));
   await montrer(<ListeDocuments documents={documents} total={25} filtres={null} />);
   expect(page.querySelectorAll("li h2")).toHaveLength(20);
@@ -138,7 +138,7 @@ test("« Afficher plus » ne met pas le nombre de dossiers dans l'adresse", asyn
 test("chercher dans ses dossiers : ni les mots, ni les résultats ne restent après le verrouillage", async () => {
   const documents = ["Dupont", "Martin"].map((titre) => ({
     id: titre, titre, format: "texte" as const, auteur: "Léa",
-    categorie: dossier.categorie, visibilite: "personnel" as const, quand: "hier", modifiable: true,
+    categorie: dossier.categorie, visibilite: "personnel" as const, quand: "hier", modifie_le: null, modifiable: true,
   }));
   const extrait = [{ texte: "Le ", trouve: false }, { texte: "budget", trouve: true }];
   const ecran = (liste: typeof documents) => (

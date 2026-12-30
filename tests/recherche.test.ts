@@ -63,6 +63,19 @@ it("cherche dans les documents partagés seulement, et recolle le passage", asyn
   });
 });
 
+it("rend la date de modification, avec ou sans recherche, et accepte une base sans la migration 0012", async () => {
+  for (const [modifie_le, attendu] of [["2026-12-29T23:30:00Z", "30 déc. 2026"], [null, null], [undefined, null]]) {
+    rpc.mockResolvedValue({
+      data: { total_partages: 1, total: 1, documents: [{ ...document, modifie_le }] },
+      error: null,
+    });
+    for (const recherche of ["facture", ""]) {
+      const liste = await listerDocuments({ ...filtres, recherche });
+      expect(liste?.documents[0].modifie_le).toBe(attendu);
+    }
+  }
+});
+
 it("sans mot, rend la liste habituelle ; une panne ne ressemble pas à « aucun résultat »", async () => {
   rpc.mockResolvedValue({ data: { total_partages: 0, total: 0, documents: [] }, error: null });
   await listerDocuments({ ...filtres, recherche: "" });

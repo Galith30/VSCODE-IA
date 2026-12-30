@@ -65,6 +65,13 @@ Premier lot du sprint 5, écrit le 2026-12-29 :
 | 13 | 2.11 — Gérer tous les documents partagés |
 | 14 | 2.12 — Gérer les catégories |
 
+Second lot du sprint 5, écrit le 2026-12-29 :
+
+| Fiche | Story |
+| --- | --- |
+| 15 | 2.13a — Écrire les documents et les jeux de test |
+| 16 | 2.13b — Créer les comptes et charger la bibliothèque |
+
 ## Requirements
 
 - **E02-REQ-01 — Ajout d'un texte :** QUAND un utilisateur envoie un titre, un texte et une catégorie, l'application doit enregistrer le document et ouvrir sa page, avec son nom et la date.
@@ -110,3 +117,9 @@ Premier lot du sprint 5, écrit le 2026-12-29 :
 - **E02-REQ-41 — Nom déjà pris :** SI le nom existe déjà, ALORS la base doit le refuser et l'application doit écrire « Cette catégorie existe déjà. »
 - **E02-REQ-42 — Catégorie utilisée :** SI une catégorie contient des documents, ALORS la base doit refuser de la supprimer.
 - **E02-REQ-43 — Dossiers clients :** La base doit refuser de renommer ou de supprimer « Dossiers clients », et ne doit pas en donner le nombre.
+- **E02-REQ-44 — Contenu de démonstration :** QUAND le chargement est terminé, la bibliothèque doit contenir 18 documents partagés dans 5 catégories, et un dossier personnel dans l'espace de Léa et dans celui de Karim.
+- **E02-REQ-45 — Chargement répété :** QUAND le chargement est relancé, la base ne doit contenir aucun doublon.
+- **E02-REQ-46 — Chargement incomplet :** SI un compte ou un espace manque, ALORS le script ne doit rien écrire et doit dire quoi créer.
+- **E02-REQ-47 — Nettoyage :** Le script de nettoyage doit montrer ce qu'il supprimerait, et ne rien supprimer sans confirmation. Il doit garder l'administrateur, Léa, Karim, les catégories et les réglages.
+- **E02-REQ-48 — Jeux de test :** 25 questions de contrôle, 10 recherches et 5 comptes rendus doivent être écrits avec le résultat attendu.
+- **E02-REQ-49 — Date de modification :** QUAND un document a été modifié, les listes doivent afficher la date de modification en plus de la date d'ajout.

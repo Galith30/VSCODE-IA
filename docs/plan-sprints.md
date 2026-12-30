@@ -76,7 +76,7 @@ J'ai allégé les vérifications le 26 décembre 2026, pour garder du temps pour
 - **Le rythme réel :** il faut terminer 1 à 2 stories par jour, tests compris. Je ne note plus le temps passé par story : je suis le rythme avec les points de contrôle.
 - **La date de la soutenance :** si elle change, toutes les dates se décalent avec elle.
 
-**Quatre stories sont coupées en deux** au début de leur lot, car elles sont trop grosses : 2.1 (faite le 26 décembre : 2.1a et 2.1b), 2.13, 2.14 et 4.1. Le total de 38 stories compte chacune une seule fois : le travail prévu ne change pas.
+**Quatre stories sont coupées en deux** au début de leur lot, car elles sont trop grosses : 2.1 (faite le 26 décembre : 2.1a et 2.1b), 2.13 (faite le 29 décembre : 2.13a et 2.13b), 2.14 et 4.1. Le total de 38 stories compte chacune une seule fois : le travail prévu ne change pas.
 
 **À préparer de mon côté :**
 

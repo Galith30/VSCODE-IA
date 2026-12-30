@@ -304,7 +304,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Mots personnels :** la recherche dans l'espace passe par une action du serveur. Les mots ne vont ni dans l'adresse de la page, ni dans un journal.
 - **Administrateur :** les règles de modification et de suppression l'acceptent pour un document partagé seulement. L'auteur ne change pas, et le fichier reste dans le dossier de l'auteur.
 - **Fichiers :** la table fermée `fichiers_liberes` note les fichiers que des documents partagés n'utilisent plus. L'administrateur efface seulement ceux-là, ou un fichier qu'il vient de déposer et qui ne sert pas.
-- **« Modifié par » et la date** sont écrits par la base, à chaque vrai changement.
+- **« Modifié par » et la date** sont écrits par la base, à chaque vrai changement. Les listes montrent la date seulement (migration 0012).
 
 ### AD-4 — Le code à 6 chiffres est vérifié par le serveur seul
 - **Concerne :** E01 (INV-6, INV-8, INV-23 à INV-25).
@@ -318,9 +318,10 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-5 — La clé secrète Supabase est réservée à une liste fermée
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
-- **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage et le coût de l'IA, charger les données de démonstration. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
+- **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage et le coût de l'IA. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
 - **Retirés de la liste [Décision du 2026-12-24] :** l'espace personnel (AD-4) et la liste des utilisateurs. Pour celle-ci, une fonction de la base vérifie elle-même que la personne est administrateur. À la fin de la story 1.7, l'application n'utilise nulle part la clé secrète.
 - **Retiré aussi de la liste, effacer un fichier [2026-12-27, stories 2.6 et 2.7] :** le serveur l'efface avec la session de l'auteur. La base l'accepte seulement si le fichier est dans son dossier et qu'aucun document ne l'utilise plus (migration 0008).
+- **Retiré aussi de la liste, charger les données de démonstration [2026-12-29, story 2.13] :** un script SQL les charge, lancé par le porteur de projet dans le SQL Editor (`supabase/operations/`). Il retrouve les comptes par leur nom ou leur rôle, sans mot de passe, code ni e-mail.
 - **Pourquoi :** cette clé ouvre tout ; moins elle sert, moins on se trompe.
 
 ### AD-6 — Les fichiers vont directement du navigateur à Supabase
@@ -597,7 +598,7 @@ src/
 supabase/
   migrations/         changements de la base, lancés dans le SQL Editor
   verifications/      scripts SQL de sécurité, qui annulent tout à la fin
-scripts/              données de démonstration, lancées à la main
+  operations/         données de démonstration, nettoyage, rôle administrateur
 tests/                règles du code, sans connexion à Supabase
 ```
 

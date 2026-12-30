@@ -32,6 +32,7 @@ const document = {
   mots_cles: [],
   auteur: "Léa Moreau",
   quand: "aujourd'hui à 11 h 00",
+  modifie_le: null as string | null,
 };
 /** La page attend ses données : on appelle son contenu, comme le serveur. */
 async function ouvrir(lecture: object) {
@@ -49,6 +50,19 @@ test("l'adresse « modifier » n'existe que pour l'auteur", async () => {
   await expect(ouvrir({ etat: "lu", document: { ...document, modifiable: false } })).rejects.toThrow("introuvable");
   await expect(ouvrir({ etat: "introuvable" })).rejects.toThrow("introuvable");
   expect(await ouvrir({ etat: "panne" })).toContain("Impossible de charger");
+});
+
+test("dans la liste, « Modifié le » suit la date d'ajout, seulement après une modification", () => {
+  const afficher = (modifie_le: string | null) =>
+    renderToStaticMarkup(
+      <ListeDocuments
+        documents={[{ ...document, modifiable: false, modifie_le }]}
+        total={1}
+        filtres={{ recherche: "", categorie: null, lesMiens: false, nombre: 20 }}
+      />,
+    );
+  expect(afficher(null)).not.toContain("Modifié");
+  expect(afficher("29 déc. 2026")).toMatch(/11 h 00.*Modifié le 29 déc\. 2026/);
 });
 
 test("dans la liste, un collègue peut seulement télécharger", () => {
