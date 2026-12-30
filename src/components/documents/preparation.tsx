@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { relancer, type ReponseRelance } from "@/app/(application)/documents/actions";
 import { useEspaceStable } from "@/components/espace/contexte-espace";
-import { IconeAlerte, IconeReessayer, IconeRoue } from "@/components/icones";
+import { IconeAlerte, IconeInfo, IconeReessayer, IconeRoue } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
 import { adresseConnexion } from "@/lib/adresses";
 import {
@@ -39,7 +39,7 @@ const ECHECS: Partial<Record<ReponseRelance, string>> = {
 };
 const EN_PREPARATION: Statut = { statut: "en_preparation", raison: null };
 
-async function demander(ids: string[], signal: AbortSignal): Promise<ReponseStatuts> {
+export async function demanderStatuts(ids: string[], signal: AbortSignal): Promise<ReponseStatuts> {
   try {
     const reponse = await fetch("/api/documents/statuts", {
       method: "POST",
@@ -86,7 +86,7 @@ export function useStatuts<D extends { id: string; statut?: Statut }>(documents:
     let suite: ReturnType<typeof setTimeout>;
     const suivre = async () => {
       const ids = attendus.split(" ");
-      const reponse = await demander(ids, abandon.signal);
+      const reponse = await demanderStatuts(ids, abandon.signal);
       if (abandon.signal.aborted || reponse.etat === "session_expiree") return;
       if (reponse.etat === "lus") {
         // Absent de la réponse : supprimé, ou devenu invisible. Il n'est plus suivi.
@@ -111,7 +111,10 @@ export function useStatuts<D extends { id: string; statut?: Statut }>(documents:
 
 type Suivi = Pick<ResumeDocument, "id" | "titre" | "modifiable" | "statut">;
 
-/** Pourquoi la préparation a échoué. « Réessayer », pour qui peut modifier le document. */
+/**
+ * Pourquoi l'IA ne peut pas utiliser ce document. En rouge pour une panne, neutre s'il n'a
+ * jamais été préparé. « Réessayer », pour qui peut modifier le document.
+ */
 export function MessagePreparation({
   document: { id, titre, modifiable, statut },
   onRelance,
@@ -120,6 +123,7 @@ export function MessagePreparation({
   onRelance: (id: string, statut: Statut) => void;
 }) {
   const { relire } = useEspaceStable();
+  const jamais = statut?.statut === "a_preparer";
   const [echec, setEchec] = useState<string>();
   const [enCours, demarrer] = useTransition();
 
@@ -149,10 +153,24 @@ export function MessagePreparation({
   };
 
   return (
-    <div className="grid justify-items-start gap-3 rounded-md border border-danger-border bg-danger-soft px-3.5 py-3 text-danger">
+    <div
+      className={`grid justify-items-start gap-3 rounded-md border px-3.5 py-3 ${
+        jamais
+          ? "border-border bg-surface-sunken text-text"
+          : "border-danger-border bg-danger-soft text-danger"
+      }`}
+    >
       <p className="flex items-start gap-2.5">
-        <IconeAlerte className="mt-0.5 size-[18px]" />
-        <span className="min-w-0 flex-1">{RAISONS[statut?.raison ?? "interrompue"]}</span>
+        {jamais ? (
+          <IconeInfo className="mt-0.5 size-[18px] text-text-muted" />
+        ) : (
+          <IconeAlerte className="mt-0.5 size-[18px]" />
+        )}
+        <span className="min-w-0 flex-1">
+          {jamais
+            ? "Ce document n'a pas encore été préparé."
+            : RAISONS[statut?.raison ?? "interrompue"]}
+        </span>
       </p>
       {modifiable && (
         // Jamais désactivé : il perdrait le focus.
@@ -200,7 +218,7 @@ export function InfosSuivies({
             pouvez déjà le lire.
           </p>
         )}
-        {statut === "erreur" && (
+        {(statut === "erreur" || statut === "a_preparer") && (
           <MessagePreparation
             document={suivi}
             onRelance={(id, nouveau) => {

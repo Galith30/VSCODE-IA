@@ -5,6 +5,7 @@ import {
   EMBEDDINGS,
   PLAFOND_PAR_JOUR,
   PREPARATIONS_PAR_JOUR,
+  RECHERCHES_PAR_JOUR,
   REPETITION,
   TAILLE_PASSAGE,
   TOKENS_PAR_ENVOI,
@@ -13,6 +14,7 @@ import {
 // Échoue tant qu'une limite est abaissée pour un essai : à remettre avant le commit.
 it("les vraies limites sont en place", () => {
   expect(PREPARATIONS_PAR_JOUR).toBe(30);
+  expect(RECHERCHES_PAR_JOUR).toBe(100);
   expect(PLAFOND_PAR_JOUR).toBe(1);
   expect(EMBEDDINGS).toEqual({
     modele: "gemini-embedding-2", dimensions: 768, prix: 0.2,

@@ -646,12 +646,12 @@ En tant que porteur de projet, je veux des limites d'utilisation, afin de ne jam
 
 En tant que collaborateur, je veux que les documents ajoutés avant l'IA soient aussi utilisables, afin que rien ne manque dans les réponses.
 
-- [ ] Après le chargement, tous les documents de démonstration sont « Prêt ».
-- [ ] Un autre document ancien affiche « Ce document n'a pas encore été préparé. » ; « Réessayer » le rend « Prêt ».
+- [ ] Dans l'administration, « Préparer les documents (18) » rend « Prêt » tous les documents partagés de démonstration.
+- [ ] Un document jamais préparé est « À préparer », sans rouge, avec « Ce document n'a pas encore été préparé. » ; « Réessayer » le rend « Prêt ».
 - [ ] Un dossier personnel ancien ne peut pas être préparé tant que l'espace est verrouillé.
-- [ ] En administration, le filtre « Erreur » montre les documents partagés à préparer, et aucun dossier personnel.
+- [ ] En administration, le filtre « À préparer » montre les documents partagés à préparer, et le filtre « Erreur » les vraies pannes. Aucun dossier personnel.
 
-*Repères : CAP-6, CAP-11, CAP-12, INV-12, INV-25. Le bouton « Réessayer » évite un nouveau statut. Le filtre « Erreur » utilise la liste de la 2.11 : si la 2.11 est reportée, ce critère est reporté avec elle. Votre accord : lancement sur les données existantes.*
+*Repères : CAP-6, CAP-11, CAP-12, INV-12, INV-25. Critères précisés le 2026-12-30 : voir [vos décisions](#vos-décisions-du-2026-12-30).*
 
 #### 4.4 — Chercher par le sens *(E03)*
 
@@ -660,7 +660,7 @@ En tant que nouvel arrivant, je veux chercher avec mes propres mots, afin de tro
 - [ ] Sur 10 recherches de test, le bon document est dans les 3 premiers résultats au moins 8 fois.
 - [ ] Chaque résultat montre l'extrait le plus proche, et les filtres fonctionnent toujours.
 - [ ] IA coupée ou limite de 100 recherches atteinte, les résultats par mots exacts s'affichent avec un message.
-- [ ] Les 10 questions pièges, jouées comme des recherches avec un second compte, donnent 0 fuite.
+- [ ] Les 10 questions pièges, jouées comme des recherches avec un second compte, donnent 0 fuite : aucun dossier personnel d'une autre personne n'apparaît.
 - [ ] Un document supprimé n'apparaît plus dans la recherche par le sens.
 
 *Repères : CAP-7, INV-3, INV-15, INV-26, INV-33, INV-34, OKR-1, OKR-4. Votre accord : fonction de recherche dans la base.*
@@ -1047,6 +1047,17 @@ Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
 | Q3 | Un dossier transmis quitte l'espace de celui qui le donne. Le destinataire est un collaborateur, qui a déjà son espace | 3.8 |
 | Q4 | Les conversations d'un compte supprimé sont effacées avec lui. L'administrateur désactive, puis supprime, avec un bouton (RGPD) | 3.6, 3.7 |
 
+### Vos décisions du 2026-12-30
+
+| Point | Décision | Où |
+|---|---|---|
+| Documents déjà présents | Un bouton dans l'administration prépare les documents partagés. Chacun compte dans les 30 du jour | 4.3 |
+| « À préparer » | Un document jamais préparé n'est plus en « Erreur » : « À préparer », sans rouge, sans nouveau statut dans la base | 4.3 |
+| Seuil de ressemblance | Mesuré avec le vrai Gemini, par un script que vous lancez vous-même | 4.4 |
+| Mots exacts | Ils complètent les résultats par le sens. L'administration reste par mots exacts | 4.4 |
+| Questions pièges | Depuis la recherche par le sens, un document partagé peut apparaître. Un dossier personnel d'une autre personne, jamais | 4.4, 4.13 |
+| Recherche de test n° 10 | « facturer un freelance », à la place de « des graphistes débordés et mal organisés » | 4.4 |
+
 ### Hypothèses validées le 2026-12-22
 
 | # | Décision | Où |
@@ -1057,7 +1068,7 @@ Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
 | A4 | Avant l'assistant, les questions pièges sont jouées comme des recherches | Epic 2 |
 | A5 | Une nouvelle visite commence après 30 minutes sans activité | 3.2 |
 | A6 | « Ouvrir un document » est la deuxième étape des premiers pas, jusqu'à l'arrivée de l'IA | 3.3 |
-| A7 | Un ancien document se prépare avec « Réessayer », sans nouveau statut | 4.3 |
+| A7 | Un ancien document se prépare avec « Réessayer », sans nouveau statut (complétée le 2026-12-30) | 4.3 |
 | A8 | Les documents de démonstration de plus de 300 mots reçoivent un résumé | 4.10 |
 
 ### Question ouverte

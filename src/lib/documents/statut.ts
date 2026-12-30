@@ -1,8 +1,11 @@
 import { z } from "zod";
 
-/** Vide : le document n'a jamais été présenté à l'IA (story 4.3). */
+/** Dans l'ordre du filtre de l'administration. */
+export const STATUTS = ["a_preparer", "en_preparation", "pret", "erreur"] as const;
+
 export const schemaStatut = z.object({
-  statut: z.enum(["en_preparation", "pret", "erreur"]),
+  /** « a_preparer » : jamais présenté à l'IA. La base garde alors un statut vide. */
+  statut: z.enum(STATUTS),
   raison: z
     .enum([
       "ia_indisponible",
@@ -15,6 +18,14 @@ export const schemaStatut = z.object({
     .nullable(),
 });
 export type Statut = z.infer<typeof schemaStatut>;
+export const A_PREPARER: Statut = { statut: "a_preparer", raison: null };
+/** « En préparation » s'écrit pareil partout. */
+export const NOMS_STATUTS: Record<Statut["statut"], string> = {
+  a_preparer: "À préparer",
+  en_preparation: "En préparation",
+  pret: "Prêt",
+  erreur: "Erreur",
+};
 /** Par numéro de document. Un document sans statut, ou invisible, n'y est pas. */
 export type Statuts = Record<string, Statut>;
 

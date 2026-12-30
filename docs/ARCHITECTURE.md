@@ -319,7 +319,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** tous les lots (INV-22).
 - **Évite :** une clé qui ignore la RLS utilisée par commodité.
 - **Règle :** la clé secrète sert uniquement à : écrire les passages et le statut d'un document, compter les demandes de lien, compter l'usage et le coût de l'IA. Écrire les passages d'un document personnel exige que l'espace de son auteur soit ouvert, sauf pour les données de démonstration, fictives [Décision]. La clé vit dans un seul dossier, `src/lib/supabase/admin/`. Tout ajout modifie d'abord ce document.
-- **Première utilisation [Décision du 2026-12-30, stories 4.1 et 4.2, migration 0013] :** `SUPABASE_SECRET_KEY` écrit les passages, les statuts et les usages. La base ne lui donne aucun droit sur ces tables ni sur les documents : seulement l'appel de cinq fonctions, qui vérifient la personne et l'espace ouvert. Pourquoi pas la session de la personne : elle pourrait alors, depuis son navigateur, fausser le compteur de coût et bloquer l'IA pour tous. Un test prouve que la clé n'arrive jamais dans le navigateur. **Limite connue :** hors de ces tables, Supabase donne d'office à cette clé l'accès aux fichiers et aux comptes. L'application ne s'en sert pas, mais une clé volée le permettrait : elle ne doit jamais quitter le serveur.
+- **Première utilisation [Décision du 2026-12-30, stories 4.1 et 4.2, migration 0013] :** `SUPABASE_SECRET_KEY` écrit les passages, les statuts et les usages. La base ne lui donne aucun droit sur ces tables ni sur les documents : seulement l'appel de cinq fonctions, qui vérifient la personne et l'espace ouvert. La migration 0014 en ajoute une sixième, qui réserve le coût d'une recherche. Pourquoi pas la session de la personne : elle pourrait alors, depuis son navigateur, fausser le compteur de coût et bloquer l'IA pour tous. Un test prouve que la clé n'arrive jamais dans le navigateur. **Limite connue :** hors de ces tables, Supabase donne d'office à cette clé l'accès aux fichiers et aux comptes. L'application ne s'en sert pas, mais une clé volée le permettrait : elle ne doit jamais quitter le serveur.
 - **Retirés de la liste [Décision du 2026-12-24] :** l'espace personnel (AD-4) et la liste des utilisateurs. Pour celle-ci, une fonction de la base vérifie elle-même que la personne est administrateur. À la fin de la story 1.7, l'application n'utilise nulle part la clé secrète.
 - **Retiré aussi de la liste, effacer un fichier [2026-12-27, stories 2.6 et 2.7] :** le serveur l'efface avec la session de l'auteur. La base l'accepte seulement si le fichier est dans son dossier et qu'aucun document ne l'utilise plus (migration 0008).
 - **Retiré aussi de la liste, charger les données de démonstration [2026-12-29, story 2.13] :** un script SQL les charge, lancé par le porteur de projet dans le SQL Editor (`supabase/operations/`). Il retrouve les comptes par leur nom ou leur rôle, sans mot de passe, code ni e-mail.
@@ -337,10 +337,10 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Évite :** des passages périmés qui restent utilisés par l'assistant.
 - **Règle :** enregistrer un nouveau contenu retire aussitôt les anciens passages, augmente la version et met le statut « En préparation ». Le serveur prépare ensuite le document après avoir répondu (fonction `after` de Next.js). Il écrit les passages seulement si la version n'a pas changé.
 - **Suppression :** supprimer un document retire en une seule opération ses passages et les extraits cités dans les conversations, puis son fichier. L'ordre compte : même si l'effacement du fichier échoue, plus personne ne peut le lire, et il sera nettoyé ensuite. « Remplacer le fichier » supprime aussi l'ancien. La source affiche alors « Document supprimé » ; la réponse déjà écrite reste.
+- **Documents ajoutés avant l'IA [Décision du 2026-12-30, story 4.3] :** la base garde un statut vide, et l'écran affiche « À préparer », sans rouge. « Erreur » reste pour les vraies pannes. L'administrateur prépare tous les documents partagés avec un bouton : le navigateur les demande un par un, et chacun compte dans ses 30 préparations. Un dossier personnel se prépare par son auteur seul, espace ouvert. Cette règle remplace celle du 22 décembre, qui les mettait en « Erreur ».
 - **Extraits chez les autres [Décision] :** l'auteur du document n'a aucun droit sur les conversations des autres. C'est donc la base qui efface les extraits, automatiquement, dans la même opération que la suppression. La clé secrète n'est pas utilisée, et l'auteur n'apprend pas qui avait cité son document.
-- **Documents ajoutés avant l'IA :** ils sont « Prêt » sans passages. Quand E03 arrive, la migration les met en « Erreur » avec la raison « Ce document n'a pas encore été préparé. », et « Réessayer » les prépare. Aucun nouveau statut n'est créé [Décision]. Les données de démonstration sont rechargées par le script.
 - **En cas d'arrêt :** Next.js ne relance pas ce travail. Un document resté 2 minutes « En préparation » **sans nouvelle du serveur** s'affiche donc « Erreur », avec « Réessayer ». Chaque étape donne une nouvelle : un long texte peut prendre plus de 2 minutes.
-- **Précisions [2026-12-30, migration 0013] :** le titre compte aussi, car Google le reçoit avec chaque passage. Chaque préparation a un numéro, effacé dès que le document change : l'ancienne ne peut plus rien écrire. Un document ajouté avant l'IA n'a pas de statut jusqu'à la story 4.3.
+- **Précisions [2026-12-30, migration 0013] :** le titre compte aussi, car Google le reçoit avec chaque passage. Chaque préparation a un numéro, effacé dès que le document change : l'ancienne ne peut plus rien écrire.
 - **À revoir avant Vercel (story 2.14) :** l'offre Hobby arrête un travail après 300 secondes. Avec l'offre gratuite de Google, les plus longs textes peuvent dépasser cette durée.
 - **Pourquoi :** un service spécialisé dans les tâches longues serait excessif pour des documents préparés en quelques secondes.
 
@@ -348,6 +348,8 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** E02, E03, E04 (CAP-7, CAP-8, INV-15, INV-33).
 - **Évite :** deux recherches qui n'appliquent pas les mêmes droits.
 - **Règle :** la Bibliothèque et l'assistant appellent la même fonction de la base, avec une portée (partagés, personnel ou les deux) et des filtres (catégorie, mes documents). Elle s'exécute avec les droits de l'utilisateur. Elle compare tous les passages autorisés, sans index approximatif.
+- **Dans la base [2026-12-30, story 4.4, migration 0014] :** `trouver_documents` compare le vecteur de la recherche, et sert aussi au filtre par statut de l'administration. `chercher_documents` (mots exacts) reste le secours. Les deux ont les mêmes portées, les mêmes filtres et les droits de la personne. L'administration cherche par mots exacts seulement.
+- **Résultats :** d'abord les documents au-dessus du seuil de ressemblance, du plus proche au moins proche ; puis ceux qui contiennent tous les mots. Un document pas encore préparé reste donc trouvable. Le seuil est `SEUIL_RESSEMBLANCE`, dans `src/lib/ia/reglages.ts`. Il se mesure avec `outils/mesurer-seuil.mts`.
 - **Ordre de construction :** la recherche par mots exacts est livrée en E02 et fonctionne seule jusqu'à E03. Elle devient ensuite la recherche de secours.
 - **Secours :** si Gemini est en panne, ou si une limite d'IA est atteinte, la Bibliothèque cherche les **mots exacts** dans le titre, les mots-clés et le texte. Cette recherche est faite par la base seule, avec les mêmes droits, et ne coûte rien. L'écran le signale. L'assistant, lui, n'a pas de secours : il a besoin de Gemini pour rédiger.
 - **Pourquoi :** avec quelques milliers de passages, la comparaison complète est assez rapide et n'oublie aucun résultat.
@@ -355,7 +357,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 ### AD-9 — Un seul modèle d'embeddings, en 768 nombres
 - **Concerne :** E03, E04.
 - **Évite :** des vecteurs impossibles à comparer.
-- **Règle :** documents et questions utilisent `gemini-embedding-2` en 768 nombres, avec les préfixes de texte conseillés par Google. Changer de modèle oblige à préparer à nouveau tous les documents.
+- **Règle :** documents et questions utilisent `gemini-embedding-2` en 768 nombres, avec les préfixes de texte conseillés par Google : `title: … | text: …` pour un passage, `task: search result | query: …` pour une recherche. Changer de modèle oblige à préparer à nouveau tous les documents.
 - **Pourquoi :** Google recommande 768, 1 536 ou 3 072 ; le plus petit économise la place gratuite.
 
 ### AD-10 — Tout contenu dérivé du personnel reste personnel
@@ -402,6 +404,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 
   La base compte avant chaque envoi, et le serveur attend son tour. La journée de Google commence à minuit, heure du Pacifique (9 h à Paris). Google ne dit pas si un envoi groupé compte pour une seule demande : on en compte une par passage. Conséquence : un texte de plus de 80 000 caractères environ (30 pages) prend plus d'une minute, et environ trois textes de la taille maximale épuisent la journée.
 - **« Trop de demandes » (429) :** attente de 10, 30 puis 60 secondes, soit 3 nouveaux essais. Ensuite : « Erreur » et « Réessayer ». Une autre panne n'est pas réessayée.
+- **Recherches [2026-12-30, story 4.4] :** une recherche n'attend jamais. Si la minute de Google est pleine, ou sans réponse après 8 secondes, les mots exacts prennent le relais. Une recherche envoyée compte, même si Google tombe en panne. Les mêmes mots avec un autre filtre ne comptent pas une deuxième fois pendant 15 minutes.
 - **Ce qui compte :** chaque préparation commencée, « Réessayer » compris. Un refus ne compte pas, y compris celui du plafond commun.
 - **Estimation des tokens :** comptée large pour du français. Une longue suite de codes sans mots peut la dépasser un peu ; le vrai coût la remplace après l'appel.
 - **Exception :** le script de démonstration n'est compté dans aucune de ces limites. Il se lance à la main, jamais depuis l'application.
@@ -414,6 +417,7 @@ Chaque décision empêche deux lots de construire des morceaux incompatibles. **
 - **Concerne :** tous les lots.
 - **Évite :** que la page d'un utilisateur soit servie à un autre.
 - **Règle :** le projet active déjà `cacheComponents` : Next.js ne met en cache que ce qu'on désigne. On n'utilise jamais `use cache` pour des documents, conversations ou profils. Ces blocs se chargent derrière un squelette (`Suspense`).
+- **Mémoire des recherches [2026-12-30] :** le serveur garde 15 minutes le vecteur d'une recherche partagée, rangé par personne. Il ne garde ni les résultats, ni rien d'une recherche dans l'espace personnel.
 - **Pourquoi :** la confidentialité passe avant un petit gain de vitesse, et les squelettes sont déjà prévus dans l'UX.
 
 ## Règles communes

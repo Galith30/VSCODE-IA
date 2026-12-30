@@ -207,7 +207,7 @@ L'apparence de chaque composant est dans [DESIGN.md — Components](DESIGN.md#co
 | **Erreurs d'un formulaire** | Tous les formulaires | L'erreur d'un champ, et sa ligne dans le résumé, s'effacent dès que ce champ est modifié ; les autres restent. Un message général s'efface à la première modification. Un champ rempli par le navigateur compte comme une saisie. E-mail vide : « Saisissez votre adresse e-mail. » [Demande du 2026-12-25]. |
 | **Fenêtre de confirmation** | Suppression, code oublié | Titre qui nomme l'objet, conséquence en une phrase, bouton d'action (rouge pour supprimer) et « Annuler ». Le focus va sur « Annuler » à l'ouverture. Échap = Annuler. |
 | **Message flottant** | Partout | Confirme une action réussie (« Document ajouté »). Annoncé aux lecteurs d'écran. Jamais pour une erreur bloquante (celles-ci restent affichées dans la page). |
-| **Statut de document** | Listes, page document | Pastille + mot : « En préparation » (gris-bleu) → « Prêt » (vert), mis à jour sans recharger la page, ou « Erreur » (rouge) avec la raison et « Réessayer » [PRD cycle de vie du document]. |
+| **Statut de document** | Listes, page document | Pastille + mot : « En préparation » (gris-bleu) → « Prêt » (vert), mis à jour sans recharger la page, ou « Erreur » (rouge) avec la raison et « Réessayer » [PRD cycle de vie du document]. Un document jamais préparé est « À préparer » (cercle gris vide) ; sur sa page et dans le volet : « Ce document n'a pas encore été préparé. » et « Réessayer » [Décision du 2026-12-30]. |
 
 ## Touches signature
 
@@ -417,7 +417,7 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 
 - **But :** garder la base propre [PRD CAP-12, UJ-5]. Réservé à l'administrateur. Maquette : [basse fidélité](maquettes/ecrans-secondaires.html#admin).
 - **Trois onglets :**
-  - **Documents partagés** : tous les documents partagés, quel que soit l'auteur ; colonnes titre, catégorie, auteur, date, statut ; recherche, filtre par catégorie et par statut (pratique pour repérer les « ⚠ Erreur ») ; actions Modifier, Supprimer, Changer de catégorie. **Changer de catégorie** ouvre une petite fenêtre : liste des catégories, « Enregistrer » / « Annuler », puis le message « Catégorie modifiée ».
+  - **Documents partagés** : tous les documents partagés, quel que soit l'auteur ; colonnes titre, catégorie, auteur, date, statut ; recherche, filtre par catégorie et par statut (« Préparation pour l'IA ») ; bouton « Préparer les documents (18) » s'il en reste à préparer, avec l'avancement « 7 sur 18 » [Décision du 2026-12-30] ; actions Modifier, Supprimer, Changer de catégorie. **Changer de catégorie** ouvre une petite fenêtre : liste des catégories, « Enregistrer » / « Annuler », puis le message « Catégorie modifiée ».
   - **Catégories** : liste avec le nombre de documents ; « + Nouvelle catégorie » ; renommer ; supprimer (impossible si la catégorie contient des documents : « Déplacez d'abord les 3 documents de cette catégorie. » [Décision]). Le nombre affiché ne compte **que les documents partagés** [PRD INV-12]. La catégorie **« Dossiers clients »** existe dès l'installation, est réservée aux documents personnels, ne peut être ni renommée ni supprimée, et n'apparaît pas dans le filtre des documents partagés [Décision].
   - **Utilisateurs** : lecture seule — nom, e-mail, rôle, date d'inscription [PRD]. **Aucune** information sur les espaces personnels [PRD INV-12].
 
@@ -644,7 +644,7 @@ Toutes validées par le porteur de projet le 2026-12-21, après la vérification
 | D40 | Les nouveautés (S6), le bandeau hors connexion et l'accès à l'assistant depuis la palette, un document ou une recherche sont facultatifs | [Touches signature](#touches-signature), [États communs](#états-communs) |
 | D41 | Une nouvelle visite commence après 30 minutes sans activité | [Touches signature](#touches-signature) |
 | D42 | Un espace archivé s'ouvre en lecture seule ; aucun document ne peut être déplacé | [Espace personnel](#écran-6--bibliothèque--mon-espace-personnel) |
-| D43 | Un document ajouté avant l'IA se prépare avec « Réessayer », sans nouveau statut | [Document](#écran-7--document) |
+| D43 | Un document ajouté avant l'IA est « À préparer », sans rouge et sans nouveau statut dans la base. Il se prépare avec « Réessayer », ou en groupe dans l'administration [modifié le 2026-12-30] | [Document](#écran-7--document) |
 | D44 | Textes provisoires de la connexion avant l'IA ; lien « Mot de passe oublié ? » absent jusqu'à la story 1.8 | [Avant l'arrivée de l'IA](#avant-larrivée-de-lia) |
 | D45 | Un utilisateur connecté qui ouvre l'inscription va au Tableau de bord | [Architecture de l'information](#architecture-de-linformation) |
 | D46 | Espace verrouillé, la question et le titre d'une conversation personnelle sont masqués aussi (complète D1) | [Assistant](#écran-4--assistant), [Composants](#composants--comportements) |

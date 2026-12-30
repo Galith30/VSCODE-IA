@@ -6,10 +6,6 @@ import { noterEchecIA } from "@/lib/donnees/journal";
 
 import { DELAI_REPONSE, EMBEDDINGS } from "./reglages";
 
-/** Ce que Google reçoit pour un passage : la forme qu'il conseille pour un document. */
-export const texteEnvoye = (titre: string, passage: string) =>
-  `title: ${titre} | text: ${passage}`;
-
 export type ReponseVecteurs =
   /** `tokens` est vide si Google ne les a pas donnés. */
   | { etat: "recus"; vecteurs: number[][]; tokens: number | null }
@@ -18,7 +14,10 @@ export type ReponseVecteurs =
   | { etat: "indisponible"; refuse: boolean };
 
 /** Demande un vecteur par texte. Un seul essai : c'est l'appelant qui décide de réessayer. */
-export async function calculerVecteurs(textes: string[]): Promise<ReponseVecteurs> {
+export async function calculerVecteurs(
+  textes: string[],
+  delai = DELAI_REPONSE,
+): Promise<ReponseVecteurs> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     noterEchecIA("clé absente");
@@ -33,7 +32,7 @@ export async function calculerVecteurs(textes: string[]): Promise<ReponseVecteur
       contents: textes.map((text) => ({ parts: [{ text }] })),
       config: {
         outputDimensionality: EMBEDDINGS.dimensions,
-        abortSignal: AbortSignal.timeout(DELAI_REPONSE),
+        abortSignal: AbortSignal.timeout(delai),
       },
     });
     const vecteurs = embeddings.map(({ values = [] }) => values);

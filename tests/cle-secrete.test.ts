@@ -47,7 +47,7 @@ it("la clé de Supabase est lue par un seul fichier, dans son dossier", () => {
 it("ces fichiers refusent d'être construits pour le navigateur", () => {
   const proteges = [...code.keys()].filter((f) => f.startsWith(ADMIN));
   expect(proteges.length).toBeGreaterThan(0);
-  for (const f of [...proteges, "lib/ia/gemini.ts", "lib/ia/preparer.ts"]) {
+  for (const f of [...proteges, "lib/ia/gemini.ts", "lib/ia/preparer.ts", "lib/ia/chercher.ts"]) {
     expect(code.get(f)).toMatch(/^import "server-only";/);
   }
 });
@@ -69,7 +69,7 @@ const CONSTRUIT = join(RACINE, ".next/static");
 describe.skipIf(!existsSync(CONSTRUIT))("la version construite", () => {
   it("n'envoie au navigateur ni clé, ni nom de clé, ni outil de Google", () => {
     const fautifs = lister(CONSTRUIT).filter((f) =>
-      /SUPABASE_SECRET_KEY|sb_secret_[A-Za-z0-9]|GEMINI_API_KEY|GoogleGenAI|gemini-embedding|commencer_preparation/.test(readFileSync(f, "utf8")),
+      /SUPABASE_SECRET_KEY|sb_secret_[A-Za-z0-9]|GEMINI_API_KEY|GoogleGenAI|gemini-embedding|commencer_preparation|reserver_recherche_ia/.test(readFileSync(f, "utf8")),
     );
     expect(fautifs).toEqual([]);
   });

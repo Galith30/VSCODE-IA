@@ -34,7 +34,12 @@ Premier lot du sprint 6, écrit le 2026-12-30. La 4.1 est coupée en deux, sans 
 | 2 | 4.1b — Préparer à nouveau un document modifié ou en erreur |
 | 3 | 4.2 — Limiter le coût de l'IA |
 
-Les 4.3 et 4.4 auront leurs fiches au lot suivant.
+Second lot, écrit le 2026-12-30 :
+
+| Fiche | Story |
+| --- | --- |
+| 4 | 4.3 — Préparer les documents déjà présents |
+| 5 | 4.4 — Chercher par le sens |
 
 ## Requirements
 
@@ -50,3 +55,11 @@ Les 4.3 et 4.4 auront leurs fiches au lot suivant.
 - **E03-REQ-10 — Plafond commun :** SI le coût du jour atteindrait 1 $, ALORS aucun appel ne doit partir, pour aucun compte.
 - **E03-REQ-11 — Limites de Google :** L'application doit rester sous les limites par minute et par jour du projet Gemini, et attendre son tour.
 - **E03-REQ-12 — Trop de demandes :** SI Google répond « trop de demandes », ALORS l'application doit attendre et réessayer 3 fois au maximum, puis afficher « Erreur » et « Réessayer ».
+- **E03-REQ-13 — Jamais préparé :** QUAND un document lisible n'a jamais été préparé, l'application doit afficher « À préparer », sans rouge, et « Réessayer » à qui peut le modifier.
+- **E03-REQ-14 — Préparation groupée :** QUAND l'administrateur lance la préparation groupée, l'application doit préparer un par un les documents partagés qui en ont besoin, montrer l'avancement, et s'arrêter avec la raison à la première limite ou panne.
+- **E03-REQ-15 — Filtre par statut :** L'administration doit filtrer les documents partagés par statut, sans montrer ni compter un dossier personnel.
+- **E03-REQ-16 — Recherche par le sens :** QUAND une personne cherche dans une portée, l'application doit rendre les documents au-dessus du seuil, du plus proche au moins proche, puis ceux qui contiennent tous les mots.
+- **E03-REQ-17 — Recherche sans fuite :** La base doit comparer la recherche aux seuls passages que la personne peut lire.
+- **E03-REQ-18 — Secours :** SI l'IA ne répond pas ou si une limite est atteinte, ALORS l'application doit chercher par mots exacts et le dire.
+- **E03-REQ-19 — Mots personnels :** SI l'espace n'est pas ouvert, ALORS les mots cherchés dans l'espace ne doivent pas être envoyés à l'IA.
+- **E03-REQ-20 — Limite de recherches :** Une personne doit pouvoir faire 100 recherches par le sens par jour ; changer de filtre avec les mêmes mots ne doit pas en compter une autre.

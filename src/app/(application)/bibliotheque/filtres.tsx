@@ -12,8 +12,9 @@ import { styleCase } from "@/components/champ";
 import { ChampRecherche } from "@/components/documents/champ-recherche";
 import { IconeFiltre } from "@/components/icones";
 import { boutonSecondaire } from "@/components/styles";
-import { BIBLIOTHEQUE } from "@/lib/adresses";
+import { ADMINISTRATION, BIBLIOTHEQUE } from "@/lib/adresses";
 import { PAS, adresseBibliotheque, type Filtres } from "@/lib/documents/filtres";
+import { NOMS_STATUTS, STATUTS, type Statut } from "@/lib/documents/statut";
 import type { Categorie } from "@/lib/donnees/documents";
 
 type Props = {
@@ -31,7 +32,8 @@ export function FiltresBibliotheque({ categories, filtres, page, children }: Pro
   // Le choix s'affiche tout de suite, avant la réponse du serveur.
   const [choix, setChoix] = useOptimistic(filtres);
   const [deplie, setDeplie] = useState(false);
-  const actifs = Number(choix.categorie !== null) + Number(choix.lesMiens);
+  const actifs =
+    Number(choix.categorie !== null) + Number(choix.lesMiens) + Number(!!choix.statut);
 
   const filtrer = (changement: Partial<Filtres>) =>
     demarrer(() => {
@@ -46,6 +48,7 @@ export function FiltresBibliotheque({ categories, filtres, page, children }: Pro
         libelle="Rechercher dans les documents partagés"
         valeur={choix.recherche}
         enCours={enCours}
+        parLeSens={page === BIBLIOTHEQUE}
         onChercher={(recherche) => filtrer({ recherche })}
       />
       <button
@@ -81,6 +84,25 @@ export function FiltresBibliotheque({ categories, filtres, page, children }: Pro
             ))}
           </select>
         </label>
+        {page === ADMINISTRATION && (
+          <label className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-label max-md:w-full">
+            Préparation pour l&apos;IA
+            <select
+              value={choix.statut ?? ""}
+              onChange={(evenement) =>
+                filtrer({ statut: (evenement.target.value || null) as Statut["statut"] | null })
+              }
+              className={`${styleCase} min-h-11 px-3 text-body md:min-h-10 md:w-48`}
+            >
+              <option value="">Tous les statuts</option>
+              {STATUTS.map((statut) => (
+                <option key={statut} value={statut}>
+                  {NOMS_STATUTS[statut]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {page === BIBLIOTHEQUE && (
           <label className="flex min-h-11 items-center gap-2.5 text-label md:min-h-10">
             <input

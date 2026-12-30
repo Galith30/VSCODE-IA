@@ -97,6 +97,9 @@ it("les listes et la page portent le statut ; sans lui, elles s'affichent quand 
   const statut = { statut: "erreur", raison: "interrompue" };
   expect((await listerDocuments(filtres))!.documents[0].statut).toEqual(statut);
   expect(await lireDocument(ID)).toMatchObject({ etat: "lu", document: { statut } });
+  // Visible, mais sans statut dans la base : jamais présenté à l'IA.
+  statuts = { data: [], error: null };
+  expect((await listerDocuments(filtres))!.documents[0].statut).toEqual({ statut: "a_preparer", raison: null });
   // Avant la migration 0013, la fonction n'existe pas.
   statuts = { data: null, error: { code: "PGRST202" } };
   expect((await listerDocuments(filtres))!.documents[0]).not.toHaveProperty("statut");

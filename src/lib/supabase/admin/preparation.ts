@@ -3,11 +3,16 @@ import "server-only";
 import { z } from "zod";
 
 import { noterEchecBase } from "@/lib/donnees/journal";
-import { EMBEDDINGS, PLAFOND_PAR_JOUR, PREPARATIONS_PAR_JOUR } from "@/lib/ia/reglages";
+import {
+  EMBEDDINGS,
+  PLAFOND_PAR_JOUR,
+  PREPARATIONS_PAR_JOUR,
+  RECHERCHES_PAR_JOUR,
+} from "@/lib/ia/reglages";
 
 import { creerClientAdmin } from "./client";
 
-// Les cinq seuls usages de la clé secrète. La base revérifie à chaque fois les droits de
+// Les six seuls usages de la clé secrète. La base revérifie à chaque fois les droits de
 // la personne, et l'ouverture de son espace pour un dossier personnel.
 
 /** Pour qui le serveur travaille : la personne et sa session, vérifiées par Supabase. */
@@ -27,6 +32,10 @@ const schemaReserve = z.discriminatedUnion("etat", [
   z.object({ etat: z.literal("reserve"), appel: z.string() }),
   z.object({ etat: z.literal("attendre"), secondes: z.number() }),
   z.object({ etat: z.enum(["limite", "verrouille", "depassee"]) }),
+]);
+const schemaRecherche = z.discriminatedUnion("etat", [
+  z.object({ etat: z.literal("reserve"), appel: z.string() }),
+  z.object({ etat: z.enum(["limite", "occupe", "verrouille"]) }),
 ]);
 const schemaFin = z.enum(["enregistree", "depassee", "verrouille"]);
 
@@ -89,6 +98,29 @@ export const reserverAppel = (
       p_demandes_par_jour: EMBEDDINGS.demandesParJour,
     },
     schemaReserve,
+  );
+
+/** Avant d'envoyer des mots cherchés. `personnel` : l'espace doit être ouvert. */
+export const reserverRecherche = (
+  { personne, session }: Demandeur,
+  personnel: boolean,
+  { tokens, cout }: { tokens: number; cout: number },
+) =>
+  appeler(
+    "reserver_recherche_ia",
+    {
+      p_personne: personne,
+      p_session: session,
+      p_personnel: personnel,
+      p_limite: RECHERCHES_PAR_JOUR,
+      p_tokens: tokens,
+      p_cout: cout,
+      p_plafond: PLAFOND_PAR_JOUR,
+      p_demandes_par_minute: EMBEDDINGS.demandesParMinute,
+      p_tokens_par_minute: EMBEDDINGS.tokensParMinute,
+      p_demandes_par_jour: EMBEDDINGS.demandesParJour,
+    },
+    schemaRecherche,
   );
 
 /** Sans `tokens` ni `cout`, la réserve reste comptée. */

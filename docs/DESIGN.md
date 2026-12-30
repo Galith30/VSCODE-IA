@@ -435,7 +435,7 @@ Hauteur 40 px (44 px sur téléphone), texte 14 px moyen, marge intérieure 14 p
 - Catégorie (`badge-category`) : fond blanc, bord clair, texte ardoise.
 - Rôle (`badge-role`) : « Collaborateur » ou « Administrateur », à côté du « Bonjour ».
 - Nouveau (`badge-new`) : « Nouveau », indigo foncé sur indigo pâle.
-- Statut : pastille de 8 px + mot : « Prêt » (vert), « En préparation » (gris-bleu), « Erreur » (rouge).
+- Statut : pastille de 8 px + mot : « Prêt » (vert), « En préparation » (gris-bleu), « Erreur » (rouge). « À préparer » : cercle gris vide, jamais de rouge [2026-12-30].
 
 **Bulles de conversation**
 - Question de l'utilisateur (`chat-bubble-user`) : à droite, fond indigo, texte blanc, largeur max. 80 %.

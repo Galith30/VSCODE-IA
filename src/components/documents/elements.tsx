@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { IconeCadenas, IconeGlobe } from "@/components/icones";
 import { lien } from "@/components/styles";
 import { NOMS_FORMATS } from "@/lib/documents/fichiers";
-import type { Statut } from "@/lib/documents/statut";
+import { NOMS_STATUTS, type Statut } from "@/lib/documents/statut";
 import type {
   DocumentComplet,
   Extrait,
@@ -37,24 +37,22 @@ export function BadgeVisibilite({ visibilite }: Pick<ResumeDocument, "visibilite
   }
 }
 
-const STATUTS: Record<Statut["statut"], { mot: string; texte: string; pastille: string }> = {
-  en_preparation: {
-    mot: "En préparation",
-    texte: "text-processing",
-    pastille: "bg-processing-dot",
-  },
-  pret: { mot: "Prêt", texte: "text-success", pastille: "bg-success-dot" },
-  erreur: { mot: "Erreur", texte: "text-danger", pastille: "bg-danger-dot" },
+const APPARENCES: Record<Statut["statut"], { texte: string; pastille: string }> = {
+  // Un cercle vide : rien n'a commencé, et rien n'est cassé.
+  a_preparer: { texte: "text-text-muted", pastille: "border border-border-strong" },
+  en_preparation: { texte: "text-processing", pastille: "bg-processing-dot" },
+  pret: { texte: "text-success", pastille: "bg-success-dot" },
+  erreur: { texte: "text-danger", pastille: "bg-danger-dot" },
 };
 
 /** Où en est la préparation pour l'IA : une pastille et toujours un mot. */
 function PastilleStatut({ statut }: Pick<Statut, "statut">) {
-  const { mot, texte, pastille } = STATUTS[statut];
+  const { texte, pastille } = APPARENCES[statut];
   return (
     <span className={`inline-flex items-center gap-1.5 text-small ${texte}`}>
       <span aria-hidden="true" className={`size-2 rounded-full ${pastille}`} />
       <span className="sr-only">Préparation pour l&apos;IA : </span>
-      {mot}
+      {NOMS_STATUTS[statut]}
     </span>
   );
 }

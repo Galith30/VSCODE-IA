@@ -4,6 +4,11 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 
 import { ChampRecherche } from "@/components/documents/champ-recherche";
 import { EtatVide } from "@/components/documents/etat-vide";
+import {
+  MessageSecours,
+  classement,
+  conseil,
+} from "@/components/documents/mode-recherche";
 import { EncadreErreur } from "@/components/encadre";
 import { useEspaceStable } from "@/components/espace/contexte-espace";
 import { IconeReessayer } from "@/components/icones";
@@ -36,6 +41,7 @@ export function DossiersPersonnels({ documents, total, children }: Props) {
     reponse: ReponseRecherche;
   }>();
   const reponse = resultat?.reponse;
+  const mode = reponse?.etat === "trouve" ? reponse.mode : undefined;
   const [enCours, demarrer] = useTransition();
   const derniere = useRef(0);
 
@@ -79,6 +85,7 @@ export function DossiersPersonnels({ documents, total, children }: Props) {
             libelle="Rechercher dans mes dossiers"
             valeur={recherche}
             enCours={enCours}
+            parLeSens
             onChercher={lancer}
           />
         </div>
@@ -108,14 +115,16 @@ export function DossiersPersonnels({ documents, total, children }: Props) {
           </EncadreErreur>
         ) : (
           <>
+            <MessageSecours mode={mode} />
             <p role="status" className="text-text-muted wrap-anywhere">
               {nombre} dossier{nombre > 1 ? "s" : ""}
               {resultat && ` pour « ${resultat.mots} »`}
+              {nombre > 0 && classement(mode)}
             </p>
             {resultat && nombre === 0 ? (
               <EtatVide
                 titre={`Aucun dossier ne correspond à « ${resultat.mots} »`}
-                texte="Essayez un autre mot, ou moins de mots."
+                texte={conseil(mode)}
               >
                 <button
                   type="button"

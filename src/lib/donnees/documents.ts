@@ -11,7 +11,9 @@ import {
 } from "@/lib/documents/fichiers";
 import { NOMBRE_MAX, type Filtres } from "@/lib/documents/filtres";
 import type { SaisieDocument, SaisieModification } from "@/lib/documents/saisie";
-import type { Statut } from "@/lib/documents/statut";
+import { A_PREPARER, type Statut } from "@/lib/documents/statut";
+import { vecteurDeRecherche } from "@/lib/ia/chercher";
+import { SEUIL_RESSEMBLANCE } from "@/lib/ia/reglages";
 import { createClient } from "@/lib/supabase/server";
 
 import { lireEspace } from "./espace";
@@ -94,7 +96,7 @@ const schemaDocument = schemaResume
 export type Categorie = z.infer<typeof schemaCategorie>;
 export type Extrait = z.infer<typeof schemaExtrait>;
 type AvecStatut = {
-  /** La préparation pour l'IA. Absent : jamais présenté à l'IA, ou lecture impossible. */
+  /** La préparation pour l'IA. Absent : lecture impossible. */
   statut?: Statut;
 };
 export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number] & AvecStatut & {
@@ -103,9 +105,11 @@ export type ResumeDocument = z.infer<typeof schemaListe>["documents"][number] & 
   mots_cles_trouves?: Extrait | null;
   extrait?: Extrait | null;
 };
+/** `secours` : la recherche par le sens était demandée, mais l'IA ne pouvait pas servir. */
+export type ModeRecherche = "sens" | "mots" | "secours";
 /** Ce que reçoit la recherche dans l'espace personnel. */
 export type ReponseRecherche =
-  | { etat: "trouve"; total: number; documents: ResumeDocument[] }
+  | { etat: "trouve"; total: number; documents: ResumeDocument[]; mode: ModeRecherche }
   | { etat: "verrouille" | "session_expiree" | "panne" };
 export type DocumentComplet = z.infer<typeof schemaDocument> & AvecStatut;
 
@@ -123,10 +127,13 @@ export type ReponseLecture = LectureDocument | { etat: "session_expiree" };
 async function ajouterStatuts<D extends { id: string }>(
   documents: D[],
 ): Promise<(D & AvecStatut)[]> {
-  const statuts = (await lireStatuts(documents.map(({ id }) => id))) ?? {};
-  return documents.map((document) =>
-    statuts[document.id] ? { ...document, statut: statuts[document.id] } : document,
-  );
+  const statuts = await lireStatuts(documents.map(({ id }) => id));
+  if (!statuts) return documents;
+  // Un document visible sans statut n'a jamais été présenté à l'IA.
+  return documents.map((document) => ({
+    ...document,
+    statut: statuts[document.id] ?? A_PREPARER,
+  }));
 }
 
 async function completer<L extends { documents: { id: string }[] }>(
@@ -157,31 +164,55 @@ export async function listerCategories(): Promise<Categorie[] | null> {
 export const trierParNom = <T extends { nom: string }>(liste: T[] | null) =>
   liste && liste.toSorted((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
-/**
- * La seule recherche (AD-8). La portée ne mélange jamais les documents partagés et les
- * dossiers personnels. Les mots cherchés ne sont écrits dans aucun journal.
- */
-async function chercher(
-  portee: "partage" | "personnel",
-  { recherche, categorie, lesMiens, nombre }: Filtres,
-) {
+type Portee = "partage" | "personnel";
+
+/** Les mots cherchés ne sont écrits dans aucun journal. */
+async function interroger(fonction: string, parametres: object) {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("chercher_documents", {
-    p_recherche: recherche,
-    p_portee: portee,
-    p_categorie: categorie,
-    p_les_miens: lesMiens,
-    p_nombre: nombre,
-  });
+  const { data, error } = await supabase.rpc(fonction, parametres);
   if (error) {
-    noterEchecBase("chercher_documents", error.code);
+    noterEchecBase(fonction, error.code);
     return null;
   }
   if (data === null) return "VERROUILLE";
   return completer(schemaResultats.safeParse(data).data);
 }
 
-/** Les mots dans mes dossiers personnels. Verrouillé : ni titre, ni nombre. */
+const enParametres = (
+  portee: Portee,
+  { recherche, categorie, lesMiens, nombre }: Filtres,
+) => ({
+  p_recherche: recherche,
+  p_portee: portee,
+  p_categorie: categorie,
+  p_les_miens: lesMiens,
+  p_nombre: nombre,
+});
+
+/**
+ * La recherche par le sens, ou par mots exacts si l'IA ne peut pas servir (AD-8). La base
+ * applique les droits avant toute comparaison, et la portée ne mélange jamais les documents
+ * partagés et les dossiers personnels.
+ */
+async function chercher(portee: Portee, filtres: Filtres) {
+  const vecteur = await vecteurDeRecherche(filtres.recherche, portee);
+  if (vecteur === "VERROUILLE") return vecteur;
+  if (vecteur) {
+    const proches = await interroger("trouver_documents", {
+      ...enParametres(portee, filtres),
+      p_vecteur: JSON.stringify(vecteur),
+      p_seuil: SEUIL_RESSEMBLANCE,
+    });
+    if (proches === "VERROUILLE") return proches;
+    if (proches) return { ...proches, mode: "sens" as ModeRecherche };
+  }
+  const exacts = await interroger("chercher_documents", enParametres(portee, filtres));
+  return exacts && exacts !== "VERROUILLE"
+    ? { ...exacts, mode: "secours" as ModeRecherche }
+    : exacts;
+}
+
+/** Dans mes dossiers personnels. Verrouillé : ni titre, ni nombre. */
 export async function chercherDossiers(recherche: string) {
   return chercher("personnel", {
     recherche,
@@ -191,13 +222,22 @@ export async function chercherDossiers(recherche: string) {
   });
 }
 
+/** Les documents partagés qui ressemblent à la recherche. `null` en cas d'échec. */
+export async function chercherPartages(filtres: Filtres) {
+  const resultats = await chercher("partage", filtres);
+  return resultats === "VERROUILLE" ? null : resultats;
+}
+
 /**
  * Les documents partagés, du plus récent au plus ancien, ou ceux qui contiennent les
- * mots cherchés. `null` en cas d'échec.
+ * mots cherchés. Sans IA. `null` en cas d'échec.
  */
 export async function listerDocuments(filtres: Filtres) {
-  if (filtres.recherche) {
-    const resultats = await chercher("partage", filtres);
+  if (filtres.statut || filtres.recherche) {
+    const parametres = enParametres("partage", filtres);
+    const resultats = await (filtres.statut
+      ? interroger("trouver_documents", { ...parametres, p_statut: filtres.statut })
+      : interroger("chercher_documents", parametres));
     return resultats === "VERROUILLE" ? null : resultats;
   }
   const { categorie, lesMiens, nombre } = filtres;
@@ -212,6 +252,30 @@ export async function listerDocuments(filtres: Filtres) {
     return null;
   }
   return completer(schemaListe.safeParse(data).data);
+}
+
+/**
+ * Les documents partagés que l'administrateur peut préparer : jamais préparés, en erreur,
+ * ou arrêtés en route. Aucun dossier personnel, pas même un nombre. `null` en cas d'échec.
+ */
+export async function listerAPreparer(): Promise<string[] | null> {
+  const supabase = await createClient();
+  const arretee = new Date(Date.now() - 2 * 60_000).toISOString();
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id")
+    .eq("visibilite", "partage")
+    .or(
+      `statut.is.null,statut.eq.erreur,and(statut.eq.en_preparation,signale_le.lt.${arretee})`,
+    )
+    // Ceux qui ont échoué en dernier : un document toujours refusé ne bloque pas les autres.
+    .order("statut", { nullsFirst: true })
+    .order("ajoute_le", { ascending: false });
+  if (error) {
+    noterEchecBase("lister les documents à préparer", error.code);
+    return null;
+  }
+  return data.map(({ id }: { id: string }) => id);
 }
 
 /** Les dossiers personnels de la personne connectée. Verrouillé : ni titre, ni nombre. */

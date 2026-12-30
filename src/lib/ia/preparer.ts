@@ -15,17 +15,17 @@ import {
 } from "@/lib/supabase/admin/preparation";
 
 import { decouper, estimerTokens } from "./decouper";
-import { calculerVecteurs, texteEnvoye } from "./gemini";
+import { texteEnvoye } from "./formats";
+import { calculerVecteurs } from "./gemini";
 import {
   ATTENTES_TROP_DE_DEMANDES,
-  EMBEDDINGS,
   PASSAGES_PAR_ENVOI,
   TOKENS_PAR_ENVOI,
+  enDollars,
 } from "./reglages";
 
 const attendre = (duree: number) =>
   new Promise<void>((finir) => setTimeout(finir, duree));
-const enDollars = (tokens: number) => (tokens * EMBEDDINGS.prix) / 1_000_000;
 
 const compter = (textes: string[]) =>
   textes.reduce((total, texte) => total + estimerTokens(texte), 0);

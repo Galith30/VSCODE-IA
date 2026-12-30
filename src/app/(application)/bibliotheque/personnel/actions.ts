@@ -15,6 +15,6 @@ export async function chercher(recherche: string): Promise<ReponseRecherche> {
   const resultats = await chercherDossiers(nettoyerRecherche(recherche));
   if (!resultats) return { etat: "panne" };
   if (resultats === "VERROUILLE") return { etat: "verrouille" };
-  const { total, documents } = resultats;
-  return { etat: "trouve", total, documents };
+  const { total, documents, mode } = resultats;
+  return { etat: "trouve", total, documents, mode };
 }

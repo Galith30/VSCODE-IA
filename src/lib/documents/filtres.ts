@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { BIBLIOTHEQUE } from "@/lib/adresses";
 
+import { STATUTS, type Statut } from "./statut";
+
 /** Les documents montrés d'abord, puis ajoutés par « Afficher plus ». */
 export const PAS = 20;
 /** La base n'en donne jamais davantage en une fois. */
@@ -14,6 +16,8 @@ export type Filtres = {
   recherche: string;
   categorie: string | null;
   lesMiens: boolean;
+  /** La préparation pour l'IA : dans l'administration seulement. */
+  statut?: Statut["statut"] | null;
   nombre: number;
 };
 
@@ -37,6 +41,7 @@ export function lireFiltres(
     recherche: nettoyerRecherche(parametres.q),
     categorie: z.uuid().safeParse(parametres.categorie).data ?? null,
     lesMiens: parametres.mes === "oui",
+    statut: z.enum(STATUTS).safeParse(parametres.statut).data ?? null,
     nombre: Number.isInteger(nombre)
       ? Math.min(NOMBRE_MAX, Math.max(PAS, nombre))
       : PAS,
@@ -52,6 +57,7 @@ export function adresseBibliotheque(
   if (filtres.recherche) parametres.set("q", filtres.recherche);
   if (filtres.categorie) parametres.set("categorie", filtres.categorie);
   if (filtres.lesMiens) parametres.set("mes", "oui");
+  if (filtres.statut) parametres.set("statut", filtres.statut);
   if (filtres.nombre && filtres.nombre > PAS) {
     parametres.set("nombre", String(filtres.nombre));
   }

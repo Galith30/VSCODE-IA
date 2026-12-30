@@ -106,6 +106,23 @@ test("qui ne peut pas modifier le document voit la raison, sans « Réessayer »
   expect(page.querySelector("button")).toBeNull();
 });
 
+test("jamais préparé : « À préparer », sans rouge ni « Erreur », et « Réessayer » si on peut le modifier", async () => {
+  const jamais: Statut = { statut: "a_preparer", raison: null };
+  await montrer(<InfosSuivies document={document_(jamais)} />);
+  expect(page.textContent).toContain("À préparer");
+  expect(page.textContent).toContain("Ce document n'a pas encore été préparé.");
+  expect(page.textContent).not.toContain("Erreur");
+  expect(page.innerHTML).not.toContain("danger");
+  expect(reessayer().textContent).toContain("Réessayer");
+  await montrer(<InfosSuivies document={document_(jamais, ID, false)} />);
+  expect(page.querySelector("button")).toBeNull();
+  // Dans la liste, le mot suffit : 18 messages feraient peur.
+  await montrer(<ListeDocuments documents={[document_(jamais)]} total={1} filtres={null} />);
+  expect(page.textContent).toContain("À préparer");
+  expect(page.textContent).not.toContain("pas encore été préparé");
+  expect(demander).not.toHaveBeenCalled();
+});
+
 test("« Réessayer » relance, reprend le suivi, et le clavier n'est pas perdu", async () => {
   relancer.mockResolvedValue("commencee");
   repondre({ [ID]: { statut: "pret", raison: null } });
@@ -134,7 +151,7 @@ test("« Réessayer » refusé : la limite, l'espace verrouillé ou une panne so
   expect(page.textContent).toContain("La limite de préparations est atteinte pour aujourd'hui");
 });
 
-test("dans la liste : un suivi pour tous, et rien pour un document jamais présenté à l'IA", async () => {
+test("dans la liste : un suivi pour tous, et rien pour un document au statut illisible", async () => {
   const documents = [document_(EN_COURS), document_(undefined, AUTRE)];
   repondre({ [ID]: erreur("trop_de_demandes") });
   await montrer(<ListeDocuments documents={documents} total={2} filtres={null} />);

@@ -6,7 +6,7 @@ import { SqueletteListe } from "@/components/squelette";
 import { boutonPrincipal } from "@/components/styles";
 import { BIBLIOTHEQUE } from "@/lib/adresses";
 import { lireFiltres } from "@/lib/documents/filtres";
-import { listerCategories, listerDocuments } from "@/lib/donnees/documents";
+import { chercherPartages, listerCategories, listerDocuments } from "@/lib/donnees/documents";
 import { exigerProfil } from "@/lib/donnees/session";
 
 import { DocumentsPartages, LienAjouter } from "./documents-partages";
@@ -39,10 +39,10 @@ export default function PageBibliotheque({ searchParams }: Props) {
 
 async function Documents({ searchParams }: Pick<Props, "searchParams">) {
   await exigerProfil();
-  const filtres = lireFiltres(await searchParams);
+  const filtres = { ...lireFiltres(await searchParams), statut: null };
   const [categories, liste] = await Promise.all([
     listerCategories(),
-    listerDocuments(filtres),
+    filtres.recherche ? chercherPartages(filtres) : listerDocuments(filtres),
   ]);
   if (!categories || !liste) {
     return (

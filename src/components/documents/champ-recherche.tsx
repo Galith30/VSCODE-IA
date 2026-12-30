@@ -15,6 +15,8 @@ type Props = {
   /** Les mots cherchés en ce moment. */
   valeur: string;
   enCours: boolean;
+  /** Avec l'IA : on peut écrire une phrase. */
+  parLeSens?: boolean;
   onChercher: (recherche: string) => void;
 };
 
@@ -22,7 +24,13 @@ const bouton =
   "grid size-11 shrink-0 place-items-center rounded-md text-text-muted hover:bg-background hover:text-text md:size-9";
 
 /** La recherche part avec Entrée ou la loupe, pas à chaque lettre. */
-export function ChampRecherche({ libelle, valeur, enCours, onChercher }: Props) {
+export function ChampRecherche({
+  libelle,
+  valeur,
+  enCours,
+  parLeSens,
+  onChercher,
+}: Props) {
   const id = useId();
   const [saisie, setSaisie] = useState(valeur);
   const [envoyee, setEnvoyee] = useState(valeur);
@@ -64,7 +72,7 @@ export function ChampRecherche({ libelle, valeur, enCours, onChercher }: Props) 
         value={saisie}
         onChange={(evenement) => setSaisie(evenement.target.value)}
         maxLength={LONGUEUR_MAX_RECHERCHE}
-        placeholder="Rechercher un mot…"
+        placeholder={parLeSens ? "Rechercher par le sens…" : "Rechercher un mot…"}
         autoComplete="off"
         enterKeyHint="search"
         className={`${styleCase} min-h-11 pr-23 pl-3 placeholder:text-text-muted md:min-h-10`}
