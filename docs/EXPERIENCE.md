@@ -1,7 +1,7 @@
 ---
 name: NexaMind AI
 status: final
-updated: 2026-12-24
+updated: 2027-01-01
 sources:
   - ../_bmad-output/initiative-nexamind-ai/prd-nexamind-ai/prd-nexamind-ai.md
   - DESIGN.md
@@ -93,7 +93,7 @@ L'IA est construite en dernier (voir [epics.md](epics.md)). Le reste de ce docum
 | Endroit | Ce qu'on voit en attendant l'IA |
 |---|---|
 | Connexion, inscription | Les textes et promesses ne parlent ni d'assistant ni de question. Accroche : « La mémoire de NexaWorks, au même endroit. » À la place de la promesse « Des réponses sourcées » : « Des documents classés et partagés ». Les textes d'origine reviennent avec l'assistant. |
-| Menu | Pas de lien « Assistant IA ». L'espace personnel est un onglet de « Bibliothèque ». |
+| Menu | Le lien « Assistant IA » arrive avec la story 4.5 [2027-01-01]. L'espace personnel est un onglet de « Bibliothèque ». |
 | Tableau de bord | À la place de la barre de question : « Rechercher un document », par mots exacts, qui ouvre la Bibliothèque avec les résultats. Deux chiffres : documents partagés et documents personnels. Ni suggestions, ni ligne de portée, ni conversations. La carte de l'administrateur n'affiche pas les documents en erreur. |
 | Premiers pas ([S5](#touches-signature)) | La deuxième étape est « Ouvrir un document ». Elle devient « Poser une première question » avec l'assistant. |
 | Bibliothèque et espace personnel | Champ « Rechercher un mot… ». Recherche par mots exacts, sans message de secours ni mention de « pertinence » : les documents qui ont le mot dans leur titre ou leurs mots-clés, puis les plus récents. Pas de lien vers l'assistant. |
@@ -321,6 +321,8 @@ Ces règles valent pour tous les écrans ; chaque écran précise ensuite son co
 | Erreur (service d'IA en panne ou plus de 30 s) | Encadré rouge à la place de la réponse : « L'assistant est indisponible pour le moment. Votre question est conservée. Vous pouvez aussi chercher dans la bibliothèque. » + « Réessayer » [PRD INV-27]. |
 | **Limite du jour atteinte** (30 questions) | Encadré d'information neutre, pas rouge, au-dessus de la barre de question : « Vous avez atteint la limite de 30 questions pour aujourd'hui. Revenez demain. Vous pouvez toujours chercher dans la bibliothèque. » Le bouton « Envoyer » est désactivé avec cette raison ; la question tapée est conservée. Remise à zéro à minuit, heure de Paris [Décision du 2026-12-22]. |
 | **Limite de l'application atteinte** (tous comptes confondus) | Même encadré neutre : « L'assistant a atteint sa limite d'utilisation pour aujourd'hui. Il sera de nouveau disponible demain. Vous pouvez toujours chercher dans la bibliothèque. » « Envoyer » est désactivé ; la question tapée est conservée [Décision du 2026-12-22, PRD INV-34]. |
+| **Minute de Google pleine** | Encadré neutre : « L'assistant reçoit beaucoup de questions en ce moment. Votre question est conservée. Réessayez dans une minute. » Cette question ne compte pas dans les 30 [Décision du 2027-01-01]. |
+| **Premier lot du sprint 7** (4.5a, 4.5b) | Une question à la fois : la suivante remplace la précédente à l'écran. Les sources s'affichent sans clic. Pas encore là : « Ouvrir mon espace », ligne de preuve et « À lire aussi » (4.6), « Arrêter », « Réessayer » et bouton bloqué à la limite (4.7), historique (4.8) [2027-01-01]. |
 | Erreur (historique) | Dans la colonne : « Impossible de charger vos conversations. » + « Réessayer ». Le fil reste utilisable. |
 | Historique vide | « Vos conversations apparaîtront ici. » |
 | Chargement de l'historique | 5 squelettes de lignes dans la colonne ; le fil reste utilisable. |

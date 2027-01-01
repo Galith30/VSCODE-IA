@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { ACCUEIL, ADMINISTRATION, BIBLIOTHEQUE } from "@/lib/adresses";
+import { ACCUEIL, ADMINISTRATION, ASSISTANT, BIBLIOTHEQUE } from "@/lib/adresses";
 
 import { BoutonDeconnexion } from "./bouton-deconnexion";
 import { LienCookies } from "./cookies";
@@ -19,6 +19,7 @@ import { FenetresEspace } from "./espace/fenetres-espace";
 import {
   IconeAccueil,
   IconeBibliotheque,
+  IconeConstellation,
   IconeFermer,
   IconeMenu,
   IconeUtilisateurs,
@@ -30,6 +31,7 @@ import { FournisseurMessage } from "./message-flottant";
 const LIENS = [
   { href: ACCUEIL, libelle: "Tableau de bord", Icone: IconeAccueil },
   { href: BIBLIOTHEQUE, libelle: "Bibliothèque", Icone: IconeBibliotheque },
+  { href: ASSISTANT, libelle: "Assistant IA", Icone: IconeConstellation },
 ];
 
 const boutonIcone =

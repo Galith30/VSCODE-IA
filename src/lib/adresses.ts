@@ -4,6 +4,7 @@ export const INSCRIPTION = "/inscription";
 export const MOT_DE_PASSE_OUBLIE = "/mot-de-passe-oublie";
 export const NOUVEAU_MOT_DE_PASSE = "/nouveau-mot-de-passe";
 export const BIBLIOTHEQUE = "/bibliotheque";
+export const ASSISTANT = "/assistant";
 export const ESPACE = "/bibliotheque/personnel";
 export const AJOUT = "/documents/nouveau";
 /** L'ajout, avec « Partagé » déjà choisi : depuis la bibliothèque. */

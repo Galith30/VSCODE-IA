@@ -86,6 +86,19 @@
 
   --animate-secousse: secousse 0.3s ease-in-out;
 
+  /* La constellation de l'assistant : chaque point commence avec son propre retard. */
+  --animate-etoile: etoile 1.8s ease-in-out infinite both;
+
+  @keyframes etoile {
+    from,
+    to {
+      opacity: 0.2;
+    }
+    25%,
+    60% {
+      opacity: 1;
+    }
+  }
   @keyframes secousse {
     25% {
       transform: translateX(-6px);
@@ -135,6 +148,7 @@ button {
   }
   .animate-skeleton,
   .animate-spin,
+  .animate-etoile,
   .animate-secousse {
     animation: none;
   }

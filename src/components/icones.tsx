@@ -138,6 +138,17 @@ export const IconeFiltre = (props: Props) => (
     <path d="M4 6h16M7 12h10M10 18h4" />
   </Icone>
 );
+export const IconeEnvoyer = (props: Props) => (
+  <Icone {...props}>
+    <path d="M4 12 20 4l-5 16-4-6.5zM11 13.5 20 4" />
+  </Icone>
+);
+export const IconeCopier = (props: Props) => (
+  <Icone {...props}>
+    <rect x="8" y="8" width="12" height="12" rx="2" />
+    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+  </Icone>
+);
 export const IconeUtilisateurs = (props: Props) => (
   <Icone {...props}>
     <circle cx="9" cy="8" r="3.5" />

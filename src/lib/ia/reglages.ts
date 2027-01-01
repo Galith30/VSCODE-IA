@@ -15,6 +15,7 @@ export const SEUIL_RESSEMBLANCE = 0.62;
 // valeurs : il échoue tant qu'elles sont abaissées pour un essai.
 export const PREPARATIONS_PAR_JOUR = 30;
 export const RECHERCHES_PAR_JOUR = 100;
+export const QUESTIONS_PAR_JOUR = 30;
 export const PLAFOND_PAR_JOUR = 1;
 
 /** Transforme un texte en nombres. Changer de modèle oblige à tout préparer à nouveau. */
@@ -29,10 +30,30 @@ export const EMBEDDINGS = {
 };
 export const enDollars = (tokens: number) => (tokens * EMBEDDINGS.prix) / 1_000_000;
 
+/** Rédige les réponses de l'assistant. Nom et prix relus chez Google le 2027-01-01. */
+export const REDACTION = {
+  modele: "gemini-3.5-flash-lite",
+  /** En dollars, pour un million de tokens lus, puis écrits. */
+  prixLecture: 0.3,
+  prixEcriture: 2.5,
+  /** La réponse la plus longue, réflexion comprise. */
+  tokensEcrits: 1_500,
+  demandesParMinute: 15,
+  tokensParMinute: 250_000,
+  demandesParJour: 500,
+};
+export const coutRedaction = (lus: number, ecrits: number) =>
+  (lus * REDACTION.prixLecture + ecrits * REDACTION.prixEcriture) / 1_000_000;
+
+/** Les passages donnés à l'assistant pour une question. La base refuse plus de 8. */
+export const PASSAGES_PAR_QUESTION = 8;
+
 /** Sans réponse de Google après 30 secondes, l'appel est abandonné. */
 export const DELAI_REPONSE = 30_000;
 /** Une recherche n'attend pas aussi longtemps : les mots exacts prennent le relais. */
 export const DELAI_RECHERCHE = 8_000;
+/** Une question fait les deux, l'une après l'autre : 30 secondes en tout. */
+export const DELAI_REDACTION = DELAI_REPONSE - DELAI_RECHERCHE;
 /** Les mêmes mots, avec un autre filtre : pas de nouvelle recherche pendant 15 minutes. */
 export const MEMOIRE_RECHERCHE = 15 * 60_000;
 /** Après une panne, les mêmes mots ne sont pas renvoyés à Google pendant une minute. */
@@ -49,3 +70,4 @@ export const REPETITION = 180;
 export const PASSAGES_PAR_ENVOI = 20;
 /** La moitié d'une minute de Google. Un passage seul reste toujours en dessous. */
 export const TOKENS_PAR_ENVOI = 15_000;
+

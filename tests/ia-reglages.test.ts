@@ -5,7 +5,9 @@ import {
   EMBEDDINGS,
   PLAFOND_PAR_JOUR,
   PREPARATIONS_PAR_JOUR,
+  QUESTIONS_PAR_JOUR,
   RECHERCHES_PAR_JOUR,
+  REDACTION,
   REPETITION,
   TAILLE_PASSAGE,
   TOKENS_PAR_ENVOI,
@@ -15,7 +17,12 @@ import {
 it("les vraies limites sont en place", () => {
   expect(PREPARATIONS_PAR_JOUR).toBe(30);
   expect(RECHERCHES_PAR_JOUR).toBe(100);
+  expect(QUESTIONS_PAR_JOUR).toBe(30);
   expect(PLAFOND_PAR_JOUR).toBe(1);
+  expect(REDACTION).toEqual({
+    modele: "gemini-3.5-flash-lite", prixLecture: 0.3, prixEcriture: 2.5, tokensEcrits: 1_500,
+    demandesParMinute: 15, tokensParMinute: 250_000, demandesParJour: 500,
+  });
   expect(EMBEDDINGS).toEqual({
     modele: "gemini-embedding-2", dimensions: 768, prix: 0.2,
     demandesParMinute: 100, tokensParMinute: 30_000, demandesParJour: 1_000,

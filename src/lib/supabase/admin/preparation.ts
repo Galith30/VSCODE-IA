@@ -2,7 +2,6 @@ import "server-only";
 
 import { z } from "zod";
 
-import { noterEchecBase } from "@/lib/donnees/journal";
 import {
   EMBEDDINGS,
   PLAFOND_PAR_JOUR,
@@ -10,9 +9,9 @@ import {
   RECHERCHES_PAR_JOUR,
 } from "@/lib/ia/reglages";
 
-import { creerClientAdmin } from "./client";
+import { appeler } from "./appeler";
 
-// Les six seuls usages de la clé secrète. La base revérifie à chaque fois les droits de
+// Six des neuf usages de la clé secrète ; les trois autres sont dans « questions.ts ». La base revérifie à chaque fois les droits de
 // la personne, et l'ouverture de son espace pour un dossier personnel.
 
 /** Pour qui le serveur travaille : la personne et sa session, vérifiées par Supabase. */
@@ -38,27 +37,6 @@ const schemaRecherche = z.discriminatedUnion("etat", [
   z.object({ etat: z.enum(["limite", "occupe", "verrouille"]) }),
 ]);
 const schemaFin = z.enum(["enregistree", "depassee", "verrouille"]);
-
-/** Rend `null` en cas d'échec, déjà noté dans le journal. */
-async function appeler<S extends z.ZodType>(
-  fonction: string,
-  parametres: object,
-  schema: S,
-): Promise<z.infer<S> | null> {
-  try {
-    const supabase = creerClientAdmin();
-    if (!supabase) {
-      noterEchecBase(`${fonction}, sans SUPABASE_SECRET_KEY,`, null);
-      return null;
-    }
-    const { data, error } = await supabase.rpc(fonction, parametres);
-    if (!error) return schema.safeParse(data).data ?? null;
-    noterEchecBase(fonction, error.code);
-  } catch {
-    noterEchecBase(fonction, null);
-  }
-  return null;
-}
 
 /** `relance` : la personne a cliqué sur « Réessayer ». */
 export const commencerPreparation = (

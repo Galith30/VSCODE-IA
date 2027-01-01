@@ -39,6 +39,8 @@ it("la clé de Supabase est lue par un seul fichier, dans son dossier", () => {
   expect(contiennent(/SUPABASE_SECRET_KEY/).filter((f) => !f.startsWith(ADMIN))).toEqual([]);
   expect(contiennent(/process\.env\.SUPABASE_SECRET_KEY/)).toEqual([`${ADMIN}client.ts`]);
   expect(contiennent(/process\.env\.GEMINI_API_KEY/)).toEqual(["lib/ia/gemini.ts"]);
+  // Une conversation ne passe jamais par elle.
+  expect(contiennent(/enregistrer_echange|trouver_passages|from\("(conversations|messages|sources_citees)"\)/)).toEqual(["lib/donnees/conversations.ts"]);
   // Le client qui la porte ne sort pas du dossier.
   expect(contiennent(/supabase\/admin\/client|creerClientAdmin/).filter((f) => !f.startsWith(ADMIN))).toEqual([]);
   expect(contiennent(/NEXT_PUBLIC_\w*(SECRET|GEMINI|SERVICE)|service_role|sb_secret_/)).toEqual([]);
@@ -47,7 +49,7 @@ it("la clé de Supabase est lue par un seul fichier, dans son dossier", () => {
 it("ces fichiers refusent d'être construits pour le navigateur", () => {
   const proteges = [...code.keys()].filter((f) => f.startsWith(ADMIN));
   expect(proteges.length).toBeGreaterThan(0);
-  for (const f of [...proteges, "lib/ia/gemini.ts", "lib/ia/preparer.ts", "lib/ia/chercher.ts"]) {
+  for (const f of [...proteges, "lib/ia/gemini.ts", "lib/ia/preparer.ts", "lib/ia/chercher.ts", "lib/ia/rediger.ts", "lib/ia/repondre.ts", "lib/donnees/conversations.ts"]) {
     expect(code.get(f)).toMatch(/^import "server-only";/);
   }
 });
@@ -62,6 +64,7 @@ it("aucun écran du navigateur n'importe ces fichiers, même de loin", () => {
     imports(fichier).forEach((f) => vus.add(f));
   }
   expect(vus).toContain("components/documents/preparation.tsx");
+  expect(vus).toContain("app/(application)/assistant/assistant.tsx");
   expect([...vus].filter((f) => f.startsWith(ADMIN) || f.startsWith("lib/ia/"))).toEqual([]);
 });
 
@@ -69,7 +72,7 @@ const CONSTRUIT = join(RACINE, ".next/static");
 describe.skipIf(!existsSync(CONSTRUIT))("la version construite", () => {
   it("n'envoie au navigateur ni clé, ni nom de clé, ni outil de Google", () => {
     const fautifs = lister(CONSTRUIT).filter((f) =>
-      /SUPABASE_SECRET_KEY|sb_secret_[A-Za-z0-9]|GEMINI_API_KEY|GoogleGenAI|gemini-embedding|commencer_preparation|reserver_recherche_ia/.test(readFileSync(f, "utf8")),
+      /SUPABASE_SECRET_KEY|sb_secret_[A-Za-z0-9]|GEMINI_API_KEY|GoogleGenAI|gemini-embedding|commencer_preparation|reserver_recherche_ia|reserver_question_ia|flash-lite|Tu es l'assistant/.test(readFileSync(f, "utf8")),
     );
     expect(fautifs).toEqual([]);
   });

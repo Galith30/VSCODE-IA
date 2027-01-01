@@ -700,7 +700,7 @@ En tant que collaborateur, je veux voir le passage utilisé, afin de vérifier l
 - [ ] « À lire aussi » propose jusqu'à 3 documents trouvés au-dessus du seuil de ressemblance, mais non cités ; s'il n'y en a aucun, la rubrique est absente.
 - [ ] Si le document est supprimé, la source devient « Document supprimé », n'est plus cliquable, et la réponse reste. C'est vrai aussi dans la conversation d'une autre personne.
 
-*Repères : CAP-8, INV-19, INV-32 (extraits), AD-7, S1, S2. Votre accord : effacement des extraits par la base.*
+*Repères : CAP-8, INV-19, INV-32 (extraits), AD-7, S1, S2. Votre accord : effacement des extraits par la base. À ajouter à ce lot : [vos retours](#mes-retours-après-le-premier-lot-du-sprint-7).*
 
 #### 4.7 — Garder la main quand l'IA s'arrête *(E04)*
 
@@ -711,7 +711,7 @@ En tant que collaborateur, je veux un message clair quand l'IA est arrêtée ou 
 - [ ] À la limite de questions du jour, « Envoyer » est désactivé avec la raison, et ma question est conservée.
 - [ ] Au plafond commun, un message différent l'explique, et la recherche par mots exacts fonctionne.
 
-*Repères : CAP-8, INV-27, INV-33, INV-34 (30 questions par jour).*
+*Repères : CAP-8, INV-27, INV-33, INV-34 (30 questions par jour). À ajouter : un nouvel essai sur un 503, et garder la question si la session expire ([décision du 2027-01-01](#vos-décisions-du-2027-01-01)) ; et [vos retours](#mes-retours-après-le-premier-lot-du-sprint-7).*
 
 ### Sprint 8
 
@@ -724,7 +724,7 @@ En tant que nouvel arrivant, je veux retrouver mes conversations, afin de repren
 - [ ] Avec un second compte ou en administrateur, l'adresse de ma conversation affiche la page introuvable.
 - [ ] Si l'historique ne charge pas, un message et « Réessayer » s'affichent, et je peux poser une nouvelle question.
 
-*Repères : CAP-9, INV-14, OKR-6.*
+*Repères : CAP-9, INV-14, OKR-6. À ajouter au sprint 8 : [vos retours](#mes-retours-après-le-premier-lot-du-sprint-7).*
 
 #### 4.9 — Interroger ses dossiers personnels *(E04)*
 
@@ -735,7 +735,7 @@ En tant que collaborateur, je veux interroger mes dossiers clients quand mon esp
 - [ ] Espace verrouillé, la question et l'ancienne réponse sont remplacées par « 🔒 Réponse masquée », et le titre par « 🔒 Conversation personnelle », dans l'historique ; tout revient après le bon code.
 - [ ] Avec un second compte, puis en administrateur, la même question ne révèle rien.
 
-*Repères : CAP-8, CAP-9, INV-3, INV-5, INV-12, INV-15, INV-16, INV-20, INV-25, OKR-4, AD-3, AD-10. Taille à surveiller (A10).*
+*Repères : CAP-8, CAP-9, INV-3, INV-5, INV-12, INV-15, INV-16, INV-20, INV-25, OKR-4, AD-3, AD-10. Taille à surveiller (A10). `enregistrer_echange` : même refus pour un document absent et pour un dossier d'autrui ([décision du 2027-01-01](#vos-décisions-du-2027-01-01)).*
 
 #### 4.10 — Proposer un résumé en 3 points *(E04)*
 
@@ -1036,7 +1036,8 @@ Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
 | 2.13 | Début d'E02, pour le sprint 5 | **Faite le 29 décembre :** 2.13a, documents et jeux de test ; 2.13b, comptes et chargement |
 | 2.14 | Début du sprint 10 | Application en ligne, puis e-mails et vérifications |
 | 4.1 | Début d'E03 (sprint 6) | **Faite le 30 décembre :** 4.1a, préparer un nouveau document ; 4.1b, modification et erreurs |
-| 2.8, 4.5a, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
+| 4.5a | Début du sprint 7 | **Faite le 1er janvier :** la réponse et ses sources ; rien d'inventé et aucun ordre suivi |
+| 2.8, 4.9 | Début de leur lot | À surveiller : coupées seulement si la fiche est trop longue |
 
 ### Vos décisions du 2026-12-29
 
@@ -1057,6 +1058,44 @@ Précisées et confirmées le 2026-12-29. Aucune story n'est supprimée.
 | Mots exacts | Ils complètent les résultats par le sens. L'administration reste par mots exacts | 4.4 |
 | Questions pièges | Depuis la recherche par le sens, un document partagé peut apparaître. Un dossier personnel d'une autre personne, jamais | 4.4, 4.13 |
 | Recherche de test n° 10 | « facturer un freelance », à la place de « des graphistes débordés et mal organisés » | 4.4 |
+
+### Vos décisions du 2027-01-01
+
+| Point | Décision | Où |
+|---|---|---|
+| Conversations | Écrites avec la session de la personne. La clé secrète compte seulement le coût | 4.5a |
+| Questions | Chacune ouvre une nouvelle conversation et remplace la précédente à l'écran, jusqu'aux questions de suite | 4.5a, 4.8 |
+| Les 30 du jour | Toute réponse compte, même l'aveu, et même coupée après un début de texte. Une panne sans aucun texte ne compte pas ; son coût réel reste dans le plafond | 4.5a, 4.7 |
+| Google surchargé (503) | Dans l'application, avant le moindre texte : un seul nouvel essai automatique après 2 secondes, dans les 30 secondes prévues, avec le coût du second envoi réservé | 4.7 |
+| Session expirée | La question en cours d'écriture n'est plus perdue après la reconnexion | 4.7 |
+| `enregistrer_echange` | Même refus pour un document qui n'existe pas et pour le dossier personnel d'une autre personne. Aujourd'hui, les deux réponses diffèrent et pourraient révéler qu'un dossier existe, à qui connaît son numéro exact | 4.9 |
+| Minute de Google pleine | « … Réessayez dans une minute. » La question est conservée et ne compte pas | 4.5a |
+| Aveu et format | Le texte commence seulement après un verdict positif et des sources vérifiées | 4.5b |
+| Contrôle des réponses | Un script que vous lancez vous-même, avec la consigne et le code de l'application | 4.5a |
+| Connexion et inscription | Les textes qui parlent de l'assistant reviennent au lot suivant | 4.6, 4.7 |
+
+### Mes retours après le premier lot du sprint 7
+
+Notés le 2027-01-01, après les 8 essais. **Rien n'est construit.** Les critères seront écrits dans les fiches de chaque lot.
+
+**Prochain lot (4.6 et 4.7)**
+
+| Sujet | Ce qui est demandé |
+|---|---|
+| Nouvelle conversation | Un bouton « + Nouvelle conversation », bien visible, qui revient à la page vide avec les suggestions |
+| Bandeau | « Interroge : Partagés uniquement » laisse croire que la conversation est partagée. Écrire « Cherche dans : documents partagés », et ajouter « Vos conversations sont visibles par vous seul ». EXPERIENCE.md et DESIGN.md changent en même temps |
+| Constellation | Agrandir un peu les 4 points de la recherche, sans ralentir la réponse |
+| Consigne cachée | L'assistant écrit « vous ne la suivez pas ». Il doit dire « l'assistant ne la suit pas » |
+| Google surchargé (503) | Avant le moindre texte : un seul nouvel essai, sans dépasser les 30 secondes. Détail dans les [décisions du 2027-01-01](#vos-décisions-du-2027-01-01) |
+| Clé secrète Supabase refusée | Le terminal disait seulement « sans code ». Écrire le statut, par exemple « statut 401, clé refusée », sans jamais afficher la clé |
+
+**Sprint 8**
+
+| Sujet | Ce qui est demandé |
+|---|---|
+| Supprimer une conversation | Supprimer une de ses propres conversations, avec confirmation |
+| Plusieurs questions en une fois | Répondre à chacune, dans l'ordre, et dire pour laquelle rien n'a été trouvé |
+| Épingler *(en option)* | Garder une conversation en haut de l'historique |
 
 ### Hypothèses validées le 2026-12-22
 

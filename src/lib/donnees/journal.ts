@@ -36,7 +36,12 @@ export function noterEchecCompte(
 
 /** La même trace, pour un échec de Gemini. Jamais de texte, ni le message de Google. */
 export function noterEchecIA(
-  raison: "clé absente" | "réponse incomplète" | "sans réponse" | `statut ${number}`,
+  raison:
+    | "clé absente"
+    | "réponse incomplète"
+    | "format non suivi"
+    | "sans réponse"
+    | `statut ${number}`,
 ) {
   console.error(`IA : l'appel à Gemini a échoué (${raison}).`);
 }
